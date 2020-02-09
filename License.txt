@@ -1,0 +1,9 @@
+
+Dieses Programm wird nur von Steffen Pohle, Siegenburg verwendet und ist in einem Experimentellen Status.
+Sollte jemand dieses Programm verwenden, so tut er es auf eigene Verantwortung. Ich übernehme keine Haftung
+für Schäden durch die Software.
+
+
+Steffen Pohle  <steffen@gulpe.de>
+9.2.2020, 93354 Siegenburg (Germany)
+
