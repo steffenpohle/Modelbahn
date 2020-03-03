@@ -213,7 +213,7 @@ int InterfaceZ21::Loop(string interfacename) {
 							loconet_map[inloc].addr = loconet_last.addr;
 						}
 
-						debug (0, "%s:%d Loc:%d  Speed:%d\n", __FILE__, __LINE__, loconet_map[inloc].addr, inspeed);
+						debug (0, "%s:%d Loc:%d  Speed:%d", __FILE__, __LINE__, loconet_map[inloc].addr, inspeed);
 						if (loconet_map[inloc].addr > 0) {
 							int speed = inspeed;
 							server->LocomotiveAddrSpeed(interfacename, loconet_map[inloc].addr, speed);
@@ -230,8 +230,14 @@ int InterfaceZ21::Loop(string interfacename) {
 
 					if (inloc >= 0 && inloc <= INTF_Z21_LOCONET_MAXADDR) {
 						if (loconet_last.addr) loconet_map[inloc] = loconet_last;
-						debug (0, "%s:%d Loc:%d  Function:%d\n", __FILE__, __LINE__, loconet_map[inloc].addr, infunc);
+						debug (0, "%s:%d Loc:%d  Function:%d", __FILE__, __LINE__, loconet_map[inloc].addr, infunc);
 					}
+
+					debug (0, "%s:%d Loc:%d  Function:%d", __FILE__, __LINE__, loconet_map[inloc].addr, infunc);
+					if (loconet_map[inloc].addr > 0) {
+						server->LocomotiveAddrFunction(interfacename, loconet_map[inloc].addr, infunc);
+					}
+
 					loconet_last.addr = 0;
 				}
 			}
@@ -341,8 +347,8 @@ void InterfaceZ21::SetLocoSpeed(Locomotive *l, int step) {
 	else if (step > 0) {
 		l->flags &= ~LOCO_F_REVERSE;
 	}
-	if (l->flags & LOCO_F_REVERSE) buffer[Z21_IDX_SETLOCO_DRIVE_STEP] = 0x80;
-	else buffer[Z21_IDX_SETLOCO_DRIVE_STEP] = 0x00;
+	if (l->flags & LOCO_F_REVERSE) buffer[Z21_IDX_SETLOCO_DRIVE_STEP] = 0x00;
+	else buffer[Z21_IDX_SETLOCO_DRIVE_STEP] = 0x80;
 
 	//
 	// setup loc addr

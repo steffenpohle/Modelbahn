@@ -22,7 +22,6 @@
 #include "modelbahn.h"
 #include "server.h"
 
-
 int Server::Start() {
 	int err;
 	pthread_attr_t attr;

@@ -6,7 +6,7 @@
 #define BUFFERSIZE 64000
 #define MAXWAITTIME 500
 #define UNIX_SOCKET_FILE "/tmp/modelbahn.socket"
-#define DEFAULT_DATADIR "/home/steffen/Dokumente/Programmierung/Modelbahn/"
+#define DEFAULT_DATADIR "/home/steffen/Dokumente/Programmierung/modelbahn/"
 #define SESSIONS_MAX 8
 
 #define REFERENCENAME_LEN 128

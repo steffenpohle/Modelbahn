@@ -341,9 +341,12 @@ void Interfaces::SetLocoSpeed(Locomotive *l, int speed) {
 	int i;
 	int step = 0;
 
+	// TEST
+	// (l->steps-1) ?????
+
 	if (abs(speed) < l->vmin) step = 0;
-	if (abs(speed) >= l->vmin) step = (speed * (l->steps-1)) / l->vmax;
-	if (abs(speed) > l->vmax) step = l->steps-1;
+	if (abs(speed) >= l->vmin) step = (speed * (l->steps)) / l->vmax;
+	if (abs(speed) > l->vmax) step = l->steps;
 
 	l->speed = speed;
 

@@ -107,10 +107,14 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 			debug (0, "* Session Poweroff");
 			server->PowerOnOff(0);
 		}
-
 		else if (command.compare("save") == 0) {
 			debug (0, "* Save All");
 			server->Save();
+		}
+		else if (command.compare("resetdata") == 0) {
+			debug (0, "* Reset All Data");
+#warning FIXME: continue here
+//			server->ResetData();
 		}
 		else if (command.compare("getall") == 0) {
 			json.Clear();
@@ -376,6 +380,12 @@ void Session::SetJSONLocomotive(JSONParse *jp) {
 			// set speed
 			debug (0, "%s:%d SetJSONLocomotive Element %s Speed:%d", __FILE__, __LINE__, loconame.c_str(), speed);
 			server->LocomotiveSetSpeed(loconame, speed);
+		}
+		if (jloco.GetValueInt("reverse", &value) == 1) {
+			//
+			// reverse
+			debug (0, "%s:%d SetJSONLocomotive Element %s Reverse:%d", __FILE__, __LINE__, loconame.c_str(), value);
+			server->LocomotiveSetReverse(loconame, value);
 		}
 		if (jloco.GetValueInt("function", &func) == 1 && jloco.GetValueInt("value", &value) == 1) {
 			//

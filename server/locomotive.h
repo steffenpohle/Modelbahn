@@ -45,10 +45,11 @@ class Locomotives {
 		int Change(Locomotive *loco);
 		int Delete(string name);
 		int SetSpeed(string name, int speed);
+		int SetReverse(string name, int reverse);
 		int SetFunction(string name, int func, int value);
 
-		int SetSpeedFromBus (string name, int addr, int speed);
-		int SetDirectionFromBus (string name, int addr, int speed);
+		int SetSpeedFromBus (string ifname, int addr, int speed);
+		int SetFunctionFromBus (string ifname, int addr, int func);
 
 		JSONParse GetJSON(string name);
 		void GetJSONAll(JSONParse *json);
