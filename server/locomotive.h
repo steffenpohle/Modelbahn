@@ -6,11 +6,17 @@
 #include "server.h"
 
 #define LOCO_F_REVERSE	0x0001
+enum {
+	LOCO_INT_UNDEF = 0,
+	LOCO_INT_DCC14,
+	LOCO_INT_DCC28,
+	LOCO_INT_DCC128
+};
 
 struct s_Locomotive {
 	char name[REFERENCENAME_LEN];
 	char ifname[REFERENCENAME_LEN];
-	int steps;
+	int stepcode;
 	int speed;
 	int64_t func;
 	int flags;

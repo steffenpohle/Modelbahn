@@ -51,7 +51,7 @@
 	<button class="side_btn" id="btn-onoff" onclick="sideBtnOnOffClick(this);" value="0">
 		<img src="images/btnonoff.png"></button>
 	<br><br>
-	<div class="page_side_edit" id="side_trackedit" style="display: none;">
+	<div class="page_side_edit" id="side_trackeditbuttons" style="display: none;">
 	<button class="side_btn_mode side_btn_selected" id="mode-none" onclick="sideBtnModeClick(this);" value="none">
 		<img src="images/btnarrow.png"></button>
 	<button class="side_btn_mode" id="mode-move" onclick="sideBtnModeClick(this);" value="move">
@@ -64,6 +64,15 @@
 		<img src="images/btnturnout.png"></button>
 	<br><br>		
 	</div>
+
+	<div class="page_side_edit" id="side_normalbuttons" style="display: block;">
+	<button class="side_btn_mode" id="sidebtn-reset" onclick="sideBtnResetClick(this);" value="none">
+		<img src="images/btnreset.png"></button><br><br>
+	<button class="side_btn_mode" id="sidebtn-loco" onclick="sideBtnLocoClick(this);" value="none">
+		<img src="images/btnloco.png"></button><br><br>
+	<br><br>		
+	</div>
+
 </div>
 
 <div class="page_main" id="page_main"></div>

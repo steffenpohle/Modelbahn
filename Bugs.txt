@@ -1,7 +1,4 @@
 
 2020-02-09:
-- Züge fahren falsch herrum
-- Speed und Fahrtrichtung werden nicht in den Zügen geupdated
-- Max Speed ist nicht gleich der Maximalste Step
-
+- Reverse funktioniert nicht immer.
 

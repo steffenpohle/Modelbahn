@@ -7,17 +7,20 @@ const SIDE_DISPLAY_NONE = 1;
 const SIDE_DISPLAY_EDITTRACK = 2;
 
 function side_Display(type) {
-	var x = document.getElementById("side_trackedit");
+	var side_track = document.getElementById("side_trackeditbuttons");
+	var side_normal = document.getElementById("side_normalbuttons");
 	var btn = document.getElementById("mode-none");
 	
 	debug ("side_display(" + type +")");
 	
 	if (type == SIDE_DISPLAY_EDITTRACK) {
-		x.style.display = "block";
+		side_normal.style.display = "none";
+		side_track.style.display = "block";
 	}
 	else {
 	 	sideBtnModeClick(btn);
-	    x.style.display = "none";
+	    side_track.style.display = "none";
+		side_normal.style.display = "block";
 	}
 }
 
@@ -75,6 +78,23 @@ function sideBtnModeClick (obj) {
 	    	objiter.className = "side_btn_mode";
 	    }
 	});
+};
+
+
+//
+// show a list of locomotives
+//
+function sideBtnLocoClick () {
+	locolist_show();
+};
+
+
+//
+// send sensor and turnout reset to server.
+//
+function sideBtnResetClick () {
+	var request = { command: "resetdata" };
+	serverinout (request, serverinout_defaultCallback);
 };
 
 

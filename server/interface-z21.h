@@ -23,7 +23,7 @@
 struct s_loconet_map{
 	int addr;
 	int dir;
-	int steps;
+	int stepcode;
 	int speed;
 	int maxspeed;
 };

@@ -339,14 +339,18 @@ void Interfaces::SetTurnout(Turnout *t, int active, int motoractive) {
 
 void Interfaces::SetLocoSpeed(Locomotive *l, int speed) {
 	int i;
-	int step = 0;
+	int step = 0, maxstep = 0;
 
-	// TEST
-	// (l->steps-1) ?????
+	switch(l->stepcode) {
+		case LOCO_INT_DCC14: maxstep = 14; break;
+		case LOCO_INT_DCC28: maxstep = 28; break;
+		case LOCO_INT_DCC128: maxstep = 126; break;
+		default: maxstep = 0; break;
+	}
 
 	if (abs(speed) < l->vmin) step = 0;
-	if (abs(speed) >= l->vmin) step = (speed * (l->steps)) / l->vmax;
-	if (abs(speed) > l->vmax) step = l->steps;
+	if (abs(speed) >= l->vmin) step = (speed * (maxstep)) / l->vmax;
+	if (abs(speed) > l->vmax) step = maxstep;
 
 	l->speed = speed;
 

@@ -359,12 +359,12 @@ void InterfaceZ21::SetLocoSpeed(Locomotive *l, int step) {
 
 	//
 	// setup steps and selected step
-	if (l->steps <= 14) {
+	if (l->stepcode == LOCO_INT_DCC14) {
 		buffer[Z21_IDX_SETLOCO_DRIVE_SFMT] = 0x10;
 		if (step == 0) 	buffer[Z21_IDX_SETLOCO_DRIVE_STEP] |= 0;
 		else			buffer[Z21_IDX_SETLOCO_DRIVE_STEP] |= (abs(step)+1);
 	}
-	else if (l->steps <= 28) {
+	else if (l->stepcode == LOCO_INT_DCC28) {
 		buffer[Z21_IDX_SETLOCO_DRIVE_SFMT] = 0x12;
 		if (step == 0) 	buffer[Z21_IDX_SETLOCO_DRIVE_STEP] |= 0;
 		else {
@@ -372,7 +372,7 @@ void InterfaceZ21::SetLocoSpeed(Locomotive *l, int step) {
 			if (abs(step) & 0x01) buffer[Z21_IDX_SETLOCO_DRIVE_STEP] |= 0x10;
 		}
 	}
-	else if (l->steps <= 128) {
+	else if (l->stepcode == LOCO_INT_DCC128) {
 		buffer[Z21_IDX_SETLOCO_DRIVE_SFMT] = 0x13;
 		if (step == 0) 	buffer[Z21_IDX_SETLOCO_DRIVE_STEP] |= 0;
 		else			buffer[Z21_IDX_SETLOCO_DRIVE_STEP] |= (abs(step)+1);
@@ -394,7 +394,7 @@ void InterfaceZ21::SetLocoSpeed(Locomotive *l, int step) {
 	loconet_last.dir = l->flags & LOCO_F_REVERSE;
 	loconet_last.speed = l->speed;
 	loconet_last.maxspeed = l->vmax;
-	loconet_last.steps = l->steps;
+	loconet_last.stepcode = l->stepcode;
 };
 
 

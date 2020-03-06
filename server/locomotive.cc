@@ -40,7 +40,7 @@ JSONParse Locomotives::_GetJSON(int idx) {
 	s = locomotives[idx].name; json.AddObject("name", s);
 	s = locomotives[idx].ifname; json.AddObject("ifname", s);
 	json.AddObject("addr", locomotives[idx].addr);
-	json.AddObject("steps", locomotives[idx].steps);
+	json.AddObject("stepcode", locomotives[idx].stepcode);
 	json.AddObject("speed", locomotives[idx].speed);
 	json.AddObject("func", locomotives[idx].func);
 	json.AddObject("flags", locomotives[idx].flags);
@@ -103,7 +103,7 @@ Locomotive Locomotives::GetLocomotiveFromJSON(JSONParse *j) {
 	l.name[0] = 0;
 	l.ifname[0] = 0;
 	l.addr = 0;
-	l.steps = 0;
+	l.stepcode = 0;
 	l.vmin = 0;
 	l.vslow = 0;
 	l.vmid = 0;
@@ -118,7 +118,7 @@ Locomotive Locomotives::GetLocomotiveFromJSON(JSONParse *j) {
 	j->GetValue("ifname", &s);
 	strncpy (l.ifname, s.c_str(), REFERENCENAME_LEN);
 	j->GetValueInt("addr", &l.addr);
-	j->GetValueInt("steps", &l.steps);
+	j->GetValueInt("stepcode", &l.stepcode);
 	j->GetValueInt("speed", &l.speed);
 	j->GetValueInt64("func", &l.func);
 	j->GetValueInt("flags", &l.flags);
@@ -171,7 +171,7 @@ int Locomotives::Delete(string name) {
 			locomotives[i].name[0] = 0;
 			locomotives[i].ifname[0] = 0;
 			locomotives[i].addr = 0;
-			locomotives[i].steps = 0;
+			locomotives[i].stepcode = 0;
 			locomotives[i].vmin = 0;
 			locomotives[i].vslow = 0;
 			locomotives[i].vmid = 0;
@@ -253,15 +253,23 @@ int Locomotives::SetSpeedFromBus(string ifname, int addr, int speed) {
 	int i;
 	JSONParse jp;
 
+
 	debug (0, "%s:%d SetSpeedFromBus IfName:%s Addr:%d Speed:%d", __FILE__, __LINE__, ifname.c_str(), addr, speed);
 
 	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0) {
 		if (ifname.compare(locomotives[i].ifname) == 0 && locomotives[i].addr == addr) {
+			int maxstep;
+			switch(locomotives[i].stepcode) {
+				case LOCO_INT_DCC14: maxstep = 14; break;
+				case LOCO_INT_DCC28: maxstep = 28; break;
+				case LOCO_INT_DCC128: maxstep = 126; break;
+				default: maxstep = 0; break;
+			}
+
 			if (speed == 0) locomotives[i].speed = 0;
-			if (speed >= (127-((127/locomotives[i].steps)+1))) locomotives[i].speed = locomotives[i].vmax;
+			if (speed >= (127-((127/maxstep)+1))) locomotives[i].speed = locomotives[i].vmax;
 			else {
-				printf ("\n\n Speed:%d test:%d", speed, (127-((127/locomotives[i].steps)+1)));
-				locomotives[i].speed = (1+speed) * locomotives[i].vmax / 127;
+				locomotives[i].speed = speed * locomotives[i].vmax / 127;
 				if (locomotives[i].speed > locomotives[i].vmax) locomotives[i].speed = locomotives[i].vmax;
 			}
 
