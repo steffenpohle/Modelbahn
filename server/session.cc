@@ -72,7 +72,7 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 			AddJSONTurnout(jin);
 		}
 		else if (command.compare("delturnout") == 0) {
-			debug (0, "* Session del Turnout");
+			debug (0, "* Session Del Turnout");
 			DelJSONTurnout(jin);
 		}
 		else if (command.compare("addlocomotive") == 0) {
@@ -113,8 +113,7 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		}
 		else if (command.compare("resetdata") == 0) {
 			debug (0, "* Reset All Data");
-#warning FIXME: continue here
-//			server->ResetData();
+			server->ModeReset();
 		}
 		else if (command.compare("getall") == 0) {
 			json.Clear();

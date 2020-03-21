@@ -43,8 +43,8 @@
       <a href="#" onclick="blockdetail_show(this);">Block</a>
     </div>
   </div> 
-  <div id="infoserverstatus" style="float:right; padding: 8px 8px;">notconnected</div>
-  <div id="infoline" style="float:right; padding: 8px 8px;">editinfo</div>
+  <div id="infoclient" style="float:right; padding: 8px 8px;">infoclient</div>
+  <div id="infoserver" style="float:right; padding: 8px 8px;">infoserver</div>
  </div>
 
 <div class="page_side">
@@ -100,7 +100,7 @@ $(document).ready(function() {
 	var client = document.getElementById("page_main");
 	var canvas = trackCreate(5, 5);
 
-	var text = document.getElementById("infoline");
+	var text = document.getElementById("infoserver");
 	text.innerHTML = "---";
 
 	client.appendChild (canvas);

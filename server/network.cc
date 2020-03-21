@@ -138,7 +138,6 @@ void Network::ChangeListPushToAll(string changes) {
 };
 
 
-
 int Network::ServerLoop() {
 	UNIX *u = NULL;
 
@@ -255,10 +254,16 @@ int Network::ClientLoop(UNIX *client) {
 				je.Clear();
 				je.Set("success", 1);
 				jsonout.AddObject(je);
+				je.Clear();
+				je.Set("serverstatus", server->GetStatus());
+				jsonout.AddObject(je);
 			}
 			else {
 				je.Clear();
 				je.Set("success", 0);
+				jsonout.AddObject(je);
+				je.Clear();
+				je.Set("serverstatus", "ERROR");
 				jsonout.AddObject(je);
 			}
 			s = jsonout.ToString();

@@ -29,7 +29,7 @@
 #include "sensor.h"
 #include "interface.h"
 
-enum {
+enum SSTATUS {
 	SSTATUS_STARTUP,
 	SSTATUS_RESET,
 	SSTATUS_MANUAL,
@@ -38,7 +38,7 @@ enum {
 	SSTATUS_MAX
 };
 
-enum {
+enum MRESET {
 	MRESET_STEP_INTERFACES,
 	MRESET_STEP_LOCOMOTIVES,
 	MRESET_STEP_TURNOUTS,
@@ -47,8 +47,8 @@ enum {
 	MRESET_STEP_MAX
 };
 
-struct {
-	int mr_step;			// current step
+struct s_ModeResetData{
+	int mr_step;		// current step
 	int mr_timestamp;	// timestamp ( needed for times )
 	int mr_idx;			// mode index
 } typedef ModeResetData;
@@ -57,8 +57,8 @@ struct {
 
 class Server {
 private:
-	int status;				// holds the current mode
-	int status_progress;	// to return a value from 0-100
+	int mode;				// holds the current mode
+	int mode_progress;		// to return a value from 0-100
 	string status_text;		// some text
 
 	ModeResetData data_reset;
@@ -119,10 +119,11 @@ public:
 	// FIXME:
 	// FIXME:
 	JSONParse GetJSONServerStatus();
-	void ModeReset();		// mode Reset if finished will go to Manual
-	void ModeManual();		// Manual Mode
-	void ModeAuto();		// only allowed if Manual was set
-	void ModeError();		// will cut power and keep this mode, until reset or Mode Manual
+	void ModeReset();				// mode Reset if finished will go to Manual
+	void ModeManual();				// Manual Mode
+	void ModeAuto();				// only allowed if Manual was set
+	void ModeError(string text);	// will cut power and keep this mode, until reset or Mode Manual
+	string GetStatus();				// return status
 
 	/////////////////////////////////////////
 	// Railway
@@ -138,7 +139,6 @@ public:
 	JSONParse TurnoutGetJSON(string name) { return turnouts.GetJSON(name); };
 	int TurnoutDelete(string name) { return turnouts.Delete(name); };
 	int TurnoutSet(string name, int active) { return turnouts.Set(name, active); };
-
 
 	/////////////////////////////////////////
 	// Interface

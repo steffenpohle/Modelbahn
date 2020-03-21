@@ -1,4 +1,4 @@
 
 2020-02-09:
-- Reverse funktioniert nicht immer.
+- Reverse funktioniert nicht immer?
 

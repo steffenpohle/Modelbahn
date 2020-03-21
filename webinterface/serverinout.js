@@ -39,23 +39,23 @@ function serverinout(request, callback) {
             	jsonData = JSON.parse(response);
 		        if (jsonData.success == "1")
 		        {
-		            var serverstatus = document.getElementById("infoserverstatus");
-		            serverstatus.innerHTML = "connected";
+		            var clientstatus = document.getElementById("infoclient");
+		            clientstatus.innerHTML = "connected";
 		            callback(jsonData);
 		        }
 		        else
 		        {
-		            var serverstatus = document.getElementById("infoserverstatus");
-		            serverstatus.innerHTML = "-trying-";
+		            var clientstatus = document.getElementById("infoclient");
+		            clientstatus.innerHTML = "-trying-";
 		        }
 // ENABLE LATER      } catch(err) {
-// ENABLE LATER      var serverstatus = document.getElementById("infoserverstatus");
+// ENABLE LATER      var serverstatus = document.getElementById("infoserver");
 // ENABLE LATER      serverstatus.innerHTML = "-error-";
 // ENABLE LATER      }
        },
        error: function(error) {
-           var serverstatus = document.getElementById("infoserverstatus");
-           serverstatus.innerHTML = "ajax error";
+           var status = document.getElementById("infoclient");
+           status.innerHTML = "ajax error";
        }
    });
 };
@@ -92,7 +92,7 @@ function serverinout_Save(data) {
 
 
 function serverinout_defaultCallback(data) {
-//	if (data.changes) if (data.changes.length > 0) debug ("From Server :" + JSON.stringify(data));
+	if (data.changes) if (data.changes.length > 0) debug ("From Server :" + JSON.stringify(data));
 	if (data.info) {
 	}
 	if (data.sid && data.rid) {
@@ -105,9 +105,10 @@ function serverinout_defaultCallback(data) {
 				for (var i = 0; i < data.changes.length; i++) {
 					//
 					// infoline
-					if (data.changes[i].infoline) {
-						var text = document.getElementById("infoline");
-						text.innerHTML = data.changes[i].infoline;
+					if (data.serverstatus) {
+						var text = document.getElementById("infoserver");
+						debug ("SERVER STATUS");
+						text.innerHTML = data.serverstatus;
 					}
 
 					//
