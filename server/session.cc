@@ -113,7 +113,7 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		}
 		else if (command.compare("resetdata") == 0) {
 			debug (0, "* Reset All Data");
-			server->ModeReset();
+			server->SetModeReset();
 		}
 		else if (command.compare("getall") == 0) {
 			json.Clear();

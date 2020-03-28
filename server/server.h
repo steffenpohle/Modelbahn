@@ -29,28 +29,29 @@
 #include "sensor.h"
 #include "interface.h"
 
-enum SSTATUS {
-	SSTATUS_STARTUP,
-	SSTATUS_RESET,
-	SSTATUS_MANUAL,
-	SSTATUS_AUTO,
+enum SMODE {
+	SMODE_STARTUP,
+	SMODE_RESET,
+	SMODE_MANUAL,
+	SMODE_AUTO,
 
-	SSTATUS_MAX
+	SMODE_MAX
 };
 
-enum MRESET {
-	MRESET_STEP_INTERFACES,
-	MRESET_STEP_LOCOMOTIVES,
-	MRESET_STEP_TURNOUTS,
-	MRESET_STEP_SENSORS,
+enum SMRESET {
+	SMRESET_STEP_INIT,
+	SMRESET_STEP_LOCOMOTIVES,
+	SMRESET_STEP_TURNOUTS,
+	SMRESET_STEP_SENSORS,
+	SMRESET_STEP_INTERFACES,
 
-	MRESET_STEP_MAX
+	SMRESET_STEP_MAX
 };
 
 struct s_ModeResetData{
-	int mr_step;		// current step
-	int mr_timestamp;	// timestamp ( needed for times )
-	int mr_idx;			// mode index
+	int mr_step;					// current step
+	struct timeval mr_timestamp;	// timestamp ( needed for times )
+	int mr_idx;						// mode index
 } typedef ModeResetData;
 
 
@@ -119,11 +120,11 @@ public:
 	// FIXME:
 	// FIXME:
 	JSONParse GetJSONServerStatus();
-	void ModeReset();				// mode Reset if finished will go to Manual
-	void ModeManual();				// Manual Mode
-	void ModeAuto();				// only allowed if Manual was set
-	void ModeError(string text);	// will cut power and keep this mode, until reset or Mode Manual
-	string GetStatus();				// return status
+	void SetModeReset();				// mode Reset if finished will go to Manual
+	void SetModeManual();				// Manual Mode
+	void SetModeAuto();					// only allowed if Manual was set
+	void SetModeError(string text);		// will cut power and keep this mode, until reset or Mode Manual
+	string GetStatus();					// return status
 
 	/////////////////////////////////////////
 	// Railway
