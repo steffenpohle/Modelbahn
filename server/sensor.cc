@@ -109,6 +109,42 @@ Sensor Sensors::GetSensorFromJSON(JSONParse *j) {
 };
 
 
+int Sensors::Get(string name, Sensor *dest) {
+	int i;
+
+	if (dest == NULL) return 0;
+
+	Lock();
+	for (i = 0; i < max; i++) if (sensors[i].name[0] != 0)
+		if (name.compare(sensors[i].name) == 0) {
+			(*dest)  = sensors[i];
+			UnLock();
+			return 1;
+		}
+	UnLock();
+
+	return 0;
+};
+
+
+int Sensors::Get(int idx, Sensor *dest) {
+	int i;
+
+	if (dest == NULL) return 0;
+
+	Lock();
+	for (i = 0; i < max; i++) if (sensors[i].name[0] != 0)
+		if (idx == i) {
+			(*dest)  = sensors[i];
+			UnLock();
+			return 1;
+		}
+	UnLock();
+
+	return 0;
+};
+
+
 int Sensors::Change(Sensor *se) {
 	int i;
 	int ifree = -1;
@@ -133,6 +169,7 @@ int Sensors::Change(Sensor *se) {
 	}
 
 	changed = 1;
+
 	UnLock();
 
 	return 1;

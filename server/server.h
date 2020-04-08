@@ -52,6 +52,7 @@ struct s_ModeResetData{
 	int mr_step;					// current step
 	struct timeval mr_timestamp;	// timestamp ( needed for times )
 	int mr_idx;						// mode index
+	string mr_lastelm;				// last element
 } typedef ModeResetData;
 
 
@@ -124,6 +125,9 @@ public:
 	void SetModeManual();				// Manual Mode
 	void SetModeAuto();					// only allowed if Manual was set
 	void SetModeError(string text);		// will cut power and keep this mode, until reset or Mode Manual
+
+	void CycleModeReset();				// one Cycle in mode reset
+
 	string GetStatus();					// return status
 
 	/////////////////////////////////////////

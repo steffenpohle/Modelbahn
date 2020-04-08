@@ -35,6 +35,8 @@ class Sensors {
 		void ClearChanged() { changed = 0; };
 
 		int Change(Sensor *se);
+		int Get(int idx, Sensor *dest);
+		int Get(string name, Sensor *dest);
 		int Delete(string name);
 
 		JSONParse GetJSON(string name);

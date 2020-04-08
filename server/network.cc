@@ -267,6 +267,7 @@ int Network::ClientLoop(UNIX *client) {
 				jsonout.AddObject(je);
 			}
 			s = jsonout.ToString();
+			// debug (0, "%s:%d ---> send:\n\n\n%s\n\n\n", __FILE__, __LINE__, s.c_str());
 			client->Write((char*)s.c_str(), strlen(s.c_str()));
 			result = 1;
 		}

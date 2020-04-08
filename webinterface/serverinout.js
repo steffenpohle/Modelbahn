@@ -100,16 +100,15 @@ function serverinout_defaultCallback(data) {
 		// valid data from server
 		if (data.rid == randomID && data.sid == sessionID) {
 			//
+			// infoline
+			if (data.serverstatus) {
+				var text = document.getElementById("infoserver");
+				text.innerHTML = data.serverstatus;
+			}
+			//
 			// loop through all the changes
 			if (data.changes) {
 				for (var i = 0; i < data.changes.length; i++) {
-					//
-					// infoline
-					if (data.serverstatus) {
-						var text = document.getElementById("infoserver");
-						debug ("SERVER STATUS");
-						text.innerHTML = data.serverstatus;
-					}
 
 					//
 					// railway changes

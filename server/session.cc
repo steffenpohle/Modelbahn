@@ -171,8 +171,6 @@ JSONElement Session::ChangeListGet() {
 
 	je.value += "]";
 
-//	debug (0, "* Session::ChangeListGet string:'%s'", je.GetString().c_str());
-
 	return je;
 }
 
