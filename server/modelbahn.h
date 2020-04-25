@@ -33,8 +33,9 @@ extern Network *network;
 // to measure the time in ms (used for debugging)
 //
 void timer_start(struct timeval *tv);
-int timer_end(struct timeval *tv);
+int timer_get(struct timeval *tv);
 
+int timevaldiff (struct timeval *tv1, struct timeval *tv2);
 
 #endif		// _MODELBAHN_H_
 

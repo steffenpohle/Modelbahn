@@ -1,4 +1,9 @@
 
+:root {
+	--bg-color: darkslategrey;
+	--input-bg-color: #121;
+	--input-fg-color: lightgray;
+}
 
 .GUIwindow {
   float:left;
@@ -10,7 +15,7 @@
 
 .GUIwindowHead  {
   border:  1px solid black;
-  background: blue;
+  background: darkgreen;
   color: white;
   margin:  0px;
   padding: 5px;
@@ -21,10 +26,27 @@
 .GUIwindowClient {
   overflow: auto;
   padding: 5px;
-  background-color: white;
+  background-color: var(--bg-color);
+  color: lightgray;
 }
 
 
 .GUIbutton {
+}
+
+button {
+  background-color: var(--input-bg-color);
+  color: var(--input-fg-color);
+}
+
+
+input {
+  border: 1px solid var(--input-bg-color);
+  background-color: var(--input-bg-color);
+  color: var(--input-fg-color);
+}
+
+td {
+  color: var(--input-fg-color);
 }
 

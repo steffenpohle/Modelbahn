@@ -303,6 +303,15 @@ int Locomotives::SetFunctionFromBus(string ifname, int addr, int func) {
 };
 
 
+string Locomotives::GetName(int idx) {
+	string result = "";
 
+	Lock();
+	if (idx <= max && idx >= 0)
+		result = locomotives[idx].name;
+	UnLock();
+
+	return result;
+};
 
 

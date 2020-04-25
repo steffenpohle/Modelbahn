@@ -111,10 +111,16 @@ void timer_start(struct timeval *tv) {
 };
 
 
-int timer_end(struct timeval *tv) {
+int timer_get(struct timeval *tv) {
 	struct timeval tvnow;
 
 	gettimeofday(&tvnow, NULL);
 
 	return ((tvnow.tv_sec - tv->tv_sec)*1000 + (tvnow.tv_usec - tv->tv_usec)/1000);
 };
+
+
+int timevaldiff (struct timeval *tv1, struct timeval *tv2) {
+	return ((tv1->tv_sec - tv2->tv_sec)*1000 + (tv1->tv_usec - tv2->tv_usec)/1000);
+};
+

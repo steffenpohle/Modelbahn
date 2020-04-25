@@ -260,3 +260,29 @@ void Turnouts::Loop() {
 	}
 	UnLock();
 };
+
+
+string Turnouts::GetName(int idx) {
+	string result = "";
+
+	Lock();
+	if (idx <= max && idx >= 0)
+		result = turnouts[idx].name;
+	UnLock();
+
+	return result;
+};
+
+
+int Turnouts::GetFlags(int idx) {
+	int result = 0;
+
+	Lock();
+	if (idx <= max && idx >= 0)
+		result = turnouts[idx].flags;
+	UnLock();
+
+	return result;
+};
+
+

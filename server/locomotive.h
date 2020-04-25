@@ -6,6 +6,7 @@
 #include "server.h"
 
 #define LOCO_F_REVERSE	0x0001
+
 enum {
 	LOCO_INT_UNDEF = 0,
 	LOCO_INT_DCC14,
@@ -56,6 +57,8 @@ class Locomotives {
 
 		int SetSpeedFromBus (string ifname, int addr, int speed);
 		int SetFunctionFromBus (string ifname, int addr, int func);
+
+		string GetName(int idx);
 
 		JSONParse GetJSON(string name);
 		void GetJSONAll(JSONParse *json);
