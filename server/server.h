@@ -115,11 +115,6 @@ public:
 
 	//
 	// Reset dynamic data
-	// FIXME:
-	// FIXME:
-	// FIXME: finish me
-	// FIXME:
-	// FIXME:
 	JSONParse GetJSONServerStatus();
 	void SetModeReset();				// mode Reset if finished will go to Manual
 	void SetModeManual();				// Manual Mode
