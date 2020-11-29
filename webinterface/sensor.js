@@ -276,18 +276,22 @@ function sensorlist_show() {
 	var ul = document.getElementById("sensorlist_elements");
 
 	//
-	// clear list
-	
+	// sort list
+	var ssorted = new Array();
+	for (var i = 0; i < sensors.length; i++) {
+		ssorted.push(sensors[i].name);
+	}
+	ssorted.sort();	
 	
 	//
 	// append all sensors
-	for (var i = 0; i < sensors.length; i++) {
+	for (var i = 0; i < ssorted.length; i++) {
 		let li = document.createElement("li");
-		li.appendChild(document.createTextNode(sensors[i].name));
-		li.setAttribute("id", "sensor_elm_"+sensors[i].name);
+		li.appendChild(document.createTextNode(ssorted[i]));
+		li.setAttribute("id", "sensor_elm_"+ssorted[i]);
 		ul.appendChild(li);
 		
-		gAddEventListener("sensor_elm_"+sensors[i].name, 'click', sensorlist_clicked);
+		gAddEventListener("sensor_elm_"+ssorted[i], 'click', sensorlist_clicked);
 	}
 
 };

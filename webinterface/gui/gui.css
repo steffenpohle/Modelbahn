@@ -1,8 +1,8 @@
 
 :root {
-	--bg-color: darkslategrey;
-	--input-bg-color: #121;
-	--input-fg-color: lightgray;
+	--bg-color: #dddddd;
+	--input-bg-color: #c8c8c8;
+	--input-fg-color: black;
 }
 
 .GUIwindow {
@@ -15,7 +15,7 @@
 
 .GUIwindowHead  {
   border:  1px solid black;
-  background: darkgreen;
+  background: #0018ff;
   color: white;
   margin:  0px;
   padding: 5px;
@@ -27,7 +27,7 @@
   overflow: auto;
   padding: 5px;
   background-color: var(--bg-color);
-  color: lightgray;
+  color: var(--input-fg-color);
 }
 
 

@@ -92,9 +92,7 @@ function serverinout_Save(data) {
 
 
 function serverinout_defaultCallback(data) {
-	if (data.changes) if (data.changes.length > 0) debug ("From Server :" + JSON.stringify(data));
-	if (data.info) {
-	}
+//	if (data.changes) if (data.changes.length > 0) debug ("From Server :" + JSON.stringify(data));
 	if (data.sid && data.rid) {
 		//
 		// valid data from server
@@ -109,6 +107,11 @@ function serverinout_defaultCallback(data) {
 			// loop through all the changes
 			if (data.changes) {
 				for (var i = 0; i < data.changes.length; i++) {
+					//
+					// Infoline changes
+					if (data.changes[i].infoline) {
+						debug ("Info:" + data.changes[i].infoline);
+					}
 
 					//
 					// railway changes
