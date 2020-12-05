@@ -263,7 +263,7 @@ int Locomotives::SetSpeedFromBus(string ifname, int addr, int speed) {
 				case LOCO_INT_DCC14: maxstep = 14; break;
 				case LOCO_INT_DCC28: maxstep = 28; break;
 				case LOCO_INT_DCC128: maxstep = 126; break;
-				default: maxstep = 0; break;
+				default: maxstep = -1; break;
 			}
 
 			if (speed == 0) locomotives[i].speed = 0;
