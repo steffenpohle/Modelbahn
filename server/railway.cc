@@ -62,7 +62,7 @@ JSONParse Railways::_GetJSONRailway(int x, int y) {
 	JSONParse json;
 	JSONElement je;
 	int idx = GetRIdx(x,y);
-	string name = "";
+	string text = "";
 
 	json.Clear();
 	json.AddObject("x", x);
@@ -72,8 +72,10 @@ JSONParse Railways::_GetJSONRailway(int x, int y) {
 	json.AddObject("type", railways[idx].type);
 	json.AddObject("maxspeed", railways[idx].maxspeed);
 	json.AddObject("flags", railways[idx].flags);
-	name = railways[idx].name;
-	json.AddObject("name", name);
+	text = railways[idx].name;
+	json.AddObject("name", text);
+	text = railways[idx].lockedby;
+	json.AddObject("lockedby", text);
 
 	return json;
 };
@@ -168,6 +170,7 @@ int Railways::Change(Railway *rw) {
 			r->x = rw->x;
 			r->y = rw->y;
 			r->name[0] = 0;
+			r->lockedby[0] = 0;
 		}
 
 		//
@@ -249,6 +252,7 @@ void Railways::_New (int neww, int newh) {
 		r->x = x;
 		r->y = y;
 		r->name[0] = 0;
+		r->lockedby[0] = 0;
 	}
 };
 

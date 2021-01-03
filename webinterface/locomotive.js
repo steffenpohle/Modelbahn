@@ -470,12 +470,27 @@ function lococtrl_show(name) {
 		       min=\"0\" value=\"0\" max=\"100\" >  \
 		    <br><button id=\"lococtrl_"+name+"_REVBTN\" type=\"button\">REV</button> \
 		</td><td> \
+		<fieldset><legend>Speed</legend> <table>\
+			<tr><td><button id=\"lococtrl_"+name+"_btnvstop\" type=\"button\" value=\"vstop\">Stop</button> </td></tr>\
+			<tr><td><button id=\"lococtrl_"+name+"_btnvmin\" type=\"button\" value=\"vmin\">Min</button></td></tr>\
+			<tr><td><button id=\"lococtrl_"+name+"_btnvslow\" type=\"button\" value=\"vslow\">Slow</button></td></tr> \
+			<tr><td><button id=\"lococtrl_"+name+"_btnvmid\" type=\"button\" value=\"vmid\">Mid</button></td></tr> \
+			<tr><td><button id=\"lococtrl_"+name+"_btnvfast\" type=\"button\" value=\"vfast\">Fast</button></td></tr> \
+			<tr><td><button id=\"lococtrl_"+name+"_btnvmax\" type=\"button\" value=\"vmax\">Max</button></td></tr> \
+			</table></td></fieldset> \
 		</td></tr></table></div> \
 		<div align=right> \
 		<button id=\"lococtrl_"+name+"_CLOSE\" type=\"button\" value=\""+name+"\">Close</button> \
 		</div> \
 		      \
 		");
+
+		gAddEventListener("lococtrl_"+name+"_btnvstop", 'click', lococtrl_cb_btnmove);
+		gAddEventListener("lococtrl_"+name+"_btnvmin", 'click', lococtrl_cb_btnmove);
+		gAddEventListener("lococtrl_"+name+"_btnvslow", 'click', lococtrl_cb_btnmove);
+		gAddEventListener("lococtrl_"+name+"_btnvmid", 'click', lococtrl_cb_btnmove);
+		gAddEventListener("lococtrl_"+name+"_btnvfast", 'click', lococtrl_cb_btnmove);
+		gAddEventListener("lococtrl_"+name+"_btnvmax", 'click', lococtrl_cb_btnmove);
 
 		gAddEventListener("lococtrl_"+name+"_RANGE", 'click', lococtrl_speed);
 		gAddEventListener("lococtrl_"+name+"_REVBTN", 'click', lococtrl_reverse);
@@ -501,10 +516,34 @@ function lococtrl_reverse() {
 			else {
 				reverse = 1;
 				this.innerHTML = "REV";
-			}	
+			}
 			locomotive_server_Set ({name: name, reverse: reverse});
 		}
 	}
+};
+
+
+function lococtrl_cb_btnmove () {
+	var name = getTextBetween(this.id, "lococtrl_", "_btn" + this.value);
+	var reverse = document.getElementById("lococtrl_"+name+"_REVBTN");
+	var cursel = -1;
+	var speed = 0;
+	
+	for (var i = 0; i < locomotives.length; i++) {
+		if (name == locomotives[i].name) cursel = i;
+	}
+    if (cursel == -1) return;
+
+	if (this.value == "vmin") speed = Number(locomotives[cursel].vmin);
+	if (this.value == "vslow") speed = Number(locomotives[cursel].vslow);
+	if (this.value == "vmid") speed = Number(locomotives[cursel].vmid);
+	if (this.value == "vfast") speed = Number(locomotives[cursel].vfast);
+	if (this.value == "vmax") speed = Number(locomotives[cursel].vmax);
+	
+    if (reverse.innerHTML == "REV") speed = 0 - speed;
+
+	locomotive_server_Set ({name: name, speed: speed});
+	debug ("Locomotive: '" + name +"' Speed: " + speed);
 };
 
 
@@ -513,7 +552,7 @@ function lococtrl_speed() {
 	var reverse = document.getElementById("lococtrl_"+name+"_REVBTN");
 
     let speed = this.value;
-    if (reverse.innerHTML == "REV") speed = -speed;
+    if (reverse.innerHTML == "REV") speed = 0 - speed;
 
 	debug ("Speed Loco:'"+name+"' Speed:'"+speed+"'");
 	for (var i = 0; i < locomotives.length; i++) {
@@ -529,14 +568,14 @@ function lococtrl_setData(data) {
 	var reverse = document.getElementById("lococtrl_"+data.name+"_REVBTN");
 	
 	if (range && reverse) {
-		debug ("lococtrl: speed:" + data.speed + "  vmax:" + 
+		debug ("lococtrl: " + data.name + "  speed:" + data.speed + "  vmax:" + 
 		        data.vmax + "  flags:" + data.flags);
 		if (data.flags & LOCO_F_REVERSE)    reverse.innerHTML = "REV";
 		else 	                            reverse.innerHTML = "FWD";
 		
 		range.min = 0;
 		if (data.vmax) range.max = data.vmax;
-		if (data.speed) range.value = Math.abs(data.speed);
+		range.value = Math.abs(Number(data.speed));
 	}
 };
 

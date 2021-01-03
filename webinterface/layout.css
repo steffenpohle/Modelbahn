@@ -9,6 +9,29 @@ body {
 	--bottom-height: 132px;
 	--menu-bg-color: #333;
 	--menu-fg-color: linen;
+
+    --track-bg: #939393;
+    --track-color-select: #F88;
+    --track-color-selectframe: #00F;
+    --track-border: #000;
+	--track-color: #BBB;
+	--track-color-locked: #FF0;
+	--track-color-closed: #F00;
+	--track-color-error: deeppink;
+	--track-text: lightblue;
+	--track-connector: #FFF;
+	--track-element-fg: #FFF;
+	--track-element-fgborder: #000;
+	--block-bg: #DDD;
+	--block-fg: #000;
+	--block-bg-locked: #FF0;
+	--block-fg-locked: #000;
+    --block-bg-closed: #800;
+    --block-fg-closed: #FFF;
+    --turnout-this: var(--track-color);
+    --turnout-other: #666;
+    --sensor-active: #0F0;
+    --sensor-inactive: #666;
 }
 
 .page_side {

@@ -166,6 +166,20 @@ void Server::CycleModeReset() {
 		data_reset.mr_idx = -1;
 		data_reset.mr_step++;
 	}
+	else if (data_reset.mr_step == SMRESET_STEP_LOCKS) {
+		//
+		// clear all locks
+		debug (0, "* Clear all Locks", data_reset.mr_lastelm.c_str());
+
+		data_reset.mr_idx = -1;
+		data_reset.mr_step++;
+	}
+	else if (data_reset.mr_step == SMRESET_STEP_INTERFACES) {
+		//
+		// clear locks
+		data_reset.mr_idx = -1;
+		data_reset.mr_step++;
+	}
 	else if (data_reset.mr_step == SMRESET_STEP_LOCOMOTIVES) {
 		//
 		// reset locomotives, cycle 30ms per locomotive
@@ -231,12 +245,6 @@ void Server::CycleModeReset() {
 		}
 
 		sensors.GetJSONAll(&json);
-		data_reset.mr_idx = -1;
-		data_reset.mr_step++;
-	}
-	else if (data_reset.mr_step == SMRESET_STEP_INTERFACES) {
-		//
-		// reset interfaces
 		data_reset.mr_idx = -1;
 		data_reset.mr_step++;
 	}
