@@ -45,6 +45,59 @@ function block_Delete(name) {
 };
 
 
+
+function block_contextmenu(name) {
+	gContextmenuCreate(name);
+
+	gContextmenuAdd("Locomotives", 0, 0);
+	for (var i = 0; i < locomotives.length; i++) {
+		if (locomotives[i].name) 
+			gContextmenuAdd(locomotives[i].name, block_ctxmenu_LocoSelect, locomotives[i].name);
+	}
+	gContextmenuAdd("", 0, 0);
+	gContextmenuAdd("Set DestinationFWD", block_ctxmenu_LocoDestinationFWD, 0);
+	gContextmenuAdd("Set DestinationREV", block_ctxmenu_LocoDestinationREV, 0);
+	gContextmenuAdd("", 0, 0);
+	gContextmenuAdd("AssignFWD", block_ctxmenu_LocoAssignFWD, 0);
+	gContextmenuAdd("AssignREV", block_ctxmenu_LocoAssignREV, 0);
+	gContextmenuAdd("", 0, 0);
+	gContextmenuAdd("Clear", block_ctxmenu_Clear, 0);
+	gContextmenuAdd("Offservice", block_ctxmenu_Clear, 1);
+};
+
+
+function block_ctxmenu_LocoSelect (element, value) {
+	alert ("LocoSelect:" + value);
+};
+
+
+function block_ctxmenu_LocoDestinationFWD (element, value) {
+	alert ("DestinationFWD:" + value);
+};
+
+
+function block_ctxmenu_LocoDestinationREV (element, value) {
+	alert ("DestinationREV:" + value);
+};
+
+
+function block_ctxmenu_LocoAssignFWD (element, value) {
+	alert ("AssignFWD:" + value);
+};
+
+
+function block_ctxmenu_LocoAssignREV (element, value) {
+	alert ("AssignREV:" + value);
+};
+
+
+function block_ctxmenu_Clear (element, value) {
+	// value == 0 ... clear
+	// value == 1 ... Put Off Service
+	alert ("Clear / Off Service");
+}
+
+
 //
 // send new element to server
 //

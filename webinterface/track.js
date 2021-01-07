@@ -419,6 +419,8 @@ function trackDraw() {
 		var t = trackGetTurnout({x: trackMouse.pos.x, y: trackMouse.pos.y});
 	}
 
+    else if (!mode == "mode-none") alert("track.js: unknown mode:" + mode);
+
 	//
 	// flip screen - double buffering
 	trackFlipScreen();
@@ -492,6 +494,8 @@ function trackMouseup(event) {
 	debug ("trackMouseup down: " + trackMouse.down.x + "," + trackMouse.down.y);
 	debug ("trackMouseup  pos: " + trackMouse.pos.x + "," + trackMouse.pos.y);
 
+    gContextmenuClose();
+
 	if (mode == "mode-rail") {
 		var pos = {};
 		var selected = new Array();
@@ -502,7 +506,7 @@ function trackMouseup(event) {
 		selected.length = 0;
 	}
 
-	else if (mode == "mode-turn") {
+	else if (mode == "mode-detail") {
 		rwdetail_show(trackMouse.pos.x, trackMouse.pos.y);
 	}
 
@@ -543,6 +547,7 @@ function trackMouseup(event) {
 		selected.length = 0;
 	}
 	else {
+		debug ("rw_Click was das?");
 		rw_Click(trackMouse.pos.x, trackMouse.pos.y);
 	}
 	

@@ -209,9 +209,37 @@ function rw_Click(x,y) {
 		
 		//
 		// Sensor
-		if (track.elements[idx].type == RAILWAY_SENSOR) {
+		else if (track.elements[idx].type == RAILWAY_SENSOR) {
 			if (track.elements[idx].name != "") {
 			}
+		}
+
+		//
+		// Block
+		else if (track.elements[idx].type == RAILWAY_BLOCK) {
+            block_contextmenu(track.elements[idx].name);
+		}
+		else if (y > 0 && track.elements[idx].type == RAILWAY_NORMAL && track.elements[idx].dir == 1 && 
+		        track.elements[x + (y-1)*track.size.x].type == RAILWAY_BLOCK) {
+		    block_contextmenu(track.elements[x + (y-1)*track.size.x].name)
+		}
+		else if (y < track.size.y && track.elements[idx].type == RAILWAY_NORMAL && track.elements[idx].dir == 1 && 
+        	    track.elements[x + (y+1)*track.size.x].type == RAILWAY_BLOCK) {
+		   	block_contextmenu(track.elements[x + (y+1)*track.size.x].name)
+		}
+		else if (x > 0 && track.elements[idx].type == RAILWAY_NORMAL && track.elements[idx].dir == 2 && 
+        	    track.elements[(x-1) + y*track.size.x].type == RAILWAY_BLOCK) {
+		   	block_contextmenu(track.elements[(x-1) + y*track.size.x].name)
+		}
+		else if (x < track.size.x && track.elements[idx].type == RAILWAY_NORMAL && track.elements[idx].dir == 2 && 
+        	    track.elements[(x+1) + y*track.size.x].type == RAILWAY_BLOCK) {
+		   	block_contextmenu(track.elements[(x+1) + y*track.size.x].name)
+		}
+
+		//
+		//
+		else if (track.elements[idx].type == RAILWAY_NORMAL) {
+//			track_selectsegment(x, y);
 		}
 	}
 };

@@ -31,7 +31,6 @@ function side_Display(type) {
 //
 // value 0-off, 1-on, 2-stop, 3-shortciruit
 function sideBtnOnOffClick (obj) {
-	side_Display(SIDE_DISPLAY_NONE);
     if (obj.value == 0) {
     	serverinout_Power(1);
     }
@@ -90,6 +89,14 @@ function sideBtnLocoClick () {
 
 
 //
+// close buttons to default
+//
+function sideBtnCloseClick () {
+	side_Display(SIDE_DISPLAY_NONE);
+};
+
+
+//
 // send sensor and turnout reset to server.
 //
 function sideBtnResetClick () {
@@ -106,8 +113,6 @@ function sideBtnModeGet () {
 		i++;
 	    if (objiter.className == "side_btn_mode side_btn_selected") selected = objiter.id;
 	});
-	
-	// debug ("Selected: '" + selected + "'");
 	
 	return selected;
 };
