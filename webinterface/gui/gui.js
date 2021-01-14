@@ -58,7 +58,7 @@ function getTextBetween(fulltext, text1, text2) {
 
 //
 // Context Menus
-function gContextmenuCreate(title) {
+function gContextmenuCreate(title, clientInnerHTML) {
 	let cm = document.getElementById("ContextMenu");
 	if (cm) {
 		let parent = cm.parentNode;
@@ -72,16 +72,11 @@ function gContextmenuCreate(title) {
 	head.setAttribute("class", "GUIcontextmenuHead");
 	head.innerHTML = title;
 
-	var ul = document.createElement("ul");
-	ul.setAttribute("id", "ContextMenuElements");
-	ul.setAttribute("class", "GUIcontextmenuElements");
-
 	var client = document.createElement("div");
 	client.setAttribute("id", "ContextMenuClient");
 	client.setAttribute("class", "GUIcontextmenuClient");
 	client.setAttribute("style", "max-height: 400px; max-width:150px;");
-	client.innerHTML = "";
-	client.appendChild (ul);
+	client.innerHTML = clientInnerHTML;
 
 	cm = document.createElement("div");
 	cm.setAttribute("id", "ContextMenu");
@@ -95,28 +90,6 @@ function gContextmenuCreate(title) {
 
 	return cm;
 };
-
-
-function gContextmenuAdd(text, callback_function, value) {
-	let ul = document.getElementById("ContextMenuElements");
-
-    if (ul)	{
-    	let li = document.createElement("li");
-    
-    	li.innerHTML = text;
-        li.value = value;
-        if (typeof callback_function === 'object' && callback_function !== null) {
-            li.addEventListener("click", callback_function);
-            debug ("add event listener.");
-        }
-        else {
-        	debug ("add event listener.");
-        }
-
-        ul.appendChild(li);
-    }
-};
-
 
 function gContextmenuClose() {
 	let cm = document.getElementById("ContextMenu");

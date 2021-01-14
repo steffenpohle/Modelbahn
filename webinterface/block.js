@@ -47,54 +47,78 @@ function block_Delete(name) {
 
 
 function block_contextmenu(name) {
-	gContextmenuCreate(name);
+    let innerhtml = "";
 
-	gContextmenuAdd("Locomotives", 0, 0);
+    innerhtml = "<center><label><select id=\"contextbox_loc\">";
+    innerhtml += "<option value=\"\"></option>";
 	for (var i = 0; i < locomotives.length; i++) {
 		if (locomotives[i].name) 
-			gContextmenuAdd(locomotives[i].name, block_ctxmenu_LocoSelect, locomotives[i].name);
+			innerhtml += "<option value=\""+locomotives[i].name+"\">"+locomotives[i].name+"</option>";
 	}
-	gContextmenuAdd("", 0, 0);
-	gContextmenuAdd("Set DestinationFWD", block_ctxmenu_LocoDestinationFWD, 0);
-	gContextmenuAdd("Set DestinationREV", block_ctxmenu_LocoDestinationREV, 0);
-	gContextmenuAdd("", 0, 0);
-	gContextmenuAdd("AssignFWD", block_ctxmenu_LocoAssignFWD, 0);
-	gContextmenuAdd("AssignREV", block_ctxmenu_LocoAssignREV, 0);
-	gContextmenuAdd("", 0, 0);
-	gContextmenuAdd("Clear", block_ctxmenu_Clear, 0);
-	gContextmenuAdd("Offservice", block_ctxmenu_Clear, 1);
+    innerhtml += "</select></label><br>";
+    innerhtml += "<button id=\"contextbox_AsgnLD\" type=\"button\">Assign &lArr;&dArr;</button><br>";
+    innerhtml += "<button id=\"contextbox_AsgnRU\" type=\"button\">Assign &rArr;&uArr;</button><br>";
+    innerhtml += "<button id=\"contextbox_SetDLD\" type=\"button\">Go &lArr;&dArr;</button><br>";
+    innerhtml += "<button id=\"contextbox_SetDRU\" type=\"button\">Go &rArr;&uArr;</button><hr>";
+    innerhtml += "<button id=\"contextbox_Clear\" type=\"button\">Clear</button><br>";
+    innerhtml += "<button id=\"contextbox_Off\" type=\"button\">Off</button><hr>";
+    innerhtml += "<button id=\"contextbox_Close\" type=\"button\">Close</button></center>";
+
+	gContextmenuCreate(name, innerhtml);
+
+	gAddEventListener("contextbox_AsgnLD", 'click', block_ctxmenu_AssignLD);
+	gAddEventListener("contextbox_AsgnRU", 'click', block_ctxmenu_AssignRU);
+	gAddEventListener("contextbox_SetDLD", 'click', block_ctxmenu_DestinationLD);
+	gAddEventListener("contextbox_SetDRU", 'click', block_ctxmenu_DestinationRU);
+	gAddEventListener("contextbox_Clear", 'click', block_ctxmenu_Clear);
+	gAddEventListener("contextbox_Off", 'click', block_ctxmenu_Off);
+	gAddEventListener("contextbox_Close", 'click', gContextmenuClose);
 };
 
 
-function block_ctxmenu_LocoSelect (element, value) {
-	alert ("LocoSelect:" + value);
+function block_ctxmenu_DestinationLD (element, value) {
+	let loc = document.getElementById("contextbox_loc");
+	if (loc) {
+    	locomotive_server_Dest(loc.value, element.name, 1);
+	}
 };
 
 
-function block_ctxmenu_LocoDestinationFWD (element, value) {
-	alert ("DestinationFWD:" + value);
+function block_ctxmenu_DestinationRU (element, value) {
+	let loc = document.getElementById("contextbox_loc");
+	if (loc) {
+    	locomotive_server_Dest(loc.value, element.name, 0);
+	}
+	gContextmenuClose();
 };
 
 
-function block_ctxmenu_LocoDestinationREV (element, value) {
-	alert ("DestinationREV:" + value);
+function block_ctxmenu_AssignLD (element, value) {
+	let loc = document.getElementById("contextbox_loc");
+	if (loc) {
+    	locomotive_server_Assign(loc.value, element.name, 1);
+	}
+	gContextmenuClose();
 };
 
 
-function block_ctxmenu_LocoAssignFWD (element, value) {
-	alert ("AssignFWD:" + value);
-};
-
-
-function block_ctxmenu_LocoAssignREV (element, value) {
-	alert ("AssignREV:" + value);
+function block_ctxmenu_AssignRU (element, value) {
+	let loc = document.getElementById("contextbox_loc");
+	if (loc) {
+    	locomotive_server_Assign(loc.value, element.name, 0);
+	}
+	gContextmenuClose();
 };
 
 
 function block_ctxmenu_Clear (element, value) {
-	// value == 0 ... clear
-	// value == 1 ... Put Off Service
-	alert ("Clear / Off Service");
+   	block_server_Clear(element.name);
+	gContextmenuClose();
+}
+
+function block_ctxmenu_Off (element, value) {
+   	block_server_Off(element.name);
+	gContextmenuClose();
 }
 
 
@@ -115,6 +139,23 @@ function block_server_Del(elm) {
 	serverinout (request, serverinout_defaultCallback);
 };
 
+
+//
+// send clear block
+//
+function block_server_Clear(blockname) {
+	var request = { command: "blockclear", block: blockname };
+	serverinout (request, serverinout_defaultCallback);
+};
+
+
+//
+// send put block off service
+//
+function block_server_Off(blockname) {
+	var request = { command: "blockoff", block: blockname };
+	serverinout (request, serverinout_defaultCallback);
+};
 
 
 function blockdetail_show(name) {

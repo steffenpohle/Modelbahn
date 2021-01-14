@@ -89,6 +89,28 @@ function locomotive_server_Del(elm) {
 
 
 //
+// send locomotive assignment to server (is blockname is empty clear assignment)
+//
+function locomotive_server_Assign(locname, blockname, reverse) {
+	var request = { command: "locomotiveassign", locomotive: locname, block: blockname, reverse: reverse };
+	serverinout (request, serverinout_defaultCallback);
+};
+
+
+//
+// set locomotive destination to server (is blockname is empty clear assignment)
+//
+function locomotive_server_Dest(locname, blockname, reverse) {
+	var request = { command: "locomotivedestination", locomotive: locname, block: blockname, reverse: reverse };
+	serverinout (request, serverinout_defaultCallback);
+};
+
+
+
+
+
+
+//
 // send delete element to server
 //
 function locomotive_server_Set(elm) {

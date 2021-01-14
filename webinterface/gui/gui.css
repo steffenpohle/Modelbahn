@@ -68,7 +68,8 @@
 
 .GUIcontextmenuClient {
   overflow: auto;
-  padding: 0px;
+  padding: 2px;
+  margin: 0px;
   background-color: var(--contextmenu-bg-color);
   color: var(--contextmenu-fg-color);
   text-size: small;
