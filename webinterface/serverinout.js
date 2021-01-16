@@ -177,6 +177,21 @@ function serverinout_defaultCallback(data) {
 					if (data.changes[i].sensordelete) {
 						sensor_Delete(data.changes[i].sensordelete);
 					}
+					
+					//
+        			// Block changes
+					if (data.changes[i].blocks) {
+						for (var j = 0; j < data.changes[i].blocks.length; j++) {
+							block_Update(data.changes[i].blocks[j]);
+						}
+					}
+					if (data.changes[i].block) {
+						block_Update(data.changes[i].block);
+					}
+					if (data.changes[i].blockdelete) {
+						block_Delete(data.changes[i].blockdelete);
+					}
+
 				}
 				trackDraw();
 			}

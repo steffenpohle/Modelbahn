@@ -43,6 +43,7 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		// editing elements
 		//
 		debug (0, "%s:%d JIN:%s", __FILE__, __LINE__, jin->ToString().c_str());
+
 		if (command.compare("addrailway") == 0) {
 			debug (0, "* Session Add Railways");
 			AddJSONRailway(jin);
@@ -67,6 +68,10 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 			debug (0, "* Session del Sensor");
 			DelJSONSensor(jin);
 		}
+
+		//
+		// turnouts
+		//
 		else if (command.compare("addturnout") == 0) {
 			debug (0, "* Session Add Turnout");
 			AddJSONTurnout(jin);
@@ -75,6 +80,32 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 			debug (0, "* Session Del Turnout");
 			DelJSONTurnout(jin);
 		}
+		else if (command.compare("setturnout") == 0) {
+			SetJSONTurnout(jin);
+		}
+
+		//
+		// Blocks
+		//
+		else if (command.compare("addblock") == 0) {
+			debug (0, "* Session Add Block");
+			AddJSONBlock(jin);
+		}
+		else if (command.compare("delblock") == 0) {
+			debug (0, "* Session Del Block");
+			DelJSONBlock(jin);
+		}
+		else if (command.compare("blockoff") == 0) {
+			BlockJSONOff(jin);
+		}
+		else if (command.compare("blockclear") == 0) {
+			BlockJSONClear(jin);
+		}
+
+
+		//
+		//   Locomotive
+		//
 		else if (command.compare("addlocomotive") == 0) {
 			debug (0, "* Session Add Locomotive");
 			AddJSONLocomotive(jin);
@@ -83,21 +114,18 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 			debug (0, "* Session Del Locomotive");
 			DelJSONLocomotive(jin);
 		}
-
-		//
-		// locomotives
-		//
 		else if (command.compare("setlocomotive") == 0) {
 			SetJSONLocomotive(jin);
 		}
-		//
-		// locomotives
-		//
-		else if (command.compare("setturnout") == 0) {
-			SetJSONTurnout(jin);
+		else if (command.compare("locomotivedestination") == 0) {
+			SetJSONLocoDest(jin);
 		}
+		else if (command.compare("locomotiveassign") == 0) {
+			SetJSONLocoAssign(jin);
+		}
+
 		//
-		// poweron / poweroff
+		// poweron / poweroff / save and resetdata
 		//
 		else if (command.compare("poweron") == 0) {
 			debug (0, "* Session Poweron");
@@ -320,7 +348,7 @@ void Session::DelJSONSensor(JSONParse *jp) {
 	jp->GetObject("sensor", &jtmp);
 	se = server->SensorFromJSON(&jtmp);
 	if (se.name[0] != 0) {
-		debug (0, "%s:%d DelJSONTurnout Element %s", __FILE__, __LINE__, se.name);
+		debug (0, "%s:%d DelJSONSensor Element %s", __FILE__, __LINE__, se.name);
 		// add element
 		server->SensorDelete(se.name);
 		jout.Clear();
@@ -424,6 +452,16 @@ void Session::DelJSONLocomotive(JSONParse *jp) {
 };
 
 
+void Session::SetJSONLocoDest(JSONParse *jp) {
+
+};
+
+
+void Session::SetJSONLocoAssign(JSONParse *jp) {
+
+};
+
+
 //
 // add new Turnout
 //
@@ -498,6 +536,76 @@ void Session::SetJSONTurnout(JSONParse *jp) {
 	}
 	server->UnLockThread();
 };
+
+
+
+//
+// add new block
+//
+void Session::AddJSONBlock(JSONParse *jp) {
+	Block bl;
+	JSONParse jtmp;
+	JSONParse jout;
+
+	server->LockThread();
+	jp->GetObject("block", &jtmp);
+	bl = server->BlockFromJSON(&jtmp);
+	if (bl.name[0] != 0) {
+		debug (0, "%s:%d AddJSONBlock Element %s", __FILE__, __LINE__, bl.name);
+		// add element
+		server->BlockChange(&bl);
+		jout.Clear();
+		jout.AddObject("block", server->BlockGetJSON(bl.name));
+		if (network) network->_ChangeListPushToAll(jout.ToString());
+	}
+	server->UnLockThread();
+};
+
+
+//
+// delete block
+//
+void Session::DelJSONBlock(JSONParse *jp) {
+	Block bl;
+	JSONParse jtmp;
+	JSONParse jout;
+	string s;
+
+	server->LockThread();
+
+	jp->GetObject("block", &jtmp);
+	bl = server->BlockFromJSON(&jtmp);
+	if (bl.name[0] != 0) {
+		debug (0, "%s:%d DelJSONBlock Element %s", __FILE__, __LINE__, bl.name);
+		// add element
+		server->BlockDelete(bl.name);
+		jout.Clear();
+		s = bl.name;
+		jout.AddObject("blockdelete", s);
+		if (network) network->_ChangeListPushToAll(jout.ToString());
+	}
+	server->UnLockThread();
+};
+
+
+void Session::BlockJSONOff(JSONParse *jp) {
+	string s;
+
+	jp->GetValue("block", &s);
+	server->LockThread();
+	server->BlockSetOff(s);
+	server->UnLockThread();
+};
+
+void Session::BlockJSONClear(JSONParse *jp) {
+	string s;
+
+	jp->GetValue("block", &s);
+	server->LockThread();
+	server->BlockClear(s);
+	server->UnLockThread();
+};
+
 
 
 /*

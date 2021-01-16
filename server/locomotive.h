@@ -6,6 +6,9 @@
 #include "server.h"
 
 #define LOCO_F_REVERSE	0x0001
+#define LOCO_F_CARGO	0x0002
+#define LOCO_F_AUTO		0x0100
+#define LOCO_F_RANDOM	0x0200
 
 enum {
 	LOCO_INT_UNDEF = 0,
@@ -15,18 +18,24 @@ enum {
 };
 
 struct s_Locomotive {
-	char name[REFERENCENAME_LEN];
-	char ifname[REFERENCENAME_LEN];
-	int stepcode;
-	int speed;
-	int64_t func;
-	int flags;
-	int addr;
-	int vmin;
-	int vslow;
-	int vmid;
-	int vfast;
-	int vmax;
+	char name[REFERENCENAME_LEN];		// name
+	char ifname[REFERENCENAME_LEN];		// ref. of interface
+	int addr;							// address on bus
+	int stepcode;						// stepcoding LOCO_INT_DCC...
+	int flags;							// flags
+	int vmin;							// speed - below this we always set 0
+	int vslow;							// speed - slow entry in trainstation
+	int vmid;							// speed - for normal trains (max for cargo trains, on automode)
+	int vfast;							// speed - for normal trains
+	int vmax;							// speed - maximum speed
+
+	// dynamic data
+	int speed;							// current speed
+	int64_t func;						// function enabled ... light...
+	char blockassign;					// currently assigned block [+BLOCKREFNAME ... -BLOCKREFNAME]
+	char blocknext;						// next block to go to
+	char blockprev;						// prev block (mostly assigned block
+	char blockdestination;				// destination block
 } typedef Locomotive;
 
 class Locomotives {

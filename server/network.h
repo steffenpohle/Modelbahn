@@ -55,6 +55,14 @@ private:
 	void AddJSONLocomotive(JSONParse *jp);
 	void DelJSONLocomotive(JSONParse *jp);
 	void SetJSONLocomotive(JSONParse *jp);
+	void SetJSONLocoDest(JSONParse *jp);
+	void SetJSONLocoAssign(JSONParse *jp);
+
+	void BlockJSONOff(JSONParse *jp);
+	void BlockJSONClear(JSONParse *jp);
+	void AddJSONBlock(JSONParse *jp);
+	void DelJSONBlock(JSONParse *jp);
+
 
 public:
 	Session(int rid);

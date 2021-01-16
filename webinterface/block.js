@@ -95,8 +95,9 @@ function block_ctxmenu_DestinationRU (element, value) {
 
 function block_ctxmenu_AssignLD (element, value) {
 	let loc = document.getElementById("contextbox_loc");
+    let name = document.getElementById("ConextMenuHead").innerHTML;
 	if (loc) {
-    	locomotive_server_Assign(loc.value, element.name, 1);
+    	locomotive_server_Assign(loc.value, name, 1);
 	}
 	gContextmenuClose();
 };
@@ -104,20 +105,23 @@ function block_ctxmenu_AssignLD (element, value) {
 
 function block_ctxmenu_AssignRU (element, value) {
 	let loc = document.getElementById("contextbox_loc");
+    let name = document.getElementById("ConextMenuHead").innerHTML;
 	if (loc) {
-    	locomotive_server_Assign(loc.value, element.name, 0);
+    	locomotive_server_Assign(loc.value, name, 0);
 	}
 	gContextmenuClose();
 };
 
 
 function block_ctxmenu_Clear (element, value) {
-   	block_server_Clear(element.name);
+    let name = document.getElementById("ConextMenuHead").innerHTML;
+   	block_server_Clear(name);
 	gContextmenuClose();
 }
 
 function block_ctxmenu_Off (element, value) {
-   	block_server_Off(element.name);
+    let name = document.getElementById("ConextMenuHead").innerHTML;
+   	block_server_Off(name);
 	gContextmenuClose();
 }
 
@@ -154,11 +158,14 @@ function block_server_Clear(blockname) {
 //
 function block_server_Off(blockname) {
 	var request = { command: "blockoff", block: blockname };
+	debug ("send BlockOff:" + blockname);
 	serverinout (request, serverinout_defaultCallback);
 };
 
 
-function blockdetail_show(name) {
+//
+// if create is set the name should be filled in
+function blockdetail_show(name, create) {
 	var win = document.getElementById("blockdetail");
 	
 	debug ("blockdetail_show");
@@ -195,6 +202,11 @@ function blockdetail_show(name) {
 		for (var i = 0; i < blocks.length; i++) {
 			if (name == blocks[i].name) blockdetail_setData(blocks[i]);
 		}
+	}
+
+	if (create) {
+		let rname = document.getElementById("blockdet_name");
+        if (rname.value != name) rname.value = name;
 	}
 };
 

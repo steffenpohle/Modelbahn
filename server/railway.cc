@@ -72,10 +72,10 @@ JSONParse Railways::_GetJSONRailway(int x, int y) {
 	json.AddObject("type", railways[idx].type);
 	json.AddObject("maxspeed", railways[idx].maxspeed);
 	json.AddObject("flags", railways[idx].flags);
-	text = railways[idx].name;
-	json.AddObject("name", text);
 	text = railways[idx].lockedby;
 	json.AddObject("lockedby", text);
+	text = railways[idx].name;
+	json.AddObject("name", text);
 
 	return json;
 };

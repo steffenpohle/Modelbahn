@@ -32,11 +32,15 @@ function rwdetail_show(posx, posy) {
 		Position: <input id=\"rwdet_X\" style=\"width: 50\" value=\"" + posx +"\"> , <input id=\"rwdet_Y\" style=\"width: 50\" value=\"" + posy +"\"> \
 		</div> <br> <hr>\
 		<div> <table><tr><td><table> \
-		<tr><td>Ref.Name:</td><td><input id=\"rwdet_name\" style=\"width: 100\"></td></tr> \
+		<tr><td>Ref.Name:</td><td><input id=\"rwdet_name\" style=\"width: 100\"><button id=\"rwdet_gotoref\" type=\"button\">&nearr;</button></td></tr> \
 		<tr><td>Dir:</td><td><input id=\"rwdet_dir\" style=\"width: 25\"></td></tr> \
 		<tr><td>Alt Dir:</td><td><input id=\"rwdet_altdir\" style=\"width: 25\"></td></tr> \
-		</table><br> \
-		<center><canvas id=\"rwdet_canvas\" height=\""+track.scale+"\" width=\""+track.scale+"\" style=\"border:1px solid #000000;\"></center> <br>\
+		<tr><td></td><td> \
+    		<center><canvas id=\"rwdet_canvas\" height=\""+track.scale+"\" width=\""+track.scale+"\" style=\"border:1px solid #000000;\"></center> \
+    	</td></tr>\
+    	<tr><td>Lockedby:</td><td><input id=\"rwdet_lockedby\" style=\"width: 100\" disabled></td></tr>\
+        </table><br>\
+		\
 		</td><td> \
 		<fieldset><legend>Type</legend> \
 			Type: <input id=\"rwdet_type\" style=\"width: 25\"><br> \
@@ -60,6 +64,7 @@ function rwdetail_show(posx, posy) {
 		      \
 		");
 				
+		gAddEventListener("rwdet_gotoref", 'click', rwdetail_cb_gotoref);
 		gAddEventListener("rwdet_dir", 'change', rwdetail_cb_dirchange);
 		gAddEventListener("rwdet_type", 'change', rwdetail_cb_typechange);
 		gAddEventListener("rwdet_altdir", 'change', rwdetail_cb_dirchange);
@@ -88,6 +93,22 @@ function rwdetail_show(posx, posy) {
 	if (track.elements[posx + posy * track.size.x]) {
 		rwdetail_setData(track.elements[posx + posy * track.size.x]);
 	}
+};
+
+
+function rwdetail_cb_gotoref () {
+	var type = document.getElementById("rwdet_type");
+	var name = document.getElementById("rwdet_name");
+
+    debug ("Name:" + name.value + "   Type:" + type.value);
+
+    switch(Number(type.value)) {
+		case 3: turndetail_show(name.value, true); break;            // turnout
+		case 4: sensordetail_show(name.value, true); break;            // sensor
+		case 5: break;            // connector
+		case 8: blockdetail_show(name.value, true); break;            // block
+		default: break;
+    }
 };
 
 function rwdetail_cb_dirchange () {
@@ -178,12 +199,14 @@ function rwdetail_setData(rw) {
 	var type = document.getElementById("rwdet_type");
 	var dir = document.getElementById("rwdet_dir");
 	var altdir = document.getElementById("rwdet_altdir");
+	var lockedby = document.getElementById("rwdet_lockedby");
 
 	if (rw) {
 		name.value = rw.name;
 		type.value = rw.type;
 		dir.value = rw.dir;
 		altdir.value = rw.altdir;
+		lockedby.value = rw.lockedby;
 	}
 		
 	rwdetail_cb_typechange();
@@ -341,7 +364,7 @@ function turnout_server_Activate(name, onoff) {
 
 
 
-function turndetail_show(turnname) {
+function turndetail_show(turnname, create) {
 	var win = document.getElementById("turndetail");
 	
 	debug ("turndetail_show");
@@ -388,6 +411,12 @@ function turndetail_show(turnname) {
 		for (var i = 0; i < turnouts.length; i++) {
 			if (turnname == turnouts[i].name) turndetail_setData(turnouts[i]);
 		}
+	}
+
+
+	if (create) {
+		let rname = document.getElementById("turndet_name");
+        if (rname.value != turnname && rname.value == "") rname.value = turnname;
 	}
 };
 

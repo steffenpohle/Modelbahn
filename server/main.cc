@@ -62,9 +62,11 @@ int main (int argc, char **argv) {
 	//
 	debug (0, "* application loop");
 	server->Start();
+	debug (0, "* server thread started");
 	network->Start();
+	debug (0, "* network thread started");
 	while (running) {
-		sleep (1);
+		usleep (1000000);
 	}
 
 	//////////////////////////////////////////////////////////////////////

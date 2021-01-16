@@ -18,6 +18,8 @@ struct s_Turnout {
 	int flags;								// setup of some flags;
 	int activetimeout;						// time in ms // 0 will be set to DEFAULT
 	struct timeval activatetime;			// set both to 0 for inactive
+
+	char lockedby[REFERENCENAME_LEN];				// element locked by locreference (only set by server, not by JSON/Webinterface)
 } typedef Turnout;
 
 

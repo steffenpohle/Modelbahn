@@ -39,6 +39,7 @@ JSONParse Turnouts::_GetJSON(int idx) {
 	json.AddObject("addr", turnouts[idx].addr);
 	json.AddObject("activetimeout", turnouts[idx].activetimeout);
 	json.AddObject("flags", turnouts[idx].flags);
+	json.AddObject("lockedby", turnouts[idx].lockedby);
 
 	return json;
 };

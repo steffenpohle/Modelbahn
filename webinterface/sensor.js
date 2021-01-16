@@ -89,7 +89,7 @@ function sensor_IsActive(name) {
 
 
 
-function sensordetail_show(name) {
+function sensordetail_show(name, create) {
 	var win = document.getElementById("sensordetail");
 	
 	debug ("sensordetail_show");
@@ -129,6 +129,12 @@ function sensordetail_show(name) {
 			if (name == sensors[i].name) sensordetail_setData(sensors[i]);
 		}
 	}
+	
+	if (create) {
+		let rname = document.getElementById("sensor_name");
+        if (rname.value != name && rname.value == "") rname.value = name;
+	}
+
 };
 
 

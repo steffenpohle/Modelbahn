@@ -65,6 +65,16 @@ Server::~Server() {
 // most important in each cycle there will be
 void Server::ThreadProcess() {
 	int i = 0;
+
+	int timeout10s;
+	int cyclelooptime_max = 0;
+	int cycletime_max = 0;
+	struct timeval tv_loop, tv;
+
+	gettimeofday (&tv, NULL);
+	gettimeofday (&tv_loop, NULL);
+	timeout10s = tv.tv_sec + 10;
+
 	while (running) {
 		interfaces.Loop();
 		turnouts.Loop();
@@ -90,7 +100,21 @@ void Server::ThreadProcess() {
 		else if (mode == SMODE_AUTO) {
 		}
 
-		usleep (25000);
+		gettimeofday (&tv, NULL);
+		i = (tv.tv_sec-tv_loop.tv_sec) * 1000 + (tv.tv_usec - tv_loop.tv_usec) / 1000;
+		if (i > cycletime_max) cycletime_max = i;
+		if (i < 25000 && i > 0) usleep (25000 - i*1000);
+		gettimeofday (&tv, NULL);
+		i = (tv.tv_sec-tv_loop.tv_sec) * 1000 + (tv.tv_usec - tv_loop.tv_usec) / 1000;
+		if (i > cyclelooptime_max) cyclelooptime_max = i;
+
+		if (tv_loop.tv_sec > timeout10s) {
+			timeout10s = tv.tv_sec + 10;
+			debug (DEBUG_INFO, "Server::ThreadProcess max Cycletime: %dms   Cyclelooptime:%dms", cycletime_max, cyclelooptime_max);
+			cycletime_max = 0;
+			cyclelooptime_max = 0;
+		}
+		tv_loop = tv;
 	}
 	debug (0, "Server::ThreadProcess Finished");
 	thread_running = 0;
@@ -118,6 +142,7 @@ void Server::GetJSONAll(JSONParse *json) {
 	sensors.GetJSONAll(json);
 	locomotives.GetJSONAll(json);
 	turnouts.GetJSONAll(json);
+	blocks.GetJSONAll(json);
 }
 
 

@@ -51,7 +51,7 @@ struct s_Railway {
 	int maxspeed;
 	int flags;									// not defined yet
 	char name[REFERENCENAME_LEN];				// reference name
-	char lockedby[REFERENCENAME_LEN];			// element locked by locreference
+	char lockedby[REFERENCENAME_LEN];			// element locked by locreference (only set by server, not by JSON/Webinterface)
 } typedef Railway;
 
 

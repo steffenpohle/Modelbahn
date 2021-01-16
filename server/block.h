@@ -5,11 +5,19 @@
 #include "modelbahn.h"
 #include "server.h"
 
-#define BLOCKF_SHORTTRAIN	0x0001
+#define BLOCK_F_SHORT		0x0001
+#define BLOCK_F_LONG		0x0002
+#define BLOCK_F_ENDSTATION  0x0010
+#define BLOCK_F_SPEEDLIMIT  0x0100
+
 
 struct s_Block {
 	char name[REFERENCENAME_LEN];
+	char s_pos_1[REFERENCENAME_LEN];
+	char s_neg_1[REFERENCENAME_LEN];
 	int flags;
+
+	char lockedby[REFERENCENAME_LEN];				// element locked by locreference (only set by server, not by JSON/Webinterface)
 } typedef Block;
 
 class Blocks {
@@ -37,6 +45,9 @@ class Blocks {
 		JSONParse GetJSON(string name);
 		void GetJSONAll(JSONParse *json);
 		Block GetBlockFromJSON(JSONParse *j);
+
+		int SetOff(string name);
+		int Clear(string name);
 };
 
 #endif

@@ -63,6 +63,16 @@ void Network::ThreadProcess() {
 	list<UNIX*>::iterator iteru;
 	Session *s;
 	UNIX *u;
+	int i = 0;
+
+	int timeout10s;
+	int cycletime_max = 0;
+	int cyclelooptime_max = 0;
+	struct timeval tv_loop, tv;
+
+	gettimeofday (&tv, NULL);
+	gettimeofday (&tv_loop, NULL);
+	timeout10s = tv.tv_sec + 10;
 
 	while (running) {
 		//
@@ -83,7 +93,21 @@ void Network::ThreadProcess() {
 			}
 		}
 
-		usleep (100000);
+		gettimeofday (&tv, NULL);
+		i = (tv.tv_sec-tv_loop.tv_sec) * 1000 + (tv.tv_usec - tv_loop.tv_usec) / 1000;
+		if (i > cycletime_max) cycletime_max = i;
+		if (i < 1000 && i > 0) usleep (100000 - i*1000);
+		gettimeofday (&tv, NULL);
+		i = (tv.tv_sec-tv_loop.tv_sec) * 1000 + (tv.tv_usec - tv_loop.tv_usec) / 1000;
+		if (i > cyclelooptime_max) cyclelooptime_max = i;
+
+		if (tv_loop.tv_sec > timeout10s) {
+			timeout10s = tv.tv_sec + 10;
+			debug (DEBUG_INFO, "Network::ThreadProcess max Cycletime: %dms   Cyclelooptime:%dms", cycletime_max, cyclelooptime_max);
+			cycletime_max = 0;
+			cyclelooptime_max = 0;
+		}
+		tv_loop = tv;
 	}
 	thread_running = 0;
 };

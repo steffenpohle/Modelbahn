@@ -207,7 +207,7 @@ function trackDrawElement(ctx, element, mode) {
 			
 			//
 			// draw ref. name
-			if (element.name && sideBtnModeGet() == "mode-turn") {
+			if (element.name && sideBtnModeGet() == "mode-detail") {
 				if (element.type != RAILWAY_TEXT && element.type != RAILWAY_CONNECTOR 
 				       && element.type != RAILWAY_BLOCK) {
 					ctx.font = "10px Arial";
@@ -563,7 +563,7 @@ function trackMouseup(event) {
 // add/or delete element
 // fill in element
 function trackAddElement(elm) {
-	//debug ("trackAddElement: pos:" + elm.x + "," + elm.y + " d: " + elm.dir + " name:" + elm.name + " type:" + elm.type);
+	// debug ("trackAddElement: pos:" + elm.x + "," + elm.y + " d: " + elm.dir + " name:" + elm.name + " type:" + elm.type);
 
 	if (track.size.x > 0 && track.size.y > 0) {
 		track.elements[elm.x + track.size.y * elm.y] = elm;

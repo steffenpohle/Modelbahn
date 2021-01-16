@@ -138,6 +138,15 @@ int Server::Load(string fn) {
 	}
 
 
+	//
+	// read blocks
+	Block bl;
+	for (i = 0; json.GetObjectIdx("blocks", i, &jtmp); i++) {
+		bl = blocks.GetBlockFromJSON(&jtmp);
+		blocks.Change(&bl);
+	}
+
+
 	railways.ClearChanged();
 	return 1;
 };
@@ -181,6 +190,10 @@ int Server::Save(string fn) {
 	//
 	// write all turnouts
 	turnouts.GetJSONAll(&json);
+
+	//
+	// write all turnouts
+	blocks.GetJSONAll(&json);
 
 
 	f = fopen (fn.c_str(), "w");

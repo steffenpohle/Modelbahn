@@ -40,6 +40,7 @@ JSONParse Blocks::_GetJSON(int idx) {
 
 	s = blocks[idx].name; json.AddObject("name", s);
 	json.AddObject("flags", blocks[idx].flags);
+	json.AddObject("lockedby", blocks[idx].lockedby);
 
 	return json;
 };
@@ -149,4 +150,18 @@ int Blocks::Delete(string name) {
 	return 1;
 };
 
+
+int Blocks::SetOff(string name) {
+	JSONParse jp;
+
+//	jp.AddObject("block", _GetJSON(i));
+//	if(network) network->ChangeListPushToAll(jp.ToString());
+
+	return 1;
+};
+
+
+int Blocks::Clear(string name) {
+	return 1;
+};
 

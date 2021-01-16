@@ -28,6 +28,7 @@
 #include "locomotive.h"
 #include "sensor.h"
 #include "interface.h"
+#include "block.h"
 
 enum SMODE {
 	SMODE_STARTUP,
@@ -74,6 +75,7 @@ private:
 	Railways railways;
 	Locomotives locomotives;
 	Interfaces interfaces;
+	Blocks blocks;
 
 	void ThreadProcess();
 	void LoopCheckChanges();
@@ -87,6 +89,7 @@ private:
 	friend class Locomotives;
 	friend class Sensors;
 	friend class Turnouts;
+	friend class Blocks;
 public:
 	/////////////////////////////////////////
 	// functions here are required to be thread save
@@ -164,6 +167,15 @@ public:
 	Sensor SensorFromJSON(JSONParse *j) { return sensors.GetSensorFromJSON(j); };
 	JSONParse SensorGetJSON(string name) { return sensors.GetJSON(name); };
 	int SensorDelete(string name) { return sensors.Delete(name); };
+
+	/////////////////////////////////////////
+	// Blocks
+	int BlockChange(Block *s) { return blocks.Change(s); };
+	Block BlockFromJSON(JSONParse *j) { return blocks.GetBlockFromJSON(j); };
+	JSONParse BlockGetJSON(string name) { return blocks.GetJSON(name); };
+	int BlockDelete(string name) { return blocks.Delete(name); };
+	int BlockSetOff(string name) { return blocks.SetOff(name); };
+	int BlockClear(string name) { return blocks.Clear(name); };
 
 	void GetJSONAll(JSONParse *json);
 
