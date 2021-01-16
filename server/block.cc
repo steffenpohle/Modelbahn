@@ -150,18 +150,36 @@ int Blocks::Delete(string name) {
 	return 1;
 };
 
-
+//
+// thread will not be locked..
 int Blocks::SetOff(string name) {
-	JSONParse jp;
+	int i;
 
-//	jp.AddObject("block", _GetJSON(i));
-//	if(network) network->ChangeListPushToAll(jp.ToString());
+	for (i = 0; i < max; i++) if (blocks[i].name[0] != 0) {
+		if (name.compare(blocks[i].name) == 0) {
+			changed = 1;
+			blocks[i].flags |= BLOCK_F_OFF;
+			printf ("%s:%d set block %s off", __FILE__, __LINE__, blocks[i].name);
+			break;
+		}
+	}
 
 	return 1;
 };
 
 
 int Blocks::Clear(string name) {
+	int i;
+
+	for (i = 0; i < max; i++) if (blocks[i].name[0] != 0) {
+		if (name.compare(blocks[i].name) == 0) {
+			changed = 1;
+			blocks[i].flags  &= ~BLOCK_F_OFF;
+			printf ("%s:%d clear block %s off", __FILE__, __LINE__, blocks[i].name);
+			break;
+		}
+	}
+
 	return 1;
 };
 

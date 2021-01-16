@@ -177,7 +177,7 @@ function serverinout_defaultCallback(data) {
 					if (data.changes[i].sensordelete) {
 						sensor_Delete(data.changes[i].sensordelete);
 					}
-					
+
 					//
         			// Block changes
 					if (data.changes[i].blocks) {
@@ -186,6 +186,7 @@ function serverinout_defaultCallback(data) {
 						}
 					}
 					if (data.changes[i].block) {
+							debug ("update Block:"+ data.changes[i].block.name + "  Flags:" + data.changes[i].block.flags);
 						block_Update(data.changes[i].block);
 					}
 					if (data.changes[i].blockdelete) {

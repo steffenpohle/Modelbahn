@@ -5,9 +5,10 @@
 #include "modelbahn.h"
 #include "server.h"
 
-#define BLOCK_F_SHORT		0x0001
-#define BLOCK_F_LONG		0x0002
-#define BLOCK_F_ENDSTATION  0x0010
+#define BLOCK_F_OFF			0x0001
+#define BLOCK_F_SHORT		0x0010
+#define BLOCK_F_LONG		0x0020
+#define BLOCK_F_ENDSTATION  0x0040
 #define BLOCK_F_SPEEDLIMIT  0x0100
 
 
