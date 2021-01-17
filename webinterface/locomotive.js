@@ -2,10 +2,12 @@
 //
 //
 
-const LOCO_F_REVERSE = 0x0001;
-const LOCO_F_CARGO	 = 0x0002;
-const LOCO_F_AUTO    = 0x0100;
-const LOCO_F_RANDOM  = 0x0200;
+const LOCO_F_REVERSE     = 0x0001;
+const LOCO_F_CARGO	     = 0x0010;
+const LOCO_F_CANREVERSE	 = 0x0020;
+const LOCO_F_SHORTTRAIN	 = 0x0040;
+const LOCO_F_AUTO        = 0x0100;
+const LOCO_F_RANDOM      = 0x0200;
 
 var locomotives = [];
 
@@ -113,9 +115,6 @@ function locomotive_server_Dest(locname, blockname, reverse) {
 
 
 
-
-
-
 //
 // send delete element to server
 //
@@ -133,7 +132,7 @@ function locodetail_show(loconame) {
 	
 	if (!win) {
 		debug ("loco_showdetail create window");
-		win = gWindowCreate("locodetail", "Locomotive", 400, 500, "			\
+		win = gWindowCreate("locodetail", "Locomotive", 450, 500, "			\
 		<div style=\"float: left\"> \
 		Name: <input id=\"locodet_name\" style=\"width: 100\"> \
 		</div> <div style=\"float: right\"> \
@@ -147,14 +146,16 @@ function locodetail_show(loconame) {
 		</div> <hr>\
 		<div> <table><tr><td> \
 		<table><tr><td> \
-		<label><input id=\"locodet_reverse\" type=\"checkbox\" value=\"\"> Reverse</label><br> \
-		<label><input id=\"locodet_cargo\" type=\"checkbox\" value=\"\"> Cargo</label> \
+		<label><input id=\"locodet_auto\" type=\"checkbox\" value=\"\" disabled>Auto</label><br> \
+		<label><input id=\"locodet_random\" type=\"checkbox\" value=\"\" disabled>Random</label><br> \
 		</td><td> \
-		<label><input id=\"locodet_auto\" type=\"checkbox\" value=\"\" disabled> Auto</label><br> \
-		<label><input id=\"locodet_random\" type=\"checkbox\" value=\"\" disabled> Random</label> \
+		<label><input id=\"locodet_cargo\" type=\"checkbox\" value=\"\">Cargo</label><br> \
+		<label><input id=\"locodet_short\" type=\"checkbox\" value=\"\">Short Train</label><br> \
+		<label><input id=\"locodet_canreverse\" type=\"checkbox\" value=\"\">Can Reverse</label><br> \
         </td></tr></table> \
         \
 		<fieldset><legend>Speed</legend> <table>\
+    		<label><input id=\"locodet_reverse\" type=\"checkbox\" value=\"\">Reverse</label><br> \
 			<tr><td></td><td>Stop</td><td><button id=\"locodet_btnvstop\" type=\"button\" value=\"vstop\">X</button> </td></tr>\
 			<tr><td>Vmin:</td><td><input id=\"locodet_vmin\" style=\"width: 50\"></td><td><button id=\"locodet_btnvmin\" type=\"button\" value=\"vmin\">X</button> </td></tr>\
 			<tr><td>Vslow:</td><td><input id=\"locodet_vslow\" style=\"width: 50\"></td><td><button id=\"locodet_btnvslow\" type=\"button\" value=\"vslow\">X</button> </td></tr> \
@@ -176,7 +177,7 @@ function locodetail_show(loconame) {
         <tr><td>Assined:</td><td><input id=\"locodet_blockassign\" style=\"width: 50\" disabled></td></tr> \
         <tr><td>Next:</td><td><input id=\"locodet_blocknext\" style=\"width: 50\" disabled></td></tr> \
         <tr><td>Prev:</td><td><input id=\"locodet_blockprev\" style=\"width: 50\" disabled></td></tr> \
-        </table></fileset>\
+        </table><button id=\"locodet_RESET\" type=\"button\">Reset</button></fileset>\
         \
 		</td></tr></table></div> <hr>\
 		<div align=right> \
@@ -194,7 +195,10 @@ function locodetail_show(loconame) {
 		gAddEventListener("locodet_btnvfast", 'click', locodetail_cb_btnmove);
 		gAddEventListener("locodet_btnvmax", 'click', locodetail_cb_btnmove);
 		gAddEventListener("locodet_reverse", 'click', locodetail_cb_reverse);
+		gAddEventListener("locodet_canreverse", 'click', locodetail_cb_canreverse);
+		gAddEventListener("locodet_short", 'click', locodetail_cb_short);
 		gAddEventListener("locodet_cargo", 'click', locodetail_cb_cargo);
+		gAddEventListener("locodet_RESET", 'click', locodetail_cb_reset);
 		
 //		gAddEventListener("locodet_DCC14", 'click', locodetail_cb_stepcode);
 //		gAddEventListener("locodet_DCC28", 'click', locodetail_cb_stepcode);
@@ -234,6 +238,49 @@ function locodetail_cb_reverse () {
 	
 	else {
 		flags.value = Number(flags.value) & (0xFFFF-LOCO_F_REVERSE);
+	}
+};
+
+
+//
+// canreverse selected, setup flags
+function locodetail_cb_canreverse () {
+	var cbreverse = document.getElementById("locodet_canreverse");
+	var flags = document.getElementById("locodet_flags");
+
+	if (cbreverse.checked) {
+		flags.value = Number(flags.value) | LOCO_F_CANREVERSE;
+	}
+	
+	else {
+		flags.value = Number(flags.value) & (0xFFFF-LOCO_F_CANREVERSE);
+	}
+};
+
+
+function locodetail_cb_reset (element) {
+	var loco = document.getElementById("locodet_name");
+
+	if (loco.value) {
+		var request = { command: "locomotivereset", locomotive: loco.value };
+		serverinout (request, serverinout_defaultCallback);
+	}
+};
+
+
+
+//
+// canreverse selected, setup flags
+function locodetail_cb_short () {
+	var flag = document.getElementById("locodet_short");
+	var flags = document.getElementById("locodet_flags");
+
+	if (flag.checked) {
+		flags.value = Number(flags.value) | LOCO_F_SHORTTRAIN;
+	}
+	
+	else {
+		flags.value = Number(flags.value) & (0xFFFF-LOCO_F_SHORTTRAIN);
 	}
 };
 
@@ -373,6 +420,8 @@ function locodetail_setData(elm) {
 	var loco_vfast = document.getElementById("locodet_vfast");
 	var loco_vmax = document.getElementById("locodet_vmax");
 	var loco_reverse = document.getElementById("locodet_reverse");
+	var loco_canreverse = document.getElementById("locodet_canreverse");
+	var loco_short = document.getElementById("locodet_short");
 	var loco_cargo = document.getElementById("locodet_cargo");
 	var loco_auto = document.getElementById("locodet_auto");
 	var loco_random = document.getElementById("locodet_random");
@@ -395,6 +444,14 @@ function locodetail_setData(elm) {
 		if (loco_reverse) {
 			if (Number(elm.flags) & LOCO_F_REVERSE) loco_reverse.checked = true;
 			else loco_reverse.checked = false;
+		}	
+		if (loco_canreverse) {
+			if (Number(elm.flags) & LOCO_F_CANREVERSE) loco_canreverse.checked = true;
+			else loco_canreverse.checked = false;
+		}	
+		if (loco_short) {
+			if (Number(elm.flags) & LOCO_F_SHORTTRAIN) loco_short.checked = true;
+			else loco_short.checked = false;
 		}	
 		if (loco_cargo) {
 			if (Number(elm.flags) & LOCO_F_CARGO) loco_cargo.checked = true;

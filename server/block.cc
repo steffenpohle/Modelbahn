@@ -41,6 +41,9 @@ JSONParse Blocks::_GetJSON(int idx) {
 	s = blocks[idx].name; json.AddObject("name", s);
 	json.AddObject("flags", blocks[idx].flags);
 	json.AddObject("lockedby", blocks[idx].lockedby);
+	json.AddObject("sensor_pos_1", blocks[idx].s_pos_1);
+	json.AddObject("sensor_center", blocks[idx].s_center);
+	json.AddObject("sensor_neg_1", blocks[idx].s_neg_1);
 
 	return json;
 };
@@ -98,6 +101,16 @@ Block Blocks::GetBlockFromJSON(JSONParse *j) {
 	j->GetValue("name", &s);
 	strncpy (bl.name, s.c_str(), REFERENCENAME_LEN);
 	j->GetValueInt("flags", &bl.flags);
+	//	j->GetValue("lockedby", &s);
+	//	strncpy (bl.lockedby, s.c_str(), REFERENCENAME_LEN);
+	s = ""; 	j->GetValue("sensor_pos_1", &s);
+	strncpy (bl.s_pos_1, s.c_str(), REFERENCENAME_LEN);
+	s = ""; 	j->GetValue("sensor_center", &s);
+	strncpy (bl.s_center, s.c_str(), REFERENCENAME_LEN);
+	s = ""; 	j->GetValue("sensor_neg_1", &s);
+	strncpy (bl.s_neg_1, s.c_str(), REFERENCENAME_LEN);
+
+	printf ("%s:%d Sensor (%s ---> %s ---> %s\n", __FILE__, __LINE__, bl.s_pos_1, bl.s_center, bl.s_neg_1);
 
 	return bl;
 };

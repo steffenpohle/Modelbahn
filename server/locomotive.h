@@ -5,10 +5,12 @@
 #include "modelbahn.h"
 #include "server.h"
 
-#define LOCO_F_REVERSE	0x0001
-#define LOCO_F_CARGO	0x0002
-#define LOCO_F_AUTO		0x0100
-#define LOCO_F_RANDOM	0x0200
+#define LOCO_F_REVERSE		0x0001
+#define LOCO_F_CARGO		0x0010
+#define LOCO_F_CANREVERSE	0x0020
+#define LOCO_F_SHORTTRAIN	0x0040
+#define LOCO_F_AUTO			0x0100
+#define LOCO_F_RANDOM		0x0200
 
 enum {
 	LOCO_INT_UNDEF = 0,

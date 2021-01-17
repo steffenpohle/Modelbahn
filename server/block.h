@@ -14,7 +14,8 @@
 
 struct s_Block {
 	char name[REFERENCENAME_LEN];
-	char s_pos_1[REFERENCENAME_LEN];
+	char s_pos_1[REFERENCENAME_LEN];				//
+	char s_center[REFERENCENAME_LEN];
 	char s_neg_1[REFERENCENAME_LEN];
 	int flags;
 
