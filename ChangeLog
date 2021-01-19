@@ -1,9 +1,9 @@
+2021-01-19:
+- threading should be now more stable no deadlocks
+
 2021-01-15:
 - web interface for block assignemt seems ready
 - saving and loading data from a block.
-:q
-:q
-:q!
 
 2020-12-05:
 - locomotive fixed division by zero

@@ -31,31 +31,24 @@ Network::Network() {
 	thread_running = 0;
 	mtx = { 0 };
 	mtx = PTHREAD_MUTEX_INITIALIZER;
+
+	mtxsessions = { 0 };
+	mtxsessions = PTHREAD_MUTEX_INITIALIZER;
 }
 
 Network::~Network() {
 	list<Session*>::iterator iter;
 
+	LockSessions();
 	while ((iter = sessions.begin()) != sessions.end()) {
 		Session *s = *iter;
 		sessions.remove(*iter);
 		delete s;
 	}
+	UnLockSessions();
+
 	Stop();
 };
-
-
-
-int Network::LockThread() {
-	if (pthread_mutex_lock(&mtx) == 0) return 1;
-	else return 0;
-}
-
-
-int Network::UnLockThread() {
-	if (pthread_mutex_unlock(&mtx) == 0) return 1;
-	else return 0;
-}
 
 
 
@@ -146,20 +139,16 @@ void Network::Stop() {
 }
 
 
-void Network::_ChangeListPushToAll(string changes) {
+void Network::ChangeListPushToAll(string changes) {
 	list<Session*>::iterator iter;
 
+	LockSessions();
 	for (iter = sessions.begin(); iter != sessions.end(); iter++) {
 		if ((*iter)->GetSessionID() > 0) (*iter)->ChangeListPush(changes);
 	}
+	UnLockSessions();
 };
 
-
-void Network::ChangeListPushToAll(string changes) {
-	LockThread();
-	_ChangeListPushToAll(changes);
-	UnLockThread();
-};
 
 
 int Network::ServerLoop() {
@@ -178,12 +167,14 @@ Session *Network::GetSession(int sid) {
 	Session *s = NULL;
 	list<Session*>::iterator iter;
 
+	LockSessions();
 	for (iter = sessions.begin(); iter != sessions.end(); iter++) {
 		if ((*iter)->GetSessionID() == sid) {
 			s = *iter;
 			break;
 		}
 	}
+	UnLockSessions();
 
 	return s;
 };
@@ -247,12 +238,12 @@ int Network::ClientLoop(UNIX *client) {
 			debug (0, "* sid not set, gettin new SID");
 			session = new Session(rid);
 			sid = session->GetSessionID();
-			LockThread();
+			LockSessions();
 			sessions.push_back(session);
-			UnLockThread();
+			UnLockSessions();
 		}
 		else {
-			LockThread();
+			LockSessions();
 			//
 			// search for session
 			session = NULL;
@@ -262,16 +253,14 @@ int Network::ClientLoop(UNIX *client) {
 					break;
 				}
 			}
-			UnLockThread();
+			UnLockSessions();
 		}
 
 		if (session) {
 			JSONElement je;
 			int retval;
 
-			LockThread();
 			retval = session->ProcessData(&json, &jsonout);
-			UnLockThread();
 
 			len = BUFFERSIZE;
 			if (retval) {

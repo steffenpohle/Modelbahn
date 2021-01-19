@@ -143,6 +143,8 @@ function trackDrawElement(ctx, element, mode) {
 				ctx.lineWidth = 2;
 				ctx.setLineDash([0,0]);
 				ctx.strokeStyle = modcol;
+                if (element.lockedby && element.lockedby != "")  
+                    ctx.strokeStyle = cssVar('--track-color-locked');
 				trackDrawTrack (ctx, {x: element.x, y: element.y}, element.dir);
 			}
 			else if (element.type == RAILWAY_CROSSING) {
@@ -151,6 +153,8 @@ function trackDrawElement(ctx, element, mode) {
 				ctx.lineWidth = 2;
 				ctx.setLineDash([0,0]);
 				ctx.strokeStyle = modcol;
+                if (element.lockedby && element.lockedby != "")  
+                    ctx.strokeStyle = cssVar('--track-color-locked');
 				trackDrawTrack (ctx, {x: element.x, y: element.y}, element.dir);
 				trackDrawTrack (ctx, {x: element.x, y: element.y}, element.altdir);
 			}

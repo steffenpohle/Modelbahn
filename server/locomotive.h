@@ -20,6 +20,26 @@ enum {
 	LOCO_INT_DCC128
 };
 
+enum {
+	LOCO_OR_NOTHING = 0,
+	LOCO_OR_SEARCH,				// search way  (to next block and lock way)
+	LOCO_OR_PREPARE,			// switch turnouts right way (one every 100ms)
+			// if no turnout has to be set, continue
+	LOCO_OR_ONTHEWAY,			// locomotive is on the way // maybe prepare next block?
+			// ASSIGN -> PREV, NEXT -> ASSIGN, NEXT <- (empty)
+			// propabely searching next block (if DEST is set)?
+	LOCO_OR_ONTHEWAYPREPARE,	// prepare way as long as on the way
+	LOCO_OR_ENTERBLOCK,			// got new block ready?
+			// if NEXT is empty and way not AutoPrepareWay not finished... slow down
+	LOCO_OR_STOP,				// stopping
+	LOCO_OR_WAIT				// wait some time
+};
+
+struct s_LocoAuto {
+	int onroute;				// LOCO_OR_.....
+	struct timeval waituntil;	// wait until this time for next action (tournout, waiting station...)
+};
+
 struct s_Locomotive {
 	char name[REFERENCENAME_LEN];		// name
 	char ifname[REFERENCENAME_LEN];		// ref. of interface
@@ -39,6 +59,8 @@ struct s_Locomotive {
 	char blocknext[REFERENCENAME_LEN];			// next block to go to
 	char blockprev[REFERENCENAME_LEN];			// prev block (mostly assigned block
 	char blockdest[REFERENCENAME_LEN];			// destination block
+
+	int auto_onroute;						// LOCO_OR_....
 } typedef Locomotive;
 
 class Locomotives {

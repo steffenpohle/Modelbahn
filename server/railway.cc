@@ -96,7 +96,7 @@ JSONParse Railways::GetJSONRailway(int x, int y) {
 
 
 Railway Railways::GetRailwayFromJSON(JSONParse *j) {
-	string name;
+	string text;
 	Railway r = {
 			type: RAILWAY_NOTHING,
 			x: 0,
@@ -104,9 +104,11 @@ Railway Railways::GetRailwayFromJSON(JSONParse *j) {
 			dir: 0,
 			altdir: 0,
 			maxspeed: -1,
-			flags: 0
+			flags: 0,
+			name: { 0 }
 	};
 	r.name[0] = 0;
+	r.lockedby[0] = 0;
 
 	j->GetValueInt("x", &r.x);
 	j->GetValueInt("y", &r.y);
@@ -115,8 +117,10 @@ Railway Railways::GetRailwayFromJSON(JSONParse *j) {
 	j->GetValueInt("type", &r.type);
 	j->GetValueInt("maxspeed", &r.maxspeed);
 	j->GetValueInt("flags", &r.flags);
-	j->GetValue("name", &name);
-	strncpy (r.name, name.c_str(), REFERENCENAME_LEN);
+	j->GetValue("name", &text);
+	strncpy (r.name, text.c_str(), REFERENCENAME_LEN);
+	j->GetValue("lockedby", &text);
+	strncpy (r.lockedby, text.c_str(), REFERENCENAME_LEN);
 
 	return r;
 };
@@ -295,5 +299,54 @@ Railway Railways::Get(int x, int y) {
 	return r;
 };
 
+void Railways::ClearLockedby(string name) {
+	int x, y;
+	JSONParse jp;
 
+	Lock();
+
+	for (x = 0; x < width; x++)
+		for (y = 0; y < height; y++) {
+			if (name.compare(railways[GetRIdx(x,y)].lockedby) == 0) {
+				railways[GetRIdx(x,y)].lockedby [0] = 0;
+				changed = 1;
+				jp.AddObject("railway",_GetJSONRailway(x,y));
+				if(network) network->ChangeListPushToAll(jp.ToString());
+			}
+		}
+
+	UnLock();
+}
+
+
+int Railways::FindReference(int *x, int *y, string name) {
+	int found = 0;
+	if (x == NULL || y == NULL) return 0;
+	if (*x < 0 || *y < 0) {
+		*x = 0;
+		*y = 0;
+	}
+
+	Lock();
+	for (; found == 0 && *y < height; (*y)++) {
+		if (*x >= width) *x = 0;
+		else (*x)++;
+
+		for (; found == 0 && *x < width; (*x)++) {
+			if (strncmp (railways[GetRIdx(*x, *y)].name, name.c_str(), REFERENCENAME_LEN) == 0) {
+				found = 1;
+				break;
+			}
+		}
+	}
+	UnLock();
+
+	if (*x < width && *y < height) return 1;
+	else return 0;
+};
+
+
+int FindWay(string blockstart, string blockend, string lockedfor, string *next) {
+	return 0;
+};
 

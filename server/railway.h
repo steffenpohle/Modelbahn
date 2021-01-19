@@ -64,6 +64,7 @@ class Railways {
 		int changed;
 
 		pthread_mutex_t mtx;
+
 		int Lock();
 		int UnLock();
 		int GetRIdx(int x, int y);
@@ -86,11 +87,16 @@ class Railways {
 		void ClearChanged() { changed = 0; };
 		int Change(Railway *rw);
 
-		Railway RailwayGet(int x, int y) {return railways[GetRIdx(x, y)];};
+		void ClearLockedby(string name);
+
+		Railway RailwayGet(int x, int y) {return railways[GetRIdx(x, y)];}; // no lock
 		JSONParse GetJSONRailway(int x, int y);
 		JSONParse GetJSONTrack();
 		void GetJSONAll(JSONParse *json);
 		Railway GetRailwayFromJSON(JSONParse *j);
+
+		int FindReference(int *x, int *y, string name);
+		int FindWay(string blockstart, string blockend, string lockedfor, string *next);
 };
 
 #endif

@@ -11,6 +11,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <pthread.h>
 #include <fcntl.h>
 #include <netdb.h>
 #include <errno.h>
@@ -28,7 +29,7 @@ using namespace std;
 
 #include "modelbahn.h"
 #include "json.h"
-
+#include "debug.h"
 
 extern int next_sessionID;
 
@@ -38,6 +39,12 @@ private:
 	int sessionID;
 	int randomID;
 	list<string> changes;
+	pthread_mutex_t mtxchanges;
+//	void LockChanges() { debug (0," ****** %s ", __FUNCTION__); pthread_mutex_lock(&mtxchanges); };
+//	void UnLockChanges() { pthread_mutex_unlock(&mtxchanges); debug (0," ****** %s ",  __FUNCTION__); };
+	void LockChanges() { pthread_mutex_lock(&mtxchanges); };
+	void UnLockChanges() { pthread_mutex_unlock(&mtxchanges); };
+
 
 	void AddJSONRailway(JSONParse *jp);
 	void DelJSONRailway(JSONParse *jp);
@@ -91,6 +98,8 @@ class Network {
 private:
 	void ThreadProcess();
 	pthread_mutex_t mtx;
+	pthread_mutex_t mtxsessions;
+
 	pthread_t thread;
 	int thread_running;
 
@@ -102,14 +111,15 @@ private:
 	int ClientLoop(UNIX *u);
 	UNIX sockserver;
 
-	void _ChangeListPushToAll (string changes);		// not thread save
 	friend class Session;
 public:
 	Network();
 	~Network();
 
-	int LockThread();
-	int UnLockThread();
+	void Lock() { pthread_mutex_lock(&mtx); };
+	void UnLock() { pthread_mutex_unlock(&mtx); };
+	void LockSessions() { pthread_mutex_lock(&mtxsessions); };
+	void UnLockSessions() { pthread_mutex_unlock(&mtxsessions); };
 
 	int Start();
 	void Stop();

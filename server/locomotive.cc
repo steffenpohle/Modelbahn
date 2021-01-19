@@ -158,12 +158,15 @@ int Locomotives::Change(Locomotive *loco) {
 		if (locomotives[i].name[0] != 0) {
 			// found element
 			if (strncmp(locomotives[i].name, loco->name, REFERENCENAME_LEN) == 0) {
+				// copy block data
+
 				ifree = i;
 				break;
 			}
 		}
 		else if (ifree == -1) ifree = i;
 	}
+
 	// element not found add new element
 	if (ifree != -1 && ifree < max) {
 		locomotives[ifree] = *loco;
@@ -279,7 +282,8 @@ int Locomotives::SetDestination (string name, string block, int direction) {
 
 
 int Locomotives::SetAssign (string name, string block, int direction) {
-	int i;
+	int i, x = -1;
+	int y = -1;
 
 	Lock();
 	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
@@ -291,13 +295,19 @@ int Locomotives::SetAssign (string name, string block, int direction) {
 		}
 	UnLock();
 
+	while (server->railways.FindReference(&x, &y, block)) {
+		printf ("%s:%d Reference found at %d, %d\n", __FILE__, __LINE__, x, y);
+	}
+
 	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
 	return 1;
 }
 
 
 int Locomotives::Reset(string name) {
+	Railway rw;
 	int i;
+	JSONParse jp;
 
 	Lock();
 	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
@@ -309,37 +319,73 @@ int Locomotives::Reset(string name) {
 			locomotives[i].blocknext[0] = 0;
 			break;
 		}
+
+	server->railways.ClearLockedby(name);
 	UnLock();
 
-	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
 	return 1;
 };
 
 int Locomotives::SetMan(string name) {
 	int i;
 
-	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	Lock();
+	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
+		if (name.compare(locomotives[i].name) == 0) {
+			debug (0, "Locomotives::SetMan (Name:%s)\n", name.c_str());
+			locomotives[i].flags &= ~(LOCO_F_AUTO | LOCO_F_AUTOSTOP | LOCO_F_RANDOM);
+			break;
+		}
+	UnLock();
+	SetSpeed(name, 0);
+
 	return 1;
 };
 
 int Locomotives::SetAutoMan(string name) {
 	int i;
 
-	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	Lock();
+	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
+		if (name.compare(locomotives[i].name) == 0 && (locomotives[i].flags & LOCO_F_AUTO)) {
+			debug (0, "Locomotives::SetAutoMan (Name:%s)\n", name.c_str());
+			locomotives[i].flags |= LOCO_F_AUTOSTOP;
+			locomotives[i].flags &= ~LOCO_F_RANDOM;
+			break;
+		}
+	UnLock();
+
 	return 1;
 };
 
 int Locomotives::SetAuto(string name) {
 	int i;
 
-	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	Lock();
+	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
+		if (name.compare(locomotives[i].name) == 0) {
+			debug (0, "Locomotives::SetAuto (Name:%s)\n", name.c_str());
+			locomotives[i].flags |= LOCO_F_AUTO;
+			break;
+		}
+	UnLock();
+
 	return 1;
 };
 
 int Locomotives::SetAutoRand(string name) {
 	int i;
 
-	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	Lock();
+	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
+		if (name.compare(locomotives[i].name) == 0 && (locomotives[i].flags & LOCO_F_AUTO)) {
+			debug (0, "Locomotives::SetRandom (Name:%s)\n", name.c_str());
+			locomotives[i].flags |= LOCO_F_RANDOM;
+			locomotives[i].flags &= ~LOCO_F_AUTOSTOP;
+			break;
+		}
+	UnLock();
+
 	return 1;
 };
 
