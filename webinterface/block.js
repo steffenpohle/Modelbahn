@@ -93,8 +93,9 @@ function block_contextmenu(name) {
 
 function block_ctxmenu_DestinationLU (element, value) {
 	let loc = document.getElementById("contextbox_loc");
+    let name = document.getElementById("ConextMenuHead").innerHTML;
 	if (loc) {
-    	locomotive_server_Dest(loc.value, element.name, 1);
+    	locomotive_server_Dest(loc.value, name, 1);
 	}
 	gContextmenuClose();
 };
@@ -102,8 +103,9 @@ function block_ctxmenu_DestinationLU (element, value) {
 
 function block_ctxmenu_DestinationRD (element, value) {
 	let loc = document.getElementById("contextbox_loc");
+    let name = document.getElementById("ConextMenuHead").innerHTML;
 	if (loc) {
-    	locomotive_server_Dest(loc.value, element.name, 0);
+    	locomotive_server_Dest(loc.value, name, 0);
 	}
 	gContextmenuClose();
 };

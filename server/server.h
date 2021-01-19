@@ -160,6 +160,13 @@ public:
 	int LocomotiveSetSpeed(string name, int speed) { return locomotives.SetSpeed(name, speed); };
 	int LocomotiveSetReverse(string name, int reverse) { return locomotives.SetReverse(name, reverse); };
 	int LocomotiveSetFunction(string name, int func, int value) { return locomotives.SetFunction(name, func, value); };
+	int LocomotiveSetDest(string name, string block, int direction) { return locomotives.SetDestination(name, block, direction); };
+	int LocomotiveSetAssign(string name, string block, int direction) { return locomotives.SetAssign(name, block, direction); };
+	int LocomotiveReset(string name) { return locomotives.Reset(name); };
+	int LocomotiveSetMan(string name) { return locomotives.SetMan(name); };
+	int LocomotiveSetAuto(string name) { return locomotives.SetAuto(name); };
+	int LocomotiveSetAutoMan(string name) { return locomotives.SetAutoMan(name); };
+	int LocomotiveSetAutoRand(string name) { return locomotives.SetAutoRand(name); };
 
 	/////////////////////////////////////////
 	// Sensor

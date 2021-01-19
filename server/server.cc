@@ -82,7 +82,9 @@ void Server::ThreadProcess() {
 		//
 		// startup process
 		if (mode == SMODE_STARTUP) {
-			SetModeReset();		// currently there is not much to do.
+			mode = SMODE_MANUAL;
+			printf ("%s:%d ************************************************************ fix me\n", __FILE__, __LINE__);
+			// SetModeReset();		// currently there is not much to do.
 		}
 
 		//

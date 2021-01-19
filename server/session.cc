@@ -123,7 +123,21 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		else if (command.compare("locomotiveassign") == 0) {
 			SetJSONLocoAssign(jin);
 		}
-
+		else if (command.compare("locomotivesetman") == 0) {
+			SetJSONLocoMan(jin);
+		}
+		else if (command.compare("locomotivesetauto") == 0) {
+			SetJSONLocoAuto(jin);
+		}
+		else if (command.compare("locomotivesetautoman") == 0) {
+			SetJSONLocoAutoMan(jin);
+		}
+		else if (command.compare("locomotivesetautorand") == 0) {
+			SetJSONLocoAutoRand(jin);
+		}
+		else if (command.compare("locomotivereset") == 0) {
+			SetJSONLocoReset(jin);
+		}
 		//
 		// poweron / poweroff / save and resetdata
 		//
@@ -455,13 +469,17 @@ void Session::SetJSONLocoDest(JSONParse *jp) {
 	string loco;
 	string block;
 	int reverse;
+	JSONParse jout;
 
 	jp->GetValue("locomotive", &loco);
 	jp->GetValue("block", &block);
 	jp->GetValueInt("reverse", &reverse);
 
 	server->LockThread();
-	printf ("%s:%d ******************** finish me - SetJSONLocoDest * loco:%s block:%s rev:%d ******\n", __FILE__, __LINE__, loco.c_str(), block.c_str(), reverse);
+	server->LocomotiveSetDest(loco, block, reverse);
+	jout.Clear();
+	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
+	if (network) network->_ChangeListPushToAll(jout.ToString());
 	server->UnLockThread();
 };
 
@@ -470,15 +488,92 @@ void Session::SetJSONLocoAssign(JSONParse *jp) {
 	string loco;
 	string block;
 	int reverse;
+	JSONParse jout;
 
 	jp->GetValue("locomotive", &loco);
 	jp->GetValue("block", &block);
 	jp->GetValueInt("reverse", &reverse);
 
 	server->LockThread();
-	printf ("%s:%d ******************** finish me - SetJSONLocoAssign * loco:%s block:%s rev:%d ******\n", __FILE__, __LINE__, loco.c_str(), block.c_str(), reverse);
+	server->LocomotiveSetAssign(loco, block, reverse);
+	jout.Clear();
+	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
+	if (network) network->_ChangeListPushToAll(jout.ToString());
 	server->UnLockThread();
 };
+
+
+
+void Session::SetJSONLocoReset(JSONParse *jp) {
+	string loco;
+	JSONParse jout;
+
+	jp->GetValue("locomotive", &loco);
+
+	server->LockThread();
+	server->LocomotiveReset(loco);
+	jout.Clear();
+	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
+	if (network) network->_ChangeListPushToAll(jout.ToString());
+	server->UnLockThread();
+};
+
+void Session::SetJSONLocoMan(JSONParse *jp) {
+	string loco;
+	JSONParse jout;
+
+	jp->GetValue("locomotive", &loco);
+
+	server->LockThread();
+	server->LocomotiveSetMan(loco);
+	jout.Clear();
+	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
+	if (network) network->_ChangeListPushToAll(jout.ToString());
+	server->UnLockThread();
+};
+
+void Session::SetJSONLocoAutoMan(JSONParse *jp) {
+	string loco;
+	JSONParse jout;
+
+	jp->GetValue("locomotive", &loco);
+
+	server->LockThread();
+	server->LocomotiveSetAutoMan(loco);
+	jout.Clear();
+	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
+	if (network) network->_ChangeListPushToAll(jout.ToString());
+	server->UnLockThread();
+};
+
+void Session::SetJSONLocoAuto(JSONParse *jp) {
+	string loco;
+	JSONParse jout;
+
+	jp->GetValue("locomotive", &loco);
+
+	server->LockThread();
+	server->LocomotiveSetAuto(loco);
+	jout.Clear();
+	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
+	if (network) network->_ChangeListPushToAll(jout.ToString());
+	server->UnLockThread();
+};
+
+void Session::SetJSONLocoAutoRand(JSONParse *jp) {
+	string loco;
+	JSONParse jout;
+
+	jp->GetValue("locomotive", &loco);
+
+	server->LockThread();
+	server->LocomotiveSetAutoRand(loco);
+	jout.Clear();
+	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
+	if (network) network->_ChangeListPushToAll(jout.ToString());
+	server->UnLockThread();
+};
+
 
 
 //

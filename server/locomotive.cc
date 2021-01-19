@@ -39,6 +39,10 @@ JSONParse Locomotives::_GetJSON(int idx) {
 
 	s = locomotives[idx].name; json.AddObject("name", s);
 	s = locomotives[idx].ifname; json.AddObject("ifname", s);
+	s = locomotives[idx].blockdest; json.AddObject("blockdest", s);
+	s = locomotives[idx].blocknext; json.AddObject("blocknext", s);
+	s = locomotives[idx].blockassign; json.AddObject("blockassign", s);
+	s = locomotives[idx].blockprev; json.AddObject("blockprev", s);
 	json.AddObject("addr", locomotives[idx].addr);
 	json.AddObject("stepcode", locomotives[idx].stepcode);
 	json.AddObject("speed", locomotives[idx].speed);
@@ -112,11 +116,23 @@ Locomotive Locomotives::GetLocomotiveFromJSON(JSONParse *j) {
 	l.flags = 0;
 	l.speed = 0;
 	l.func = 0;
+	l.blockassign[0] = 0;
+	l.blockdest[0] = 0;
+	l.blocknext[0] = 0;
+	l.blockprev[0] = 0;
 
 	j->GetValue("name", &s);
 	strncpy (l.name, s.c_str(), REFERENCENAME_LEN);
 	j->GetValue("ifname", &s);
 	strncpy (l.ifname, s.c_str(), REFERENCENAME_LEN);
+	j->GetValue("blockassign", &s);
+	strncpy (l.blockassign, s.c_str(), REFERENCENAME_LEN);
+	j->GetValue("blockdest", &s);
+	strncpy (l.blockdest, s.c_str(), REFERENCENAME_LEN);
+	j->GetValue("blockprev", &s);
+	strncpy (l.blockprev, s.c_str(), REFERENCENAME_LEN);
+	j->GetValue("blocknext", &s);
+	strncpy (l.blocknext, s.c_str(), REFERENCENAME_LEN);
 	j->GetValueInt("addr", &l.addr);
 	j->GetValueInt("stepcode", &l.stepcode);
 	j->GetValueInt("speed", &l.speed);
@@ -238,12 +254,94 @@ int Locomotives::SetFunction(string name, int func, int value) {
 			break;
 		}
 	}
-
 	UnLock();
 
 	return 1;
 };
 
+
+int Locomotives::SetDestination (string name, string block, int direction) {
+	int i;
+
+	Lock();
+	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
+		if (name.compare(locomotives[i].name) == 0) {
+			debug (0, "Locomotives::SetDestination (Name:%s Block:%s Direction:%d)\n", name.c_str(), block.c_str(), direction);
+			if (direction)	snprintf (locomotives[i].blockdest, REFERENCENAME_LEN, "-:%s", block.c_str());
+			else			snprintf (locomotives[i].blockdest, REFERENCENAME_LEN, "+:%s", block.c_str());
+			break;
+		}
+	UnLock();
+
+	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	return 1;
+}
+
+
+int Locomotives::SetAssign (string name, string block, int direction) {
+	int i;
+
+	Lock();
+	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
+		if (name.compare(locomotives[i].name) == 0) {
+			debug (0, "Locomotives::SetAssign (Name:%s Block:%s Direction:%d)\n", name.c_str(), block.c_str(), direction);
+			if (direction)	snprintf (locomotives[i].blockassign, REFERENCENAME_LEN, "-:%s", block.c_str());
+			else			snprintf (locomotives[i].blockassign, REFERENCENAME_LEN, "+:%s", block.c_str());
+			break;
+		}
+	UnLock();
+
+	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	return 1;
+}
+
+
+int Locomotives::Reset(string name) {
+	int i;
+
+	Lock();
+	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
+		if (name.compare(locomotives[i].name) == 0) {
+			debug (0, "Locomotives::Reset (Name:%s)\n", name.c_str());
+			locomotives[i].blockassign[0] = 0;
+			locomotives[i].blockdest[0] = 0;
+			locomotives[i].blockprev[0] = 0;
+			locomotives[i].blocknext[0] = 0;
+			break;
+		}
+	UnLock();
+
+	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	return 1;
+};
+
+int Locomotives::SetMan(string name) {
+	int i;
+
+	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	return 1;
+};
+
+int Locomotives::SetAutoMan(string name) {
+	int i;
+
+	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	return 1;
+};
+
+int Locomotives::SetAuto(string name) {
+	int i;
+
+	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	return 1;
+};
+
+int Locomotives::SetAutoRand(string name) {
+	int i;
+
+	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
+	return 1;
+};
 
 
 //

@@ -11,6 +11,7 @@
 #define LOCO_F_SHORTTRAIN	0x0040
 #define LOCO_F_AUTO			0x0100
 #define LOCO_F_RANDOM		0x0200
+#define LOCO_F_AUTOSTOP		0x0400
 
 enum {
 	LOCO_INT_UNDEF = 0,
@@ -34,10 +35,10 @@ struct s_Locomotive {
 	// dynamic data
 	int speed;							// current speed
 	int64_t func;						// function enabled ... light...
-	char blockassign;					// currently assigned block [+BLOCKREFNAME ... -BLOCKREFNAME]
-	char blocknext;						// next block to go to
-	char blockprev;						// prev block (mostly assigned block
-	char blockdestination;				// destination block
+	char blockassign[REFERENCENAME_LEN];		// currently assigned block [+BLOCKREFNAME ... -BLOCKREFNAME]
+	char blocknext[REFERENCENAME_LEN];			// next block to go to
+	char blockprev[REFERENCENAME_LEN];			// prev block (mostly assigned block
+	char blockdest[REFERENCENAME_LEN];			// destination block
 } typedef Locomotive;
 
 class Locomotives {
@@ -65,9 +66,15 @@ class Locomotives {
 		int SetSpeed(string name, int speed);
 		int SetReverse(string name, int reverse);
 		int SetFunction(string name, int func, int value);
-
+		int Reset(string name);
+		int SetMan(string name);
+		int SetAutoMan(string name);
+		int SetAuto(string name);
+		int SetAutoRand(string name);
 		int SetSpeedFromBus (string ifname, int addr, int speed);
 		int SetFunctionFromBus (string ifname, int addr, int func);
+		int SetDestination (string name, string block, int direction);
+		int SetAssign (string name, string block, int direction);
 
 		string GetName(int idx);
 
