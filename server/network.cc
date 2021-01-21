@@ -89,7 +89,7 @@ void Network::ThreadProcess() {
 		gettimeofday (&tv, NULL);
 		i = (tv.tv_sec-tv_loop.tv_sec) * 1000 + (tv.tv_usec - tv_loop.tv_usec) / 1000;
 		if (i > cycletime_max) cycletime_max = i;
-		if (i < 1000 && i > 0) usleep (100000 - i*1000);
+		if (i < 100 && i > 0) usleep (100000 - i*1000);
 		gettimeofday (&tv, NULL);
 		i = (tv.tv_sec-tv_loop.tv_sec) * 1000 + (tv.tv_usec - tv_loop.tv_usec) / 1000;
 		if (i > cyclelooptime_max) cyclelooptime_max = i;
@@ -153,7 +153,6 @@ void Network::ChangeListPushToAll(string changes) {
 
 int Network::ServerLoop() {
 	UNIX *u = NULL;
-
 	if (sockserver.IsData(10)) {
 		u = sockserver.Accept();
 		clients.push_back(u);

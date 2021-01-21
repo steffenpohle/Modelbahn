@@ -40,7 +40,20 @@ enum {
 //  |   |   |  /|   |\  |   |   |
 //  +---+   +---+   +---+   +---+
 //
-
+//  Enter from
+//          0
+//        +---+
+//        |   |
+//       3|   |1
+//        |   |
+//        +---+
+//          2
+enum {
+	EF_NORTH = 0,
+	EF_EAST,
+	EF_SOUTH,
+	EF_WEST
+};
 
 struct s_Railway {
 	int type;
@@ -54,6 +67,17 @@ struct s_Railway {
 	char lockedby[REFERENCENAME_LEN];			// element locked by locreference (only set by server, not by JSON/Webinterface)
 } typedef Railway;
 
+struct s_findway_data {
+	int x;
+	int y;
+	int enterfrom;    // enter field from clock view (0 = North, 3 = East... 6 ... 9)
+	int parma;
+};
+
+struct s_findway_map {
+	int e;			// save entryfrom as (1 << entryfrom)
+	int score;
+};
 
 class Railways {
 	private:
@@ -70,6 +94,8 @@ class Railways {
 		int GetRIdx(int x, int y);
 		JSONParse _GetJSONRailway(int x, int y);
 		void _New (int w, int h);
+		void DebugPrintFindWay(struct s_findway_map *fw);
+		int _FindReference(int *x, int *y, string name);
 	public:
 
 		Railways();
@@ -97,6 +123,8 @@ class Railways {
 
 		int FindReference(int *x, int *y, string name);
 		int FindWay(string blockstart, string blockend, string lockedfor, string *next);
+
+		struct s_findway_data NextPos(struct s_findway_data pos, int dirtype);
 };
 
 #endif

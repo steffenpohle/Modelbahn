@@ -90,6 +90,7 @@ private:
 	friend class Sensors;
 	friend class Turnouts;
 	friend class Blocks;
+	friend class Railways;
 public:
 	/////////////////////////////////////////
 	// functions here are required to be thread save

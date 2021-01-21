@@ -8,6 +8,7 @@ Blocks::Blocks () {
 	changed = 0;
 	blocks = (Block*) malloc(sizeof(Block)*SENSORS_MAX);
 	max = BLOCKS_MAX;
+	last_blockidx = -1;
 };
 
 Blocks::~Blocks() {
@@ -31,19 +32,19 @@ int Blocks::UnLock() {
 }
 
 
-JSONParse Blocks::_GetJSON(int idx) {
+JSONParse Blocks::_GetJSON(Block *bl) {
 	JSONParse json;
 	JSONElement je;
 	string s = "";
 
 	json.Clear();
 
-	s = blocks[idx].name; json.AddObject("name", s);
-	json.AddObject("flags", blocks[idx].flags);
-	json.AddObject("lockedby", blocks[idx].lockedby);
-	json.AddObject("sensor_pos_1", blocks[idx].s_pos_1);
-	json.AddObject("sensor_center", blocks[idx].s_center);
-	json.AddObject("sensor_neg_1", blocks[idx].s_neg_1);
+	s = bl->name; json.AddObject("name", s);
+	json.AddObject("flags", bl->flags);
+	json.AddObject("lockedby", bl->lockedby);
+	json.AddObject("sensor_pos_1", bl->s_pos_1);
+	json.AddObject("sensor_center", bl->s_center);
+	json.AddObject("sensor_neg_1", bl->s_neg_1);
 
 	return json;
 };
@@ -163,36 +164,115 @@ int Blocks::Delete(string name) {
 	return 1;
 };
 
+
 //
 // thread will not be locked..
-int Blocks::SetOff(string name) {
-	int i;
+int Blocks::SetOff(string blname) {
+	Block *bl = NULL;
+	JSONParse jp;
 
-	for (i = 0; i < max; i++) if (blocks[i].name[0] != 0) {
-		if (name.compare(blocks[i].name) == 0) {
-			changed = 1;
-			blocks[i].flags |= BLOCK_F_OFF;
-			printf ("%s:%d set block %s off", __FILE__, __LINE__, blocks[i].name);
-			break;
-		}
+	Lock();
+	if ((bl = FindBlock(blname)) != NULL) {
+		changed = 1;
+		bl->flags |= BLOCK_F_OFF;
+		printf ("%s:%d set block %s off", __FILE__, __LINE__, bl->name);
+
+		jp.AddObject("block",_GetJSON(bl));
+		if(network) network->ChangeListPushToAll(jp.ToString());
+
+		UnLock();
+		return 1;
 	}
 
+	UnLock();
 	return 1;
 };
 
 
-int Blocks::Clear(string name) {
-	int i;
+int Blocks::IsOff(string blname) {
+	// return -1 if not found, 0 on no lock, 1 on lock
+	Block *bl = NULL;
+	int res = -1;
 
-	for (i = 0; i < max; i++) if (blocks[i].name[0] != 0) {
-		if (name.compare(blocks[i].name) == 0) {
-			changed = 1;
-			blocks[i].flags  &= ~BLOCK_F_OFF;
-			printf ("%s:%d clear block %s off", __FILE__, __LINE__, blocks[i].name);
-			break;
+	Lock();
+	if ((bl = FindBlock(blname)) != NULL) {
+		if (bl->flags & BLOCK_F_OFF)	res = 1;
+		else							res = 0;
+	}
+	UnLock();
+
+	return res;
+};
+
+
+int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
+	// return -1 if not found, 0 on no lock, 1 on lock
+	Block *bl = NULL;
+	JSONParse jp;
+	int res = -1;
+
+	Lock();
+	if ((bl = FindBlock(blname)) != NULL) {
+		if (lockedby.compare (bl->lockedby) == 0) res = 1;
+		else if (bl->lockedby[0] == 0) {
+			strncpy (bl->lockedby, lockedby.c_str(), REFERENCENAME_LEN);
+			jp.AddObject("block",_GetJSON(bl));
+			if(network) network->ChangeListPushToAll(jp.ToString());
+			res = 1;
 		}
+		else res = 0;
+	}
+	UnLock();
+
+	return res;
+};
+
+
+string Blocks::GetLockedby (string blname) {
+	Block *bl = NULL;
+	string lb;
+
+	Lock();
+	if ((bl = FindBlock(blname)) != NULL) {
+		lb = bl->lockedby;
+		UnLock();
+		return lb;
+	}
+	UnLock();
+
+	return "";
+};
+
+
+Block* Blocks::FindBlock(string name) {
+	Block *bl = NULL;
+
+	if (last_blockidx >= 0 && last_blockidx < max)
+		if (name.compare (blocks[last_blockidx].name) == 0)
+			return &blocks[last_blockidx];
+
+	for (last_blockidx = 0; last_blockidx < max; last_blockidx++) {
+		if (name.compare (blocks[last_blockidx].name) == 0)
+			return &blocks[last_blockidx];
 	}
 
-	return 1;
+	return bl;
+};
+
+
+int Blocks::Clear(string name) {
+	Block *bl = NULL;
+
+	Lock();
+	if ((bl = FindBlock(name)) != NULL) {
+		changed = 1;
+		bl->flags  &= ~BLOCK_F_OFF;
+		printf ("%s:%d clear block %s off", __FILE__, __LINE__, bl->name);
+		UnLock();
+		return 1;
+	}
+	UnLock();
+
+	return 0;
 };
 

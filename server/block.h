@@ -33,7 +33,11 @@ class Blocks {
 		int UnLock();
 
 		// not thread safe
-		JSONParse _GetJSON(int idx);
+		JSONParse _GetJSON(Block *bl);
+		JSONParse _GetJSON(int idx) { return _GetJSON(&blocks[idx]); };
+
+		int last_blockidx;		// to speed up things
+		Block* FindBlock(string name);
 	public:
 		Blocks();
 		~Blocks();
@@ -48,7 +52,12 @@ class Blocks {
 		void GetJSONAll(JSONParse *json);
 		Block GetBlockFromJSON(JSONParse *j);
 
-		int SetOff(string name);
+		int SetOff(string blname);
+		int IsOff(string blname);
+
+		int SetLockedby (string blname, string lockedby, int lock_onoff);
+		string GetLockedby (string blname);
+
 		int Clear(string name);
 };
 
