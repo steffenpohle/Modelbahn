@@ -45,6 +45,7 @@ class Turnouts {
 		int Change(Turnout *to);
 		int Delete(string name);
 		int Set(string name, int active);
+		int Get(string name);
 
 		void Loop();
 

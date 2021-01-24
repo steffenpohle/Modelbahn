@@ -71,7 +71,11 @@ struct s_findway_data {
 	int x;
 	int y;
 	int enterfrom;    // enter field from clock view (0 = North, 3 = East... 6 ... 9)
+	int oldx;
+	int oldy;
+	int oldenterfrom;
 	int parma;
+	string way;
 };
 
 struct s_findway_map {
@@ -123,6 +127,10 @@ class Railways {
 
 		int FindReference(int *x, int *y, string name);
 		int FindWay(string blockstart, string blockend, string lockedfor, string *next);
+		int LockWay (string way, string lockedby, int lockonoff);
+		int LockWay (string way, string lockedby) { return LockWay(way, lockedby, 1); };
+		int UnLockWay (string way, string lockedby) { return LockWay(way, lockedby, 0); };
+		int SetLockedby (int x, int y, string name, int locked);
 
 		struct s_findway_data NextPos(struct s_findway_data pos, int dirtype);
 };

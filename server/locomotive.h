@@ -13,6 +13,8 @@
 #define LOCO_F_RANDOM		0x0200
 #define LOCO_F_AUTOSTOP		0x0400
 
+#define WAYDATA_LEN 		(16*REFERENCENAME_LEN)
+
 enum {
 	LOCO_INT_UNDEF = 0,
 	LOCO_INT_DCC14,
@@ -60,7 +62,8 @@ struct s_Locomotive {
 	char blockprev[REFERENCENAME_LEN];			// prev block (mostly assigned block
 	char blockdest[REFERENCENAME_LEN];			// destination block
 
-	int auto_onroute;						// LOCO_OR_....
+	char auto_way[WAYDATA_LEN];			// route to way "b:+blockname,t:name:0,t:name:1,b:-blockname"
+	int auto_onroute;					// LOCO_OR_....
 } typedef Locomotive;
 
 class Locomotives {
@@ -98,11 +101,14 @@ class Locomotives {
 		int SetDestination (string name, string block, int direction);
 		int SetAssign (string name, string block, int direction);
 
+		int AutoCheckWaySingleStep(string way, string locname);
+
 		string GetName(int idx);
 
 		JSONParse GetJSON(string name);
 		void GetJSONAll(JSONParse *json);
 		Locomotive GetLocomotiveFromJSON(JSONParse *j);
+		int Test(string loco);
 };
 
 

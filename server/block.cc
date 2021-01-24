@@ -220,7 +220,13 @@ int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
 			if(network) network->ChangeListPushToAll(jp.ToString());
 			res = 1;
 		}
-		else res = 0;
+		else {
+			debug (0, "Blocks::SetLockedby could not set block '%s' for '%s'. Is used by '%s'.", blname.c_str(),lockedby.c_str(), bl->lockedby);
+			res = 0;
+		}
+	}
+	else {
+		debug (0, "Blocks::SetLockedby could not find block '%s'.", blname.c_str());
 	}
 	UnLock();
 
@@ -275,4 +281,21 @@ int Blocks::Clear(string name) {
 
 	return 0;
 };
+
+
+void Blocks::ClearLockedby(string name) {
+	int i;
+	JSONParse jp;
+
+	Lock();
+	for (i = 0; i < max; i++) {
+		if (name.compare(blocks[i].lockedby) == 0) {
+			blocks[i].lockedby[0] = 0;
+			changed = 1;
+			jp.AddObject("block",_GetJSON(i));
+			if(network) network->ChangeListPushToAll(jp.ToString());
+		}
+	}
+	UnLock();
+}
 

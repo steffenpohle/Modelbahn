@@ -43,6 +43,7 @@ JSONParse Locomotives::_GetJSON(int idx) {
 	s = locomotives[idx].blocknext; json.AddObject("blocknext", s);
 	s = locomotives[idx].blockassign; json.AddObject("blockassign", s);
 	s = locomotives[idx].blockprev; json.AddObject("blockprev", s);
+	s = locomotives[idx].auto_way; json.AddObject("auto_way", s);
 	json.AddObject("addr", locomotives[idx].addr);
 	json.AddObject("stepcode", locomotives[idx].stepcode);
 	json.AddObject("speed", locomotives[idx].speed);
@@ -120,6 +121,8 @@ Locomotive Locomotives::GetLocomotiveFromJSON(JSONParse *j) {
 	l.blockdest[0] = 0;
 	l.blocknext[0] = 0;
 	l.blockprev[0] = 0;
+	l.auto_way[0] = 0;
+	l.auto_onroute = 0;
 
 	j->GetValue("name", &s);
 	strncpy (l.name, s.c_str(), REFERENCENAME_LEN);
@@ -153,12 +156,23 @@ int Locomotives::Change(Locomotive *loco) {
 	int ifree = -1;
 
 	Lock();
-
+	printf ("%s:%d Change Locomotive\n", __FILE__, __LINE__);
 	for (i = 0; i < max; i++) {
 		if (locomotives[i].name[0] != 0) {
 			// found element
 			if (strncmp(locomotives[i].name, loco->name, REFERENCENAME_LEN) == 0) {
 				// copy block data
+				strncpy (locomotives[i].ifname, loco->name, REFERENCENAME_LEN);
+				locomotives[i].addr = loco->addr;
+				locomotives[i].stepcode = loco->stepcode;
+				locomotives[i].vmin = loco->vmin;
+				locomotives[i].vslow = loco->vslow;
+				locomotives[i].vmid = loco->vmid;
+				locomotives[i].vfast = loco->vfast;
+				locomotives[i].vmax = loco->vmax;
+				locomotives[i].flags = loco->flags;
+//				locomotives[i].speed = 0;
+//				locomotives[i].func = 0;
 
 				ifree = i;
 				break;
@@ -197,6 +211,8 @@ int Locomotives::Delete(string name) {
 			locomotives[i].vfast = 0;
 			locomotives[i].vmax = 0;
 			locomotives[i].flags = 0;
+			locomotives[i].auto_way[0] = 0;
+			locomotives[i].auto_onroute = -1;
 			changed = 1;
 			break;
 		}
@@ -265,7 +281,7 @@ int Locomotives::SetFunction(string name, int func, int value) {
 
 int Locomotives::SetDestination (string name, string block, int direction) {
 	int i;
-	string next;
+	string way;
 
 	Lock();
 	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
@@ -273,13 +289,20 @@ int Locomotives::SetDestination (string name, string block, int direction) {
 			debug (0, "Locomotives::SetDestination (Name:%s Block:%s Direction:%d)\n", name.c_str(), block.c_str(), direction);
 			if (direction)	snprintf (locomotives[i].blockdest, REFERENCENAME_LEN, "-:%s", block.c_str());
 			else			snprintf (locomotives[i].blockdest, REFERENCENAME_LEN, "+:%s", block.c_str());
+			printf ("%s:%d Locomotive '%s' blockdest:%s\n", __FILE__, __LINE__, locomotives[i].name, locomotives[i].blockdest);
+			if (server->railways.FindWay(locomotives[i].blockassign, locomotives[i].blockdest, locomotives[i].name, &way)) {
+				size_t pos;
 
-			server->railways.FindWay(locomotives[i].blockassign, locomotives[i].blockdest, locomotives[i].name, &next);
-
+				if ((pos = way.find(",b:", 1)) != string::npos) {
+					strncpy (locomotives[i].blocknext, way.substr(pos+3,string::npos).c_str(), REFERENCENAME_LEN);
+					strncpy (locomotives[i].auto_way, way.c_str(), WAYDATA_LEN);
+					server->railways.LockWay(way, locomotives[i].name);
+				}
+			}
+			printf ("%s:%d Locomotive '%s' blockdest:%s\n", __FILE__, __LINE__, locomotives[i].name, locomotives[i].blockdest);
 			break;
 		}
 	UnLock();
-
 
 	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
 	return 1;
@@ -294,14 +317,26 @@ int Locomotives::SetAssign (string name, string block, int direction) {
 	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
 		if (name.compare(locomotives[i].name) == 0) {
 			debug (0, "Locomotives::SetAssign (Name:%s Block:%s Direction:%d)\n", name.c_str(), block.c_str(), direction);
+
+			if (locomotives[i].blockassign[0] != 0) // still locked unlock
+				server->blocks.SetLockedby(locomotives[i].blockassign, name, 0);
+
 			if (direction)	snprintf (locomotives[i].blockassign, REFERENCENAME_LEN, "-:%s", block.c_str());
 			else			snprintf (locomotives[i].blockassign, REFERENCENAME_LEN, "+:%s", block.c_str());
+
+			server->blocks.SetLockedby(block, name, 1);
+
 			break;
 		}
 	UnLock();
 
 	while (server->railways.FindReference(&x, &y, block)) {
 		printf ("%s:%d Reference found at %d, %d\n", __FILE__, __LINE__, x, y);
+		string bl = server->blocks.GetLockedby(block);
+		if(bl.length() == 0 || bl.compare(name) == 0) {
+			server->blocks.SetLockedby(block, name, 1);
+			server->railways.SetLockedby(x, y, name, 1);
+		}
 	}
 
 	printf ("%s:%d %s ************** finish me **************\n", __FILE__, __LINE__, __FUNCTION__);
@@ -322,12 +357,17 @@ int Locomotives::Reset(string name) {
 			locomotives[i].blockdest[0] = 0;
 			locomotives[i].blockprev[0] = 0;
 			locomotives[i].blocknext[0] = 0;
+			locomotives[i].auto_way[0] = 0;
+			locomotives[i].auto_onroute = -1;
 			break;
 		}
 
 	server->railways.ClearLockedby(name);
-	UnLock();
+	server->blocks.ClearLockedby(name);
+	jp.AddObject("locomotive",_GetJSON(i));
+	if(network) network->ChangeListPushToAll(jp.ToString());
 
+	UnLock();
 	return 1;
 };
 
@@ -463,4 +503,66 @@ string Locomotives::GetName(int idx) {
 	return result;
 };
 
+
+
+//
+// with each call only check one single step of the way, if we have to
+// turn a turnout try to do it and return 0
+// if everything is set up till the destination block return 1
+//
+int Locomotives::AutoCheckWaySingleStep(string way, string locname) {
+	int res = 0;
+	size_t pos1, pos2;
+	size_t curpos;
+	int val, state;
+
+	curpos = 0;
+	do {
+		curpos = way.find (",t:", curpos+1);
+		if (curpos != string::npos) {
+			pos1 = way.find(":", curpos+3);
+			if (pos1 == string::npos) {
+				debug (0, "%s:%d turnout without value?  '%s'", __FILE__, __LINE__, way.c_str());
+				return 0;
+			}
+
+			state = server->turnouts.Get(way.substr(curpos+3, pos1-curpos-3));
+			if (state == -1) {
+				debug (0, "%s:%d turnout not found '%s'", __FILE__, __LINE__, way.substr(curpos+3, pos1-curpos-3).c_str());
+				return 0;
+			}
+
+			if (way[pos1+1] == '0' && state != 0) {
+				server->TurnoutSet(way.substr(curpos+3, pos1-curpos-3), 0);
+				break;
+			}
+			else if (way[pos1+1] == '1' && state != 1) {
+				server->TurnoutSet(way.substr(curpos+3, pos1-curpos-3), 1);
+				break;
+			}
+			printf ("%s:%d Checked:%s\n", __FILE__, __LINE__, way.substr(curpos+3, pos1-curpos-3).c_str());
+		}
+	} while (curpos != string::npos);
+
+	if (curpos == string::npos) res = 1;
+
+	return res;
+}
+
+
+
+int Locomotives::Test(string loco) {
+	int res = 0;
+	int i;
+
+	printf ("%s:%d LocoTest.\n", __FILE__, __LINE__);
+	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
+		if (loco.compare(locomotives[i].name) == 0) {
+			res = AutoCheckWaySingleStep(locomotives[i].auto_way, loco);
+		}
+
+	printf ("%s:%d LocoTest ---> Return %d\n", __FILE__, __LINE__, res);
+
+	return 0;
+};
 

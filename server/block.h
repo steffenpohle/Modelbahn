@@ -57,6 +57,7 @@ class Blocks {
 
 		int SetLockedby (string blname, string lockedby, int lock_onoff);
 		string GetLockedby (string blname);
+		void ClearLockedby(string name);
 
 		int Clear(string name);
 };

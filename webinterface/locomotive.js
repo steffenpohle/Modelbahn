@@ -24,17 +24,18 @@ function locomotive_Update(data) {
 			locomotives[i].ifname = data.ifname;
 			locomotives[i].addr = data.addr;
 			locomotives[i].stepcode = data.stepcode;
-			locomotives[i].speed = data.speed;
+			if (data.speed) locomotives[i].speed = data.speed;
 			locomotives[i].vmin = data.vmin;
 			locomotives[i].vslow = data.vslow;
 			locomotives[i].vmid = data.vmid;
 			locomotives[i].vfast = data.vfast;
 			locomotives[i].vmax = data.vmax;
 			locomotives[i].flags = data.flags;
-			locomotives[i].blockassign = data.blockassign;
-			locomotives[i].blockprev = data.blockprev;
-			locomotives[i].blocknext = data.blocknext;
-			locomotives[i].blockdest = data.blockdest;
+			if (data.blockassign) locomotives[i].blockassign = data.blockassign;
+			if (data.blockprev) locomotives[i].blockprev = data.blockprev;
+			if (data.blocknext) locomotives[i].blocknext = data.blocknext;
+			if (data.blockdest) locomotives[i].blockdest = data.blockdest;
+			if (data.auto_way) locomotives[i].auto_way = data.auto_way;
 			locodetail_setData(locomotives[i]);
 			lococtrl_setData(data);
 			return;
@@ -58,7 +59,8 @@ function locomotive_Update(data) {
 			blockassign: data.blockassign,
 			blockdest: data.blockdest,
 			blocknext: data.blocknext,
-			blockprev: data.blockprev
+			blockprev: data.blockprev,
+			auto_way: data.auto_way
 
 	});
 };
@@ -138,8 +140,8 @@ function locodetail_show(loconame) {
 	
 	if (!win) {
 		debug ("loco_showdetail create window");
-		win = gWindowCreate("locodetail", "Locomotive", 450, 500, "			\
-		<div style=\"float: left\"> \
+		win = gWindowCreate("locodetail", "Locomotive", 450, 500, 
+		"<div style=\"float: left\"> \
 		Name: <input id=\"locodet_name\" style=\"width: 100\"> \
 		</div> <div style=\"float: right\"> \
 		<button id=\"locodet_PREV\">&lt</button> \
@@ -183,7 +185,9 @@ function locodetail_show(loconame) {
         <tr><td>Destination:</td><td><input id=\"locodet_blockdest\" style=\"width: 50\" disabled></td></tr> \
         <tr><td>Next:</td><td><input id=\"locodet_blocknext\" style=\"width: 50\" disabled></td></tr> \
         <tr><td>Prev:</td><td><input id=\"locodet_blockprev\" style=\"width: 50\" disabled></td></tr> \
-        </table><button id=\"locodet_RESET\" type=\"button\">Reset</button></fileset>\
+        <tr><td>Auto:</td><td><input id=\"locodet_auto_way\" style=\"width: 50\" disabled></td></tr> \
+        </table><button id=\"locodet_RESET\" type=\"button\">Reset</button> \
+        <button id=\"locodet_TEST\" type=\"button\">Test</button></fileset>\
         \
 		</td></tr></table></div> <hr>\
 		<div align=right> \
@@ -205,6 +209,7 @@ function locodetail_show(loconame) {
 		gAddEventListener("locodet_short", 'click', locodetail_cb_short);
 		gAddEventListener("locodet_cargo", 'click', locodetail_cb_cargo);
 		gAddEventListener("locodet_RESET", 'click', locodetail_cb_reset);
+		gAddEventListener("locodet_TEST", 'click', locodetail_cb_test);
 		
 //		gAddEventListener("locodet_DCC14", 'click', locodetail_cb_stepcode);
 //		gAddEventListener("locodet_DCC28", 'click', locodetail_cb_stepcode);
@@ -273,6 +278,15 @@ function locodetail_cb_reset (element) {
 	}
 };
 
+
+function locodetail_cb_test (element) {
+	var loco = document.getElementById("locodet_name");
+
+	if (loco.value) {
+		var request = { command: "locomotivetest", locomotive: loco.value };
+		serverinout (request, serverinout_defaultCallback);
+	}
+};
 
 
 //
@@ -435,6 +449,7 @@ function locodetail_setData(elm) {
 	var loco_blockdest = document.getElementById("locodet_blockdest");
 	var loco_blocknext = document.getElementById("locodet_blocknext");
 	var loco_blockprev = document.getElementById("locodet_blockprev");
+	var loco_auto_way = document.getElementById("locodet_auto_way");
 	
 	if (elm) {
 		if (loco_name) loco_name.value = elm.name;
@@ -475,6 +490,7 @@ function locodetail_setData(elm) {
 		if (loco_blockdest) loco_blockdest.value = elm.blockdest;	
 		if (loco_blocknext) loco_blocknext.value = elm.blocknext;	
 		if (loco_blockprev) loco_blockprev.value = elm.blockprev;	
+		if (loco_auto_way) loco_auto_way.value = elm.auto_way;	
 
 	}
 	

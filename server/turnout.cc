@@ -189,6 +189,26 @@ int Turnouts::Set(string name, int value) {
 	return 1;
 };
 
+
+// return -1 not found, 0 inactive 1 active
+int Turnouts::Get(string name) {
+	int i;
+	int res = -1;
+
+	//
+	Lock();
+	for (i = 0; i < max; i++) if (turnouts[i].name[0] != 0) {
+		if (name.compare(turnouts[i].name) == 0) {
+			if (turnouts[i].flags & TURNOUT_F_TURNOUT) res = 1;
+			else res = 0;
+			break;
+		}
+	}
+	UnLock();
+
+	return res;
+}
+
 //
 // got some data from bus
 void Turnouts::SetFromBus(string ifname, int addr, int value) {

@@ -295,8 +295,23 @@ function trackDrawBlock(ctx, blockelm) {
 			if (block && Number(block.flags) & BLOCK_F_OFF) ctx.fillStyle = cssVar('--block-fg-closed');
 			else if (blockelm.lockedby && blockelm.lockedby != "") ctx.fillStyle = cssVar('--block-fg-locked');
 			else                         ctx.fillStyle = cssVar('--block-fg');
-			ctx.fillText(blockelm.name, x1, y1);
-	    } else {
+
+            let li;
+            text = blockelm.name;
+
+            for (li = 0; li < locomotives.length; li++)
+                if (locomotives[li].name == blockelm.lockedby) {
+                   	if (locomotives[li].blockassign.substring(2,2+blockelm.lockedby.length) == blockelm.name) {
+                    	if (locomotives[li].blockassign.substring(0,1) == "-") text = "<= "+blockelm.lockedby;
+                    	else text = blockelm.lockedby + " =>";
+                	}
+                	else {
+                		text = blockelm.lockedby;
+                	}
+                }
+
+			ctx.fillText(text, x1, y1);
+	    } else  {
 			x1 = (0.5 + blockelm.x) * track.scale + 5;
 			y1 = (0.5 + blockelm.y) * track.scale;
 
@@ -308,7 +323,20 @@ function trackDrawBlock(ctx, blockelm) {
 			if (block && Number(block.flags) & BLOCK_F_OFF) ctx.fillStyle = cssVar('--block-fg-closed');
 			else if (blockelm.lockedby && blockelm.lockedby != "") ctx.fillStyle = cssVar('--block-fg-locked');
 			else                         ctx.fillStyle = cssVar('--block-fg');
-			ctx.fillText(blockelm.name, 0, 0);
+
+            let li;
+            text = blockelm.name;
+            
+            for (li = 0; li < locomotives.length; li++)
+                if (locomotives[li].name == blockelm.lockedby) {                	
+                   	if (locomotives[li].blockassign.substring(2,2+blockelm.lockedby.length) == blockelm.name) {
+                    	if (locomotives[li].blockassign.substring(0,1) == "-") text = blockelm.lockedby + " =>";
+                    	else text = "<= " + blockelm.lockedby;
+                    }
+                    else text = blockelm.lockedby;
+                }
+                
+			ctx.fillText(text, 0, 0);
 			ctx.restore();
 	    }
 	}

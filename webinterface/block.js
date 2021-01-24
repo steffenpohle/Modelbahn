@@ -33,6 +33,7 @@ function block_Update(blockdata) {
 	blocks.push ({
 			name: blockdata.name, 
 			flags: blockdata.flags,
+			lockedby: blockdata.lockedby,
 			sensor_pos_1: blockdata.sensor_pos_1,
 			sensor_center: blockdata.sensor_center,
 			sensor_neg_1: blockdata.sensor_neg_1
@@ -358,6 +359,7 @@ function blockdetail_setData(elm) {
 	var sensorLU = document.getElementById("blockdet_sensorLU");
 	var sensorC = document.getElementById("blockdet_sensorC");
 	var sensorRD = document.getElementById("blockdet_sensorRD");
+	var lockedby = document.getElementById("blockdet_lockedby");
 
 	if (elm) {
 		if (name) name.value = elm.name;
@@ -369,6 +371,7 @@ function blockdetail_setData(elm) {
 		if (sensorLU) sensorLU.value = elm.sensor_pos_1;
 		if (sensorC) sensorC.value = elm.sensor_center;
 		if (sensorRD) sensorRD.value = elm.sensor_neg_1;
+		if (lockedby) lockedby.value = elm.lockedby;
 	}
 };
 
