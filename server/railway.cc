@@ -573,7 +573,7 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 	// this will be done in respect of lockedby blocks and ways.
 	//
 	while ((fd_list.size() > 0 || fd_pos.enterfrom >= 0) && found == 0) {
-		DebugPrintFindWay(fd_data);
+		// DebugPrintFindWay(fd_data);
 		if (fd_pos.enterfrom < 0) {
 			std::list<struct s_findway_data>::iterator iter;
 
@@ -581,13 +581,13 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 			if (iter != fd_list.end()) {
 				fd_pos = *iter;
 				fd_list.pop_front();
-				printf ("get from stack (%d,%d)\n", fd_pos.x, fd_pos.y);
+				// printf ("get from stack (%d,%d)\n", fd_pos.x, fd_pos.y);
 			}
 		}
 
-		printf ("%s:%d fd_start (%d,%d) enterfrom:%d\n", __FILE__, __LINE__, fd_start.x, fd_start.y, fd_start.enterfrom);
-		printf ("%s:%d fd_end (%d,%d) enterfrom:%d\n", __FILE__, __LINE__, fd_end.x, fd_end.y, fd_end.enterfrom);
-		printf ("%s:%d fd_pos (%d,%d) enterfrom:%d\n", __FILE__, __LINE__, fd_pos.x, fd_pos.y, fd_pos.enterfrom);
+		// printf ("%s:%d fd_start (%d,%d) enterfrom:%d\n", __FILE__, __LINE__, fd_start.x, fd_start.y, fd_start.enterfrom);
+		// printf ("%s:%d fd_end (%d,%d) enterfrom:%d\n", __FILE__, __LINE__, fd_end.x, fd_end.y, fd_end.enterfrom);
+		// printf ("%s:%d fd_pos (%d,%d) enterfrom:%d\n", __FILE__, __LINE__, fd_pos.x, fd_pos.y, fd_pos.enterfrom);
 		if (fd_pos.enterfrom < 0 && fd_pos.enterfrom > 3) {
 			fd_pos.enterfrom = -1;
 			fd_pos.x = -1;
@@ -692,7 +692,7 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 				else {
 					// lockedby = server->blocks.GetLockedby(rpos->name);
 					lockedby = server->blocks.GetLockedby(rpos->name);
-					if (lockedby.length() == 0) {
+					if (lockedby.length() == 0 || lockedby.compare(lockedfor) == 0) {
 						if (fd_pos.enterfrom == 0 || fd_pos.enterfrom == 3)
 								fd_pos.way += (string)",b:+:" + (string)rpos->name;
 						else 	fd_pos.way += (string)",b:-:" + (string)rpos->name;
@@ -718,7 +718,7 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 				fd_pos.way = "";
 			}
 		}
-		printf ("%s:%d fd_pos (%d,%d) enterfrom:%d\n\n", __FILE__, __LINE__, fd_pos.x, fd_pos.y, fd_pos.enterfrom);
+		//printf ("%s:%d fd_pos (%d,%d) enterfrom:%d\n\n", __FILE__, __LINE__, fd_pos.x, fd_pos.y, fd_pos.enterfrom);
 	}
 
 	if (found == 0) *next = "";
@@ -759,7 +759,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 	int finished = 0;
 	JSONParse jp;
 
-	debug (0, "* LockWay Way:'%s'  for '%s'", way.c_str(), lockedby.c_str());
+	debug (0, "* LockWay Way:'%s'  for '%s'    lockonoff:%d", way.c_str(), lockedby.c_str(), lockonoff);
 
 	end.x = start.x = -1;
 	end.y = start.y = -1;
@@ -807,8 +807,8 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 		return 0;
 	}
 
-	printf ("%s:%d  LockWay Way:'%s'  start [%d,%d -> %d]   to [%d,%d -> %d]\n", __FILE__, __LINE__, way.c_str(),
-				start.x, start.y, start.enterfrom, end.x, end.y, end.enterfrom);
+	printf ("%s:%d  LockWay Way:'%s'  start [%d,%d -> %d]   to [%d,%d -> %d]  LockenOnOff:%d\n", __FILE__, __LINE__, way.c_str(),
+				start.x, start.y, start.enterfrom, end.x, end.y, end.enterfrom, lockonoff);
 
 	//
 	// lock way depending on Way

@@ -17,6 +17,22 @@ Sensors::~Sensors() {
 };
 
 
+int Sensors::GetActive(string name) {
+	int i;
+	int res = 0;
+
+	Lock();
+	for (i = 0; i < max; i++) if (sensors[i].name[0] != 0) {
+		if (name.compare(sensors[i].name) == 0) {
+			if (sensors[i].flags & SENSOR_F_ACTIVE) res = 1;
+			break;
+		}
+	}
+
+	UnLock();
+
+	return res;
+};
 
 
 int Sensors::Lock() {

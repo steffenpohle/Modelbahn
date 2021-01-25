@@ -297,5 +297,47 @@ void Blocks::ClearLockedby(string name) {
 		}
 	}
 	UnLock();
-}
+};
+
+
+string Blocks::GetSensorMinus  (string blname) {
+	string res = "";
+	int i;
+	JSONParse jp;
+
+	Lock();
+	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
+		res = blocks[i].s_neg_1;
+	}
+	UnLock();
+	return res;
+};
+
+
+string Blocks::GetSensorCenter (string blname) {
+	string res = "";
+	int i;
+	JSONParse jp;
+
+	Lock();
+	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
+		res = blocks[i].s_center;
+	}
+	UnLock();
+	return res;
+};
+
+
+string Blocks::GetSensorPlus   (string blname) {
+	string res = "";
+	int i;
+	JSONParse jp;
+
+	Lock();
+	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
+		res = blocks[i].s_pos_1;
+	}
+	UnLock();
+	return res;
+};
 

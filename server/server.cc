@@ -84,7 +84,7 @@ void Server::ThreadProcess() {
 		if (mode == SMODE_STARTUP) {
 			mode = SMODE_MANUAL;
 			printf ("%s:%d ************************************************************ fix me\n", __FILE__, __LINE__);
-			// SetModeReset();		// currently there is not much to do.
+			SetModeReset();		// currently there is not much to do.
 		}
 
 		//
@@ -95,6 +95,7 @@ void Server::ThreadProcess() {
 		//
 		// mode manual
 		else if (mode == SMODE_MANUAL) {
+			server->locomotives.Loop();
 		}
 
 		//

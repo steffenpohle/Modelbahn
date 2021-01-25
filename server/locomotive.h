@@ -33,8 +33,7 @@ enum {
 	LOCO_OR_ONTHEWAYPREPARE,	// prepare way as long as on the way
 	LOCO_OR_ENTERBLOCK,			// got new block ready?
 			// if NEXT is empty and way not AutoPrepareWay not finished... slow down
-	LOCO_OR_STOP,				// stopping
-	LOCO_OR_WAIT				// wait some time
+	LOCO_OR_STOPWAIT			// stopping
 };
 
 struct s_LocoAuto {
@@ -64,6 +63,7 @@ struct s_Locomotive {
 
 	char auto_way[WAYDATA_LEN];			// route to way "b:+blockname,t:name:0,t:name:1,b:-blockname"
 	int auto_onroute;					// LOCO_OR_....
+	struct timeval auto_timenext;		// timeval of the next active step
 } typedef Locomotive;
 
 class Locomotives {
@@ -102,6 +102,7 @@ class Locomotives {
 		int SetAssign (string name, string block, int direction);
 
 		int AutoCheckWaySingleStep(string way, string locname);
+		int Loop();
 
 		string GetName(int idx);
 

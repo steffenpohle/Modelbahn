@@ -36,6 +36,7 @@ class Sensors {
 
 		int Change(Sensor *se);
 		int Get(int idx, Sensor *dest);
+		int GetActive(string name);
 		int Get(string name, Sensor *dest);
 		int Delete(string name);
 

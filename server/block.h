@@ -55,6 +55,10 @@ class Blocks {
 		int SetOff(string blname);
 		int IsOff(string blname);
 
+		string GetSensorMinus  (string blname);
+		string GetSensorCenter (string blname);
+		string GetSensorPlus   (string blname);
+
 		int SetLockedby (string blname, string lockedby, int lock_onoff);
 		string GetLockedby (string blname);
 		void ClearLockedby(string name);
