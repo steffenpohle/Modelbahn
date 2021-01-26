@@ -552,6 +552,7 @@ int Locomotives::Loop() {
 	Locomotive *loco = NULL;
 	string block;
 	string sensor;
+	JSONParse jp;
 
 	for (lnum = 0; lnum < max; lnum++) if (locomotives[lnum].name[0] != 0) {
 		loco = &locomotives[lnum];
@@ -630,6 +631,13 @@ int Locomotives::Loop() {
 					loco->auto_onroute = LOCO_OR_STOPWAIT;
 					server->railways.UnLockWay(loco->auto_way, loco->name);
 					strncpy (loco->blockassign, loco->blocknext, REFERENCENAME_LEN);
+					if (strncmp (loco->blockassign, loco->blockdest, REFERENCENAME_LEN) == 0) {
+						loco->blockdest[0] = 0;
+						jp.Clear();
+						jp.AddObject("locomotive",_GetJSON(lnum));
+						if(network) network->ChangeListPushToAll(jp.ToString());
+
+					}
 					loco->blocknext[0] = 0;
 					timer_start(&loco->auto_timenext);
 				}
