@@ -63,6 +63,7 @@ struct s_Locomotive {
 
 	char auto_way[WAYDATA_LEN];			// route to way "b:+blockname,t:name:0,t:name:1,b:-blockname"
 	int auto_onroute;					// LOCO_OR_....
+	int auto_data;						// just some data needed by some steps
 	struct timeval auto_timenext;		// timeval of the next active step
 } typedef Locomotive;
 
@@ -101,7 +102,7 @@ class Locomotives {
 		int SetDestination (string name, string block, int direction);
 		int SetAssign (string name, string block, int direction);
 
-		int AutoCheckWaySingleStep(string way, string locname);
+		int AutoCheckWaySingleStep(string way, string locname, int *data);
 		int Loop();
 
 		string GetName(int idx);

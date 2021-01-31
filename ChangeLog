@@ -1,3 +1,8 @@
+2021-01-31:
+- locked turnouts can not anymore been set.
+- assign loco and set destination is working now.
+
+
 2021-01-19:
 - threading should be now more stable no deadlocks
 

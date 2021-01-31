@@ -59,6 +59,28 @@ Server::~Server() {
 };
 
 
+int Server::TurnoutSet(string name, int active) {
+	int x, y, locked = 0;
+	string lockedby;
+	Railway r;
+	//
+	// check if locked
+	while (server->railways.FindReference(&x, &y, name)) {
+		r = server->railways.Get(x, y);
+		printf ("Reference %d,%d   Name:%s  Lockedby:%d\n", x, y, r.name, r.lockedby);
+		if (r.lockedby[0] != 0) {
+			locked = 1;
+			lockedby = r.lockedby;
+		}
+	}
+
+	if (locked == 0) return turnouts.Set(name, active);
+	else {
+		debug (0, "%s:%d SetJSONTurnout Element %s is locked by %s", __FILE__, __LINE__, name.c_str(), lockedby.c_str());
+	}
+
+	return 0;
+}
 
 //
 // server thread will cycle as long as running is set to true

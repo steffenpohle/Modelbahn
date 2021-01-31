@@ -656,7 +656,11 @@ void Session::DelJSONTurnout(JSONParse *jp) {
 void Session::SetJSONTurnout(JSONParse *jp) {
 	JSONParse jout;
 	string name;
+	string lockedby;
 	int active;
+	int x, y;
+	int locked = 0;
+	Railway r;
 
 	server->LockThread();
 

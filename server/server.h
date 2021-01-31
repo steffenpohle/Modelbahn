@@ -143,7 +143,7 @@ public:
 	Turnout TurnoutFromJSON(JSONParse *j) { return turnouts.GetTurnoutFromJSON(j); };
 	JSONParse TurnoutGetJSON(string name) { return turnouts.GetJSON(name); };
 	int TurnoutDelete(string name) { return turnouts.Delete(name); };
-	int TurnoutSet(string name, int active) { return turnouts.Set(name, active); };
+	int TurnoutSet(string name, int active);
 
 	/////////////////////////////////////////
 	// Interface
