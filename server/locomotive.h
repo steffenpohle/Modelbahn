@@ -33,7 +33,8 @@ enum {
 	LOCO_OR_ONTHEWAY,			// locomotive is on the way // maybe prepare next block?
 			// ASSIGN -> PREV, NEXT -> ASSIGN, NEXT <- (empty)
 			// propabely searching next block (if DEST is set)?
-	LOCO_OR_ENTERBLOCK,			// got new block ready?
+	LOCO_OR_ENTERBLOCKNEXT,		// got new block ready?
+	LOCO_OR_ENTERBLOCKSTOP,		// got new block ready?
 			// if NEXT is empty and way not AutoPrepareWay not finished... slow down
 	LOCO_OR_STOPWAIT			// stopping
 };
@@ -64,6 +65,7 @@ struct s_Locomotive {
 	char blockdest[REFERENCENAME_LEN];			// destination block
 
 	char auto_way[WAYDATA_LEN];			// route to way "b:+blockname,t:name:0,t:name:1,b:-blockname"
+	char auto_wayold[WAYDATA_LEN];		// route to way "b:+blockname,t:name:0,t:name:1,b:-blockname"
 	int auto_onroute;					// LOCO_OR_....
 	int auto_data;						// just some data needed by some steps
 	struct timeval auto_timenext;		// timeval of the next active step

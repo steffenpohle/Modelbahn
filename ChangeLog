@@ -1,4 +1,6 @@
 2021-01-31:
+- automtic mode is improving, manual setting of destination
+  autoatic routing and moving the train to the destination.
 - locked turnouts can not anymore been set.
 - assign loco and set destination is working now.
 
