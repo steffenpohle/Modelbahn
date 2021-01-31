@@ -404,8 +404,6 @@ int Railways::_FindReference(int *x, int *y, string name) {
 		*y = 0;
 	}
 
-	printf ("%s:%d find reference (%d,%d,%s)\n", __FILE__, __LINE__, *x, *y, name.c_str());
-
 	for (; found == 0 && *y < height; (*y)++) {
 		if (*x >= width) *x = 0;
 		else (*x)++;
@@ -418,8 +416,6 @@ int Railways::_FindReference(int *x, int *y, string name) {
 		}
 		if (found) break;
 	}
-
-	printf ("%s:%d    found (%d,%d)\n", __FILE__, __LINE__, *x, *y);
 
 	if (*x < width && *y < height) return 1;
 	else return 0;

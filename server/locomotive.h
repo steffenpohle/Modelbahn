@@ -13,6 +13,9 @@
 #define LOCO_F_RANDOM		0x0200
 #define LOCO_F_AUTOSTOP		0x0400
 
+#define LOCO_TO_TURNOUT		(50+TURNOUT_DEFAULT_ACTIVETIMEOUT)
+#define LOCO_TO_TRYAGAIN    (1000)
+
 #define WAYDATA_LEN 		(16*REFERENCENAME_LEN)
 
 enum {
@@ -30,7 +33,6 @@ enum {
 	LOCO_OR_ONTHEWAY,			// locomotive is on the way // maybe prepare next block?
 			// ASSIGN -> PREV, NEXT -> ASSIGN, NEXT <- (empty)
 			// propabely searching next block (if DEST is set)?
-	LOCO_OR_ONTHEWAYPREPARE,	// prepare way as long as on the way
 	LOCO_OR_ENTERBLOCK,			// got new block ready?
 			// if NEXT is empty and way not AutoPrepareWay not finished... slow down
 	LOCO_OR_STOPWAIT			// stopping

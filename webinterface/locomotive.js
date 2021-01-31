@@ -574,7 +574,7 @@ function locolist_show() {
 
 	//
 	// clear list
-	
+	ul.innerHTML = "";
 	
 	//
 	// append all locomotives

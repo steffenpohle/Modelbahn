@@ -569,7 +569,7 @@ int Locomotives::Loop() {
 			//
 			// only in automate do anything alone
 			//
-			if (loco->blockassign[0] == 0 || loco->blockdest[0] == 0) continue;
+			if (loco->blockassign[0] == 0) continue;
 
 			if (loco->auto_onroute == LOCO_OR_NOTHING) {
 				timer_start(&loco->auto_timenext);
@@ -577,7 +577,7 @@ int Locomotives::Loop() {
 			}
 
 			else if (loco->auto_onroute == LOCO_OR_SEARCH) {
-				if (loco->auto_timenext.tv_sec == 0 || timer_get(&loco->auto_timenext) > 1000) {
+				if (loco->auto_timenext.tv_sec == 0 || timer_get(&loco->auto_timenext) > LOCO_TO_TRYAGAIN) {
 					if (server->railways.FindWay(loco->blockassign, loco->blockdest, loco->name, &way)) {
 						size_t pos;
 
@@ -596,20 +596,17 @@ int Locomotives::Loop() {
 			}
 
 			else if (loco->auto_onroute == LOCO_OR_PREPARE) {
-				if (loco->auto_timenext.tv_sec == 0 || timer_get(&loco->auto_timenext) > 1000) {
-					if (AutoCheckWaySingleStep(loco->auto_way, loco->name, &loco->auto_data) == 1)
+				if (loco->auto_timenext.tv_sec == 0 || timer_get(&loco->auto_timenext) > LOCO_TO_TURNOUT) {
+					if (AutoCheckWaySingleStep(loco->auto_way, loco->name, &loco->auto_data) == 1) {
+						if (loco->flags & LOCO_F_CARGO) 	SetSpeed(loco->name, loco->vmid);
+						else 								SetSpeed(loco->name, loco->vfast);
 						loco->auto_onroute = LOCO_OR_ONTHEWAY;
+					}
 					else timer_start(&loco->auto_timenext);
 				}
 			}
+
 			else if (loco->auto_onroute == LOCO_OR_ONTHEWAY) {
-				if (loco->flags & LOCO_F_CARGO) 	SetSpeed(loco->name, loco->vmid);
-				else 								SetSpeed(loco->name, loco->vfast);
-
-				loco->auto_onroute = LOCO_OR_ONTHEWAYPREPARE;
-			}
-
-			else if (loco->auto_onroute == LOCO_OR_ONTHEWAYPREPARE) {
 				// check enter block
 				block = loco->blocknext+2;
 
@@ -617,20 +614,38 @@ int Locomotives::Loop() {
 					sensor = server->blocks.GetSensorMinus(block);
 				else
 					sensor = server->blocks.GetSensorPlus(block);
-				if (server->sensors.GetActive(sensor) == 1) {
-					SetSpeed(loco->name, loco->vslow);
-					loco->auto_onroute = LOCO_OR_ENTERBLOCK;
 
-					if (loco->blockassign != 0) {
+				if (server->sensors.GetActive(sensor) == 1) {   // entering block?
+					debug (0, "* Locomotive '%s' Enter Block '%s'", loco->name, loco->blocknext);
+					// unlock old assigned block
+					if (loco->blockassign[0] != 0) {
 						server->blocks.SetLockedby((string)(loco->blockassign+2), loco->name, 0);
 					}
+
+					// assignment <-- next
+					// check if we need to clear dest
+					strncpy (loco->blockprev, loco->blockassign, REFERENCENAME_LEN);
+					strncpy (loco->blockassign, loco->blocknext, REFERENCENAME_LEN);
+					loco->blocknext[0] = 0;
+					if (strncmp(loco->blockassign, loco->blockdest, REFERENCENAME_LEN) == 0) {
+						loco->blockdest[0] = 0;
+					}
+					
+					// slow down
+					SetSpeed(loco->name, loco->vslow);
+					
+					jp.Clear();
+					jp.AddObject("locomotive",_GetJSON(lnum));
+					if(network) network->ChangeListPushToAll(jp.ToString());
+
+					loco->auto_onroute = LOCO_OR_ENTERBLOCK;
 				}
 			}
+
 			else if (loco->auto_onroute == LOCO_OR_ENTERBLOCK) {
 				// check enter block
-				block = loco->blocknext+2;
-
-				if (loco->blocknext[0] == '-')
+				block = loco->blockassign+2;
+				if (loco->blockassign[0] == '-')
 					sensor = server->blocks.GetSensorPlus(block);
 				else
 					sensor = server->blocks.GetSensorMinus(block);
@@ -640,21 +655,16 @@ int Locomotives::Loop() {
 					SetSpeed(loco->name, 0);
 					loco->auto_onroute = LOCO_OR_STOPWAIT;
 					server->railways.UnLockWay(loco->auto_way, loco->name);
-					strncpy (loco->blockassign, loco->blocknext, REFERENCENAME_LEN);
-					if (strncmp (loco->blockassign, loco->blockdest, REFERENCENAME_LEN) == 0) {
-						loco->blockdest[0] = 0;
-						jp.Clear();
-						jp.AddObject("locomotive",_GetJSON(lnum));
-						if(network) network->ChangeListPushToAll(jp.ToString());
-
-					}
-					loco->blocknext[0] = 0;
+					jp.Clear();
+					jp.AddObject("locomotive",_GetJSON(lnum));
+					if(network) network->ChangeListPushToAll(jp.ToString());
 					timer_start(&loco->auto_timenext);
 				}
 			}
 			else if (loco->auto_onroute == LOCO_OR_STOPWAIT) {
 				if (loco->auto_timenext.tv_sec == 0 || timer_get(&loco->auto_timenext) > 5000) {
-					loco->auto_onroute = LOCO_OR_SEARCH;
+					if (loco->blockdest[0] != 0)	loco->auto_onroute = LOCO_OR_SEARCH;
+					else							loco->auto_onroute = LOCO_OR_NOTHING;
 				}
 			}
 		}
