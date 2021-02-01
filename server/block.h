@@ -58,6 +58,7 @@ class Blocks {
 		string GetSensorMinus  (string blname);
 		string GetSensorCenter (string blname);
 		string GetSensorPlus   (string blname);
+		int GetFlags  (string blname);
 
 		int SetLockedby (string blname, string lockedby, int lock_onoff);
 		string GetLockedby (string blname);

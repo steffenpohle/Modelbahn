@@ -303,6 +303,20 @@ void Blocks::ClearLockedby(string name) {
 };
 
 
+int Blocks::GetFlags  (string blname) {
+	int res = 0;
+	int i;
+	JSONParse jp;
+
+	Lock();
+	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
+		res = blocks[i].flags;
+	}
+	UnLock();
+	return res;
+};
+
+
 string Blocks::GetSensorMinus  (string blname) {
 	string res = "";
 	int i;
