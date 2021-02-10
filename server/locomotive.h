@@ -105,6 +105,7 @@ class Locomotives {
 		int SetFunctionFromBus (string ifname, int addr, int func);
 		int SetDestination (string name, string block, int direction);
 		int SetAssign (string name, string block, int direction);
+		int GetFlags(string name);
 
 		int AutoCheckWaySingleStep(string way, string locname, int *data);
 		int Loop();

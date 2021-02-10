@@ -112,7 +112,7 @@ Block Blocks::GetBlockFromJSON(JSONParse *j) {
 	s = ""; 	j->GetValue("sensor_neg_1", &s);
 	strncpy (bl.s_neg_1, s.c_str(), REFERENCENAME_LEN);
 
-	printf ("%s:%d Sensor (%s ---> %s ---> %s\n", __FILE__, __LINE__, bl.s_pos_1, bl.s_center, bl.s_neg_1);
+	printf ("%s:%d block: %s flags: %d\n", __FILE__, __LINE__, bl.name, bl.flags);
 
 	return bl;
 };
@@ -211,6 +211,7 @@ int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
 	Block *bl = NULL;
 	JSONParse jp;
 	int res = -1;
+	int x, y;
 
 	debug (0, "Blocks:SetLockedby block:'%s' locked for '%s'  locked:%d", blname.c_str(), lockedby.c_str(), lock_onoff);
 
@@ -221,6 +222,12 @@ int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
 			else bl->lockedby[0] = 0;
 			jp.AddObject("block",_GetJSON(bl));
 			if(network) network->ChangeListPushToAll(jp.ToString());
+
+			x = -1; y = -1;
+			while (server->railways.FindReference(&x,  &y, blname)) {
+				server->railways.SetLockedby(x,  y, lockedby, lock_onoff);
+			}
+
 			res = 1;
 		}
 		else {

@@ -394,9 +394,13 @@ function blockdetail_getData() {
 
 	if (name) res.name = name.value;
     if (flagoff.checked) res.flags |= BLOCK_F_OFF;
+    else res.flags &= ~BLOCK_F_OFF;
     if (flagshort.checked) res.flags |= BLOCK_F_SHORT;
+    else res.flags &= ~BLOCK_F_SHORT;
     if (flaglong.checked) res.flags |= BLOCK_F_LONG;
+    else res.flags &= ~BLOCK_F_LONG;
     if (flagend.checked) res.flags |= BLOCK_F_ENDSTATION;
+    else res.flags &= ~BLOCK_F_ENDSTATION;
     if (flagspeedlimit.checked) res.flags |= BLOCK_F_SPEEDLIMIT;
     if (sensorLU) res.sensor_pos_1 = sensorLU.value;
     if (sensorC) res.sensor_center = sensorC.value;
