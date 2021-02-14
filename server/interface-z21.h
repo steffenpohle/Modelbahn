@@ -15,10 +15,10 @@
 #define INTF_Z21_CS_ShortCircuit	0x04
 #define INTF_Z21_CS_ProgModeActive	0x20
 
-#define INTF_Z21_LOCONET_MAXADDR	255
+#define INTF_Z21_LOCONET_MAXADDR		255
 #define INTF_Z21_RMSENSOR_GROUPS		2
-#define INTF_Z21_RMSENSOR_BYTES		10
-#define INTF_Z21_RMGETDATA_TIMEOUT	30
+#define INTF_Z21_RMSENSOR_BYTES			10
+#define INTF_Z21_RMGETDATA_TIMEOUT		30
 
 struct s_loconet_map{
 	int addr;

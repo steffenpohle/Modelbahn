@@ -160,9 +160,17 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 			debug (0, "* Save All");
 			server->Save();
 		}
-		else if (command.compare("resetdata") == 0) {
-			debug (0, "* Reset All Data");
+		else if (command.compare("serverreset") == 0) {
+			debug (0, "* Server Set to Reset");
 			server->SetModeReset();
+		}
+		else if (command.compare("servermanual") == 0) {
+			debug (0, "* Server Set to Manual");
+			server->SetModeManual();
+		}
+		else if (command.compare("serverauto") == 0) {
+			debug (0, "* Server Set to Auto");
+			server->SetModeAuto();
 		}
 		else if (command.compare("getall") == 0) {
 			json.Clear();

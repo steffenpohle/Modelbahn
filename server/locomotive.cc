@@ -614,7 +614,8 @@ int Locomotives::Loop() {
 				// find way, if nothing found check if we can reverse direction
 				//
 				if (loco->auto_timenext.tv_sec == 0 || timer_get(&loco->auto_timenext) > LOCO_TO_TRYAGAIN) {
-					debug (0, "* Loco Loop Search  '%s'  Reverse:%d", loco->name, reverse);;
+					debug (0, "* Loco Loop Search  '%s'  Reverse:%d", loco->name, reverse);
+					timer_start(&loco->auto_timenext);
 					if (loco->blockdest[0] == 0) {
 						if (loco->flags & LOCO_F_RANDOM)
 							if (server->railways.FindRandomWay(loco->blockassign, loco->name, &way)) {
@@ -628,7 +629,6 @@ int Locomotives::Loop() {
 									}
 									else {
 										server->railways.UnLockWay(way,  loco->name);
-										timer_start(&loco->auto_timenext);
 									}
 								}
 							}
@@ -641,7 +641,6 @@ int Locomotives::Loop() {
 									if (loco->flags & LOCO_F_REVERSE)	loco->flags &= ~LOCO_F_REVERSE;
 									else								loco->flags |= LOCO_F_REVERSE;
 								}
-								timer_start(&loco->auto_timenext);
 							}
 					}
 					else if (server->railways.FindWay(loco->blockassign, loco->blockdest, loco->name, &way)) {

@@ -101,7 +101,11 @@ function serverinout_defaultCallback(data) {
 			// infoline
 			if (data.serverstatus) {
 				var text = document.getElementById("infoserver");
+
 				text.innerHTML = data.serverstatus;
+				if (data.serverstatus == "Mode Reset") sideBtnModeClick("sidebtn-reset");
+				if (data.serverstatus == "Mode Manual") sideBtnModeClick("sidebtn-manual");
+				if (data.serverstatus == "Mode Auto") sideBtnModeClick("sidebtn-auto");
 			}
 			//
 			// loop through all the changes

@@ -1064,7 +1064,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 		printf ("LockWay Position [%d,%d] Name:%s   LockedBy:'%s'\n", pos.x, pos.y, r->name, r->lockedby);
 
 		// check if railway is free or locked by me
-		if (r->lockedby[0] != 0 && lockedby.compare(r->lockedby) != 0) {
+		if (r->lockedby[0] != 0 && lockedby.compare(r->lockedby) != 0 && !(lockonoff == 0 && pos.x == start.x && pos.y == start.y && r->type == RAILWAY_BLOCK)) {
 			debug (0, "LockWay: Railway currently locked by '%s'.", r->lockedby);
 			UnLock();
 			return 0;

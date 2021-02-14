@@ -15,6 +15,7 @@ Interface::Interface() {
 	flags = 0;
 	type = INTF_T_OFF_UNKNOWN;
 	needs_update = true;
+	timer_start(&turnouttimeout);
 };
 
 Interface::~Interface() {
@@ -56,6 +57,12 @@ void Interface::PowerOnOff(int onoff) {
 void Interface::SetTurnout(Turnout *t, int active, int motoractive) {
 	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) SetTurnout Addr:%d FinalAcitve:%d Motor:%d", name,
 			t->addr, active, motoractive);
+
+	if (motoractive == 1 && timer_get(&turnouttimeout) < 100) {
+		debug (0, "* Interface need to wait between two turnout commands");
+		return;
+	}
+	timer_start(&turnouttimeout);
 
 	switch (type) {
 	case INTF_T_Z21:	intz21.SetTurnout(t, active, motoractive); break;

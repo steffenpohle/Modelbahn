@@ -23,6 +23,7 @@ class Interface {
 private:
 	InterfaceZ21 intz21;
 	bool needs_update;
+	struct timeval turnouttimeout;
 public:
 	char name[REFERENCENAME_LEN];
 	char host[NET_HOSTLEN];

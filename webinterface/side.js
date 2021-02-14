@@ -9,7 +9,7 @@ const SIDE_DISPLAY_EDITTRACK = 2;
 function side_Display(type) {
 	var side_track = document.getElementById("side_trackeditbuttons");
 	var side_normal = document.getElementById("side_normalbuttons");
-	var btn = document.getElementById("mode-none");
+	var btn = document.getElementById("cmd-none");
 	
 	debug ("side_display(" + type +")");
 	
@@ -18,7 +18,7 @@ function side_Display(type) {
 		side_track.style.display = "block";
 	}
 	else {
-	 	sideBtnModeClick(btn);
+	 	sideBtnCmdClick(btn);
 	    side_track.style.display = "none";
 		side_normal.style.display = "block";
 	}
@@ -69,12 +69,32 @@ function sideBtnOnOffMode (mode) {
 // deselect all elements and select new one
 //
 function sideBtnModeClick (obj) {
+	let id;
+
+    if (obj.id) id = obj.id;
+    else id = obj;
+
 	$('.side_btn_mode').each(function(i, objiter) {
-	    if (obj.id == objiter.id) {
+	    if (id == objiter.id) {
 	    	objiter.className = "side_btn_mode side_btn_selected";
 	    }
 	    else {
 	    	objiter.className = "side_btn_mode";
+	    }
+	});
+};
+
+
+//
+// deselect all elements and select new one
+//
+function sideBtnCmdClick (obj) {
+	$('.side_btn_cmd').each(function(i, objiter) {
+	    if (obj.id == objiter.id) {
+	    	objiter.className = "side_btn_cmd side_btn_selected";
+	    }
+	    else {
+	    	objiter.className = "side_btn_cmd";
 	    }
 	});
 };
@@ -100,7 +120,25 @@ function sideBtnCloseClick () {
 // send sensor and turnout reset to server.
 //
 function sideBtnResetClick () {
-	var request = { command: "resetdata" };
+	var request = { command: "serverreset" };
+	serverinout (request, serverinout_defaultCallback);
+};
+
+
+//
+// set server to manual mode
+//
+function sideBtnManualClick () {
+	var request = { command: "servermanual" };
+	serverinout (request, serverinout_defaultCallback);
+};
+
+
+//
+// send sensor and turnout reset to server.
+//
+function sideBtnAutoClick () {
+	var request = { command: "serverauto" };
 	serverinout (request, serverinout_defaultCallback);
 };
 
@@ -117,3 +155,15 @@ function sideBtnModeGet () {
 	return selected;
 };
 
+
+function sideBtnCmdGet () {
+	var i, selected = "";
+	
+	i = 0;
+	$('.side_btn_cmd').each(function(j, objiter) {
+		i++;
+	    if (objiter.className == "side_btn_cmd side_btn_selected") selected = objiter.id;
+	});
+	
+	return selected;
+};

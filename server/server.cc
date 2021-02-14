@@ -117,12 +117,12 @@ void Server::ThreadProcess() {
 		//
 		// mode manual
 		else if (mode == SMODE_MANUAL) {
-			server->locomotives.Loop();
 		}
 
 		//
 		// mode auto
 		else if (mode == SMODE_AUTO) {
+			server->locomotives.Loop();
 		}
 
 		gettimeofday (&tv, NULL);
@@ -185,7 +185,10 @@ bool Server::IsChanged() {
 // Set Mode Auto
 void Server::SetModeAuto() {
 	debug (0, "%s:%d * Set Mode Auto", __FILE__, __LINE__);
-	status_text = "Mode Auto";
+	if (mode == SMODE_MANUAL) {
+		mode = SMODE_MANUAL;
+		status_text = "Mode Auto";
+	}
 }
 
 //

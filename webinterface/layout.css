@@ -52,6 +52,12 @@ body {
   margin: 0px 0px;
 }
 
+.side_btn_cmd {
+  background-color: lightgray;
+  padding: 0px 0px;
+  margin: 0px 0px;
+}
+
 .side_btn {
   background-color: lightgray;
   padding: 0px 0px;

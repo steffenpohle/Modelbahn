@@ -52,26 +52,32 @@
 		<img src="images/btnonoff.png"></button>
 	<br><br>
 	<button class="side_btn_mode" id="sidebtn-reset" onclick="sideBtnResetClick(this);" value="none">
-		<img src="images/btnreset.png"></button><br><br>
-	<button class="side_btn_mode" id="sidebtn-close" onclick="sideBtnCloseClick(this);" value="none">
+		<img src="images/btnreset.png"></button><br>
+	<button class="side_btn_mode" id="sidebtn-manual" onclick="sideBtnManualClick(this);" value="none">
+		<img src="images/btnmanual.png"></button><br>
+	<button class="side_btn_mode" id="sidebtn-auto" onclick="sideBtnAutoClick(this);" value="none">
+		<img src="images/btnauto.png"></button><br>
+	
+	<br>
+	<button class="side_btn_cmd" id="sidebtn-close" onclick="sideBtnCloseClick(this);" value="none">
 		<img src="images/btnclose.png"></button><br><br>
 	<br><br>		
 	<div class="page_side_edit" id="side_trackeditbuttons" style="display: none;">
-	<button class="side_btn_mode side_btn_selected" id="mode-none" onclick="sideBtnModeClick(this);" value="none">
+	<button class="side_btn_cmd side_btn_selected" id="cmd-none" onclick="sideBtnCmdClick(this);" value="none">
 		<img src="images/btnarrow.png"></button>
-	<button class="side_btn_mode" id="mode-move" onclick="sideBtnModeClick(this);" value="move">
+	<button class="side_btn_cmd" id="cmd-track-move" onclick="sideBtnCmdClick(this);" value="move">
 		<img src="images/btnmove.png"></button>
-	<button class="side_btn_mode" id="mode-delete" onclick="sideBtnModeClick(this);" value="delete">
+	<button class="side_btn_cmd" id="cmd-track-delete" onclick="sideBtnCmdClick(this);" value="delete">
 		<img src="images/btndelete.png"></button>
-	<button class="side_btn_mode" id="mode-rail" onclick="sideBtnModeClick(this);" value="rail">
+	<button class="side_btn_cmd" id="cmd-track-rail" onclick="sideBtnCmdClick(this);" value="rail">
 		<img src="images/btnrail.png"></button>
-	<button class="side_btn_mode" id="mode-detail" onclick="sideBtnModeClick(this);" value="detail">
+	<button class="side_btn_cmd" id="cmd-track-detail" onclick="sideBtnCmdClick(this);" value="detail">
 		<img src="images/btnsettings.png"></button>
 	<br><br>		
 	</div>
 
 	<div class="page_side_edit" id="side_normalbuttons" style="display: block;">
-	<button class="side_btn_mode" id="sidebtn-loco" onclick="sideBtnLocoClick(this);" value="none">
+	<button class="side_btn_cmd" id="sidebtn-loco" onclick="sideBtnLocoClick(this);" value="none">
 		<img src="images/btnloco.png"></button><br><br>
 	</div>
 
