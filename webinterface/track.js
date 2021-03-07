@@ -14,7 +14,7 @@ const RAILWAY_BLOCK = 8;
 
 var track = { 
 		size: {x: -1, y: -1}, 
-		scale: 24, 
+		scale: 32, 
 		dbuf: {}, 
 		elements: []
 	};

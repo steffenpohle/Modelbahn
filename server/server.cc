@@ -117,12 +117,12 @@ void Server::ThreadProcess() {
 		//
 		// mode manual
 		else if (mode == SMODE_MANUAL) {
-			server->locomotives.Loop();
 		}
 
 		//
 		// mode auto
 		else if (mode == SMODE_AUTO) {
+			server->locomotives.Loop();
 		}
 
 		gettimeofday (&tv, NULL);

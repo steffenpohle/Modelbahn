@@ -37,6 +37,10 @@ int main (int argc, char **argv) {
 		fprintf (stderr, "%s:%d could not set signal for SIGHUB\n", __FILE__, __LINE__);
 		return 0;
 	}
+	if (signal(SIGUSR1, sig_int) == SIG_ERR) {
+		fprintf (stderr, "%s:%d could not set signal for SIGHUB\n", __FILE__, __LINE__);
+		return 0;
+	}
 
 
 	debug (0, "***************************************************");
@@ -45,7 +49,6 @@ int main (int argc, char **argv) {
 	debug (0, "*                                                 *");
 	debug (0, "***************************************************");
 	debug (0, "");
-
 
 	//////////////////////////////////////////////////////////////////////
 	//
@@ -80,7 +83,6 @@ int main (int argc, char **argv) {
 	delete server;
 	debug (0, "* deleted server");
 	debug (0, "* application exited");
-
 	return 0;
 };
 

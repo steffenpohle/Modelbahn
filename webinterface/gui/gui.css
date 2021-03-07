@@ -84,6 +84,7 @@ ul.GUIcontextmenuElements {
 
 
 button {
+  padding: 6px 6px 6px 6px;
   background-color: var(--input-bg-color);
   color: var(--input-fg-color);
 }

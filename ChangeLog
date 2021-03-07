@@ -1,3 +1,7 @@
+2021-03-07:
+- fixed: high cpu load, sleep function was not working right. If the current
+  loop took below 1ms we would ot wait for the 25ms to finish.
+
 2021-02-10:
 - automatic mode with random destinations is working now
 

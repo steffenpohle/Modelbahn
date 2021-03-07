@@ -9,9 +9,9 @@ ETCPREFIX=/etc
 DISTNAME=modelbahn
 
 CXX=g++
-CXXFLAGS= -ggdb -fPIC -Wno-write-strings -g -ggdb -std=c++11
-LDFLAGS= -lm -lc -lpthread -L/usr/local/lib -g -ggdb
-LDFLAGS_CGI= -lm -lc -lpthread -L/usr/local/lib -g -ggdb
+CXXFLAGS= -ggdb -fPIC -Wno-write-strings -g -ggdb -std=c++11 -pg
+LDFLAGS= -lm -lc -lpthread -L/usr/local/lib -g -ggdb -pg
+LDFLAGS_CGI= -lm -lc -lpthread -L/usr/local/lib -g -ggdb -pg
 
 DEPENDFILE=.depend
 TARGET=modelbahn-server
@@ -25,10 +25,10 @@ CURDIR=`pwd`
 all: dep $(TARGET) test-json modelbahn-cgi
 
 modelbahn-server: $(SERVEROBJ)
-	$(CXX) -o $@ $^ $(LDFLAGS_CGI) -lUDPTCPNetwork -L./ -I./ -lpthread
+	$(CXX) -o $@ $^ $(LDFLAGS) -lUDPTCPNetwork -L./ -I./ -lpthread
 
 modelbahn-cgi: modelbahn-cgi.o debug.o
-	$(CXX) -o $@ $^ $(LDFLAGS) -lUDPTCPNetwork -L./ -I./ -lpthread
+	$(CXX) -o $@ $^ $(LDFLAGS_CGI) -lUDPTCPNetwork -L./ -I./ -lpthread
 
 test-json: json.o test-json.o debug.o
 	$(CXX) -o $@ $^ $(LDFLAGS) -L./ -I./ -lpthread
