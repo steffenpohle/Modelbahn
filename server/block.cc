@@ -176,7 +176,7 @@ int Blocks::SetOff(string blname) {
 	if ((bl = FindBlock(blname)) != NULL) {
 		changed = 1;
 		bl->flags |= BLOCK_F_OFF;
-		printf ("%s:%d set block %s off", __FILE__, __LINE__, bl->name);
+		debug (0, "Blocks::SetOff block %s", bl->name);
 
 		jp.AddObject("block",_GetJSON(bl));
 		if(network) network->ChangeListPushToAll(jp.ToString());
@@ -213,7 +213,7 @@ int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
 	int res = -1;
 	int x, y;
 
-	debug (0, "Blocks:SetLockedby block:'%s' locked for '%s'  locked:%d", blname.c_str(), lockedby.c_str(), lock_onoff);
+	debug (0, "Blocks::SetLockedby block:'%s' locked for '%s'  locked:%d", blname.c_str(), lockedby.c_str(), lock_onoff);
 
 	Lock();
 	if ((bl = FindBlock(blname)) != NULL) {

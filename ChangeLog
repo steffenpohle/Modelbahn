@@ -1,3 +1,7 @@
+2021-03-09:
+- added station flag to blocks
+- fixed: locomotives can not assigned to new block if on mode LOCO_F_AUTO
+
 2021-03-07:
 - fixed: high cpu load, sleep function was not working right. If the current
   loop took below 1ms we would ot wait for the 25ms to finish.
