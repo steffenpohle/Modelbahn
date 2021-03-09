@@ -186,7 +186,7 @@ bool Server::IsChanged() {
 void Server::SetModeAuto() {
 	debug (0, "%s:%d * Set Mode Auto", __FILE__, __LINE__);
 	if (mode == SMODE_MANUAL) {
-		mode = SMODE_MANUAL;
+		mode = SMODE_AUTO;
 		status_text = "Mode Auto";
 	}
 }

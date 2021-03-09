@@ -248,7 +248,7 @@ function blockdetail_show(name, create) {
 	
 	if (!win) {
 		debug ("blockdetail_show create window");
-		win = gWindowCreate("blockdetail", "Block", 450, 300, innerHTML);
+		win = gWindowCreate("blockdetail", "Block", 500, 400, innerHTML);
 
 		gAddEventListener("blockdet_CLOSE", 'click', blockdetail_cb_close);
 		gAddEventListener("blockdet_DELETE", 'click', blockdetail_cb_delete);

@@ -1,4 +1,5 @@
 2021-03-09:
+- changed: passenger trains (no cargo flag set) will always stop at stations.
 - added station flag to blocks
 - fixed: locomotives can not assigned to new block if on mode LOCO_F_AUTO
 

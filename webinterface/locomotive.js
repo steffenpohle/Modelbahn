@@ -624,7 +624,7 @@ function lococtrl_show(name) {
 	
 	if (!win) {
 		debug ("locolist_show create window");
-		win = gWindowCreate("lococtrl_"+name, "Loco:"+name, 270, 500, "			\
+		win = gWindowCreate("lococtrl_"+name, "Loco:"+name, 600, 600, "			\
 		<table><tr><td> \
 		<fieldset><legend>Speed</legend><table><tr><td align=center>\
 		\
@@ -644,7 +644,8 @@ function lococtrl_show(name) {
 		</td><td>\
 		<fieldset><legend>Control</legend><table>\
 		<tr> \
-		<td></td><td><button id=\"lococtrl_"+name+"_btnman\" type=\"button\" value=\"vstop\">MAN</button></td> \
+		<td><button id=\"lococtrl_"+name+"_btnreset\" type=\"button\">R</button></td> \
+		<td><button id=\"lococtrl_"+name+"_btnman\" type=\"button\" value=\"vstop\">MAN</button></td> \
         </tr><tr> \
 		<td align=center><input id=\"lococtrl_"+name+"_cbstopman\" type=\"checkbox\" value=\"\" disabled></td>\
 		<td><button id=\"lococtrl_"+name+"_btnstopman\" type=\"button\" value=\"vstop\">A&lArr;M</button></td> \
@@ -670,6 +671,7 @@ function lococtrl_show(name) {
 		gAddEventListener("lococtrl_"+name+"_btnvfast", 'click', lococtrl_cb_btnmove);
 		gAddEventListener("lococtrl_"+name+"_btnvmax", 'click', lococtrl_cb_btnmove);
 
+		gAddEventListener("lococtrl_"+name+"_btnreset", 'click', lococtrl_cb_btnreset);
 		gAddEventListener("lococtrl_"+name+"_btnman", 'click', lococtrl_cb_btnman);
 		gAddEventListener("lococtrl_"+name+"_btnstopman", 'click', lococtrl_cb_btnstopman);
 		gAddEventListener("lococtrl_"+name+"_btnauto", 'click', lococtrl_cb_btnauto);
@@ -685,6 +687,13 @@ function lococtrl_show(name) {
 	
 };
 
+
+
+function lococtrl_cb_btnreset() {
+	var name = getTextBetween(this.id, "lococtrl_", "_btnreset");
+	var request = { command: "locomotivereset", locomotive: name };
+	serverinout (request, serverinout_defaultCallback);
+};
 
 
 function lococtrl_cb_btnman() {
