@@ -35,7 +35,6 @@ int main (int argc, char **argv) {
 	//
 	// read data
 	memset (buffer, 0x0, BUFFERSIZE+1);
-	// FIXME: fgets is wrong....
 	for (ptr = buffer, inlen = 0; inlen < BUFFERSIZE-1 && (fgets (ptr, BUFFERSIZE - inlen, stdin)) > 0;) {
 		inlen = strlen (buffer);
 		ptr = buffer+inlen;

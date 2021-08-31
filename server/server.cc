@@ -316,7 +316,6 @@ void Server::CycleModeReset() {
 
 //
 // Set Mode Error
-// FIXME: maybe adding error text as parameter?
 void Server::SetModeError(string text) {
 	debug (0, "%s:%d * Set Mode Error :'%s'", __FILE__, __LINE__, text.c_str());
 	status_text = "Error:'" + text + "'";
