@@ -1,10 +1,13 @@
-server/.depend
+*/.depend
 server/modelbahn-cgi
 server/modelbahn-server
 server/test-json
+z21emu/z21emu
 *~
 *.oo
 *.o
 *.elf
 *.bin
+track.json
+track.json.backup.*
 
