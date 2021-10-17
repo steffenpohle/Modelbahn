@@ -1,0 +1,10 @@
+server/.depend
+server/modelbahn-cgi
+server/modelbahn-server
+server/test-json
+*~
+*.oo
+*.o
+*.elf
+*.bin
+

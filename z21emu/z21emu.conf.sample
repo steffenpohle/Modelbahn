@@ -1,0 +1,22 @@
+# autoscan configuration
+# sensor NUM addr ADDR reg REG
+sbox 0 addr 30 reg 0
+sbox 1 addr 31 reg 0
+sbox 2 addr 31 reg 1
+sbox 3 addr 0 reg 0
+sbox 4 addr 0 reg 0
+sbox 5 addr 0 reg 0
+sbox 6 addr 0 reg 0
+sbox 7 addr 0 reg 0
+sbox 8 addr 0 reg 0
+sbox 9 addr 0 reg 0
+sbox 10 addr 0 reg 0
+sbox 11 addr 0 reg 0
+sbox 12 addr 0 reg 0
+sbox 13 addr 0 reg 0
+sbox 14 addr 0 reg 0
+sbox 15 addr 0 reg 0
+sbox 16 addr 0 reg 0
+sbox 17 addr 0 reg 0
+sbox 18 addr 0 reg 0
+sbox 19 addr 0 reg 0
