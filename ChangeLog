@@ -1,3 +1,5 @@
+2021-11-06:
+- fixed: compiling error on compare with pointer
 2021-03-09:
 - changed: passenger trains (no cargo flag set) will always stop at stations.
 - added station flag to blocks
