@@ -1,13 +1,13 @@
 
 body {
 	margin: 0px;
-    font-family: system-ui;
+	font-family: system-ui;
 }
 
 :root {
 	--top-height: 34px;
 	--side-width: 37px;
-	--bottom-height: 2px;
+	--bottom-height: 100px;
 	--menu-bg-color: #333;
 	--menu-fg-color: linen;
 

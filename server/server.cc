@@ -43,7 +43,7 @@ int Server::Start() {
 Server::Server() {
 	thread = 0;
 	thread_running = 0;
-	railways.SetSize(200, 200);
+	railways.SetSize(64, 32);
 	status_text = "init server";
 	mode = SMODE_STARTUP;
 	data_reset.mr_idx = -1;

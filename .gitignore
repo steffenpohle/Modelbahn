@@ -1,10 +1,14 @@
 .cproject
 .project
 .settings
+gmon.out
 */.depend
+server/gmon.out
 server/modelbahn-cgi
 server/modelbahn-server
 server/test-json
+z21emu/gmon.out
+z21emu/config.h
 z21emu/z21emu
 *~
 *.oo

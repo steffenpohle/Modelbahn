@@ -141,7 +141,7 @@ void i2cscan(I2C *i2c) {
 					docnt++;
 				}
 			}
-			else if (ver == 3) {
+			else if (ver == 3 || ver == 4) {
 				if (dicnt < RBUS_MAXSENSORBYTES) {
 					rbus[dicnt].i2c_addr = addr;
 					rbus[dicnt].i2c_reg = 0x0;
@@ -194,7 +194,6 @@ int i2ccfgload(const char *fname) {
     FILE *f;
     char buf[1024];
     char *pos;
-    int tmp;
     int index = -1;
     int type;
     int addr;
