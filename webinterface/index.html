@@ -28,7 +28,6 @@
     </button>
     <div class="dropdown-content">
 	  <a href="#" onclick="serverinout_Save(this);">Save</a>
-	  <a href="#" onclick="debug_Enable(this);">Debug</a>
     </div>
   </div> 
   <div class="dropdown">
@@ -86,23 +85,7 @@
 
 <div class="page_main" id="page_main"></div>
 
-<div class="page_bottom" id="debug_div">
-  <pre id="debug"></pre>
-</div>
-
-
 <script>
-
-function debug_Enable() {
-  var x = document.getElementById("debug_div");
-  if (x.style.display === "none") {
-	$(':root').css('--bottom-height', '256px');
-    x.style.display = "block";
-  } else {
-	$(':root').css('--bottom-height', '0px');
-    x.style.display = "none";
-  }
-}
 
 
 $(document).ready(function() {
