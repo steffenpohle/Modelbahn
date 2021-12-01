@@ -483,12 +483,12 @@ void Railways::DebugPrintFindWay(struct s_findway_map *fw) {
 }
 
 
-/////////////////////////////////////////////////////////////////////
-//
-//  FindWay: will be in two phases to decide where to go and how
-//  1. check all possible ways in respect of (out of service blocks)
-//  2.
-// return 0 if no way found
+/****************************************************************************
+ *  FindWay: will be in two phases to decide where to go and how
+ *  - check all possible ways in respect of (out of service blocks)
+ *    and the ONLYCARGO/PASSENGER flags
+ *  return 0 if no way found
+ */
 int Railways::FindWay(string blockstart, string blockend, string lockedfor, string *next) {
 	// direction 0 ... RIGHT and DOWN
 	// direction 1 ... LEFT  and  UP
@@ -683,8 +683,9 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 
 				if ((server->blocks.IsOff(rpos->name) ||
 						((blflags & BLOCK_F_ENDSTATION) && !(locoflags & LOCO_F_CANREVERSE)) ||
-						((blflags & BLOCK_F_SHORT) && !(locoflags & LOCO_F_SHORTTRAIN)))) {
-					printf ("%s:%d    block is off\n", __FILE__, __LINE__);
+						((blflags & BLOCK_F_SHORT) && !(locoflags & LOCO_F_SHORTTRAIN)) ||
+						((blflags & BLOCK_F_ONLYCARGO) && !(locoflags & LOCO_F_CARGO)) ||
+						((blflags & BLOCK_F_ONLYPASSENGER) && (locoflags & LOCO_F_CARGO)))) {
 					fd_pos.enterfrom = -1;
 					fd_pos.x = -1;
 					fd_pos.y = -1;
@@ -918,7 +919,9 @@ int Railways::FindRandomWay(string blockstart, string lockedfor, string *next) {
 
 				if ((server->blocks.IsOff(rpos->name) ||
 						((blflags & BLOCK_F_ENDSTATION) && !(locoflags & LOCO_F_CANREVERSE)) ||
-						((blflags & BLOCK_F_SHORT) && !(locoflags & LOCO_F_SHORTTRAIN)))) {
+						((blflags & BLOCK_F_SHORT) && !(locoflags & LOCO_F_SHORTTRAIN)) ||
+						((blflags & BLOCK_F_ONLYCARGO) && !(locoflags & LOCO_F_CARGO)) ||
+						((blflags & BLOCK_F_ONLYPASSENGER) && (locoflags & LOCO_F_CARGO)))) {
 					fd_pos.enterfrom = -1;
 					fd_pos.x = -1;
 					fd_pos.y = -1;

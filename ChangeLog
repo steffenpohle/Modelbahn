@@ -1,4 +1,5 @@
 2021-12-02:
+- mark blocks as onlyCARGO or onlyPESSANGER, random-automode looks nice now.
 - webinterface: debug messages will be print to the console.
 - webinterface: contextmenu will be displayed inside the visible area
 

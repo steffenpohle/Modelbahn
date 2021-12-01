@@ -5,13 +5,14 @@
 #include "modelbahn.h"
 #include "server.h"
 
-#define BLOCK_F_OFF			0x0001
-#define BLOCK_F_SHORT		0x0010
-#define BLOCK_F_LONG		0x0020
-#define BLOCK_F_ENDSTATION  0x0040
-#define BLOCK_F_STATION     0x0080
-#define BLOCK_F_SPEEDLIMIT  0x0100
-
+#define BLOCK_F_OFF				0x0001
+#define BLOCK_F_SHORT			0x0010
+#define BLOCK_F_LONG			0x0020
+#define BLOCK_F_ENDSTATION  	0x0040
+#define BLOCK_F_STATION     	0x0080
+#define BLOCK_F_SPEEDLIMIT  	0x0100
+#define BLOCK_F_ONLYCARGO   	0x0200
+#define BLOCK_F_ONLYPASSENGER 	0x0400
 
 struct s_Block {
 	char name[REFERENCENAME_LEN];
