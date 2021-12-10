@@ -19,6 +19,8 @@ var locomotives = [];
 function locomotive_Update(data) {
 	for (var i = 0; i < locomotives.length; i++) {
 		if (data.name == locomotives[i].name) {
+			var loco_name = document.getElementById("locodet_name");
+
 			debug ("Update Locomotive:" + locomotives[i].name + " with Locomotive:" + data.name);
 			locomotives[i].name = data.name;
 			locomotives[i].ifname = data.ifname;
@@ -32,11 +34,18 @@ function locomotive_Update(data) {
 			locomotives[i].vmax = data.vmax;
 			locomotives[i].flags = data.flags;
 			if (data.blockassign) locomotives[i].blockassign = data.blockassign;
+			else locomotives[i].blockassign = "";
 			if (data.blockprev) locomotives[i].blockprev = data.blockprev;
+			else locomotives[i].blockprev = "";
 			if (data.blocknext) locomotives[i].blocknext = data.blocknext;
+			else locomotives[i].blocknext = "";
 			if (data.blockdest) locomotives[i].blockdest = data.blockdest;
+			else locomotives[i].blockdest = "";
+			if (data.schedway) locomotives[i].schedway = data.schedway;
+			else locomotives[i].schedway = "";
 			if (data.auto_way) locomotives[i].auto_way = data.auto_way;
-			locodetail_setData(locomotives[i]);
+			if (loco_name.value == data.name)	locodetail_setData(locomotives[i]);
+
 			lococtrl_setData(data);
 			return;
 		}
@@ -60,6 +69,7 @@ function locomotive_Update(data) {
 			blockdest: data.blockdest,
 			blocknext: data.blocknext,
 			blockprev: data.blockprev,
+		    schedway: data.schedway,
 			auto_way: data.auto_way
 
 	});
@@ -152,16 +162,17 @@ function locodetail_show(loconame) {
 		Adress: <input id=\"locodet_addr\" style=\"width: 50\"> \
 		Flags: <input id=\"locodet_flags\" style=\"width: 50\"> \
 		</div> <hr>\
-		<div> <table><tr><td> \
-		<table><tr><td> \
+    	<div><table><tr><td> \
 		<label><input id=\"locodet_auto\" type=\"checkbox\" value=\"\" disabled>Auto</label><br> \
 		<label><input id=\"locodet_random\" type=\"checkbox\" value=\"\" disabled>Random</label><br> \
 		</td><td> \
-		<label><input id=\"locodet_cargo\" type=\"checkbox\" value=\"\">Cargo</label><br> \
 		<label><input id=\"locodet_short\" type=\"checkbox\" value=\"\">Short Train</label><br> \
 		<label><input id=\"locodet_canreverse\" type=\"checkbox\" value=\"\">Can Reverse</label><br> \
-        </td></tr></table> \
+        </td><td> \
+		<label><input id=\"locodet_cargo\" type=\"checkbox\" value=\"\">Cargo</label><br> \
+		</td></tr></table></div> \
         \
+		<div> <table><tr><td> \
 		<fieldset><legend>Speed</legend> <table>\
     		<label><input id=\"locodet_reverse\" type=\"checkbox\" value=\"\">Reverse</label><br> \
 			<tr><td></td><td>Stop</td><td><button id=\"locodet_btnvstop\" type=\"button\" value=\"vstop\">X</button> </td></tr>\
@@ -189,7 +200,13 @@ function locodetail_show(loconame) {
         </table><button id=\"locodet_RESET\" type=\"button\">Reset</button> \
         <button id=\"locodet_TEST\" type=\"button\">Test</button></fileset>\
         \
-		</td></tr></table></div> <hr>\
+		</td></tr></table></div> \
+		\
+		<table><tr><td> \
+		Sched. Way: <input id=\"locodet_schedway\" style=\"width: 250\" placeholder=\"B:+:B13,W:30,B:-:B42,W:15\"> \
+		</td></tr></table> \
+		\
+		 <hr>\
 		<div align=right> \
 		<button id=\"locodet_SAVE\" type=\"button\">Save</button> \
 		<button id=\"locodet_DELETE\" type=\"button\">Delete</button> \
@@ -226,7 +243,7 @@ function locodetail_show(loconame) {
 	//
 	// load default values
 	var res = { name: "", ifname: "", addr: "", flags: 0, steps: "", 
-			vmin: "20", vslow: "40", vmid:"60", vfast:"80", vmax:"100" };
+			vmin: "20", vslow: "40", vmid:"60", vfast:"80", vmax:"100", schedway: "" };
 	locodetail_setData(res);
 
 	if (loconame) {
@@ -450,6 +467,7 @@ function locodetail_setData(elm) {
 	var loco_blocknext = document.getElementById("locodet_blocknext");
 	var loco_blockprev = document.getElementById("locodet_blockprev");
 	var loco_auto_way = document.getElementById("locodet_auto_way");
+	var loco_schedway = document.getElementById("locodet_schedway");
 	
 	if (elm) {
 		if (loco_name) loco_name.value = elm.name;
@@ -490,6 +508,8 @@ function locodetail_setData(elm) {
 		if (loco_blockdest) loco_blockdest.value = elm.blockdest;	
 		if (loco_blocknext) loco_blocknext.value = elm.blocknext;	
 		if (loco_blockprev) loco_blockprev.value = elm.blockprev;	
+		if (loco_schedway && elm.schedway) loco_schedway.value = elm.schedway;
+		else loco_schedway.value = "";
 		if (loco_auto_way) loco_auto_way.value = elm.auto_way;	
 
 	}
@@ -509,7 +529,7 @@ function locodetail_setData(elm) {
 //
 function locodetail_getData() {
 	var res = { name: "", ifname: "", addr: "", flags: 0, stepcode:"0", 
-				vmin: "20", vslow: "40", vmid:"60", vfast:"80", vmax:"100" };
+				vmin: "20", vslow: "40", vmid:"60", vfast:"80", vmax:"100", schedway: "" };
 
 	var codes = document.getElementsByName('STEPCODE');
 	for(var i = 0; i < codes.length; i++){
@@ -528,6 +548,7 @@ function locodetail_getData() {
 	var loco_vfast = document.getElementById("locodet_vfast");
 	var loco_vmax = document.getElementById("locodet_vmax");
 	var loco_speed = document.getElementById("locodet_speed");
+	var loco_schedway = document.getElementById("locodet_schedway");
 	
 	if (loco_name) res.name = loco_name.value;
 	if (loco_ifname) res.ifname = loco_ifname.value;
@@ -539,6 +560,7 @@ function locodetail_getData() {
 	if (loco_vfast) res.vfast = loco_vfast.value;
 	if (loco_vmax) res.vmax = loco_vmax.value;
 	if (loco_speed) res.speed = loco_speed.speed;
+	if (loco_schedway) res.schedway = loco_schedway.value;
 	
 	return res;
 };

@@ -29,7 +29,7 @@ enum {
 	LOCO_OR_NOTHING = 0,
 	LOCO_OR_SEARCH,				// search way  (to next block and lock way)
 	LOCO_OR_PREPARE,			// switch turnouts right way (one every 100ms)
-			// if no turnout has to be set, continue
+			// if no turnout has to been set, continue
 	LOCO_OR_ONTHEWAY,			// locomotive is on the way // maybe prepare next block?
 			// ASSIGN -> PREV, NEXT -> ASSIGN, NEXT <- (empty)
 			// propabely searching next block (if DEST is set)?
@@ -37,11 +37,6 @@ enum {
 	LOCO_OR_ENTERBLOCKSTOP,		// got new block ready?
 			// if NEXT is empty and way not AutoPrepareWay not finished... slow down
 	LOCO_OR_STOPWAIT			// stopping
-};
-
-struct s_LocoAuto {
-	int onroute;				// LOCO_OR_.....
-	struct timeval waituntil;	// wait until this time for next action (tournout, waiting station...)
 };
 
 struct s_Locomotive {
@@ -55,6 +50,7 @@ struct s_Locomotive {
 	int vmid;							// speed - for normal trains (max for cargo trains, on automode)
 	int vfast;							// speed - for normal trains
 	int vmax;							// speed - maximum speed
+	char schedway[WAYDATA_LEN];			// scheduled way W:15,B:+B17,W30,B:-B21
 
 	// dynamic data
 	int speed;							// current speed
@@ -64,12 +60,14 @@ struct s_Locomotive {
 	char blockprev[REFERENCENAME_LEN];			// prev block (mostly assigned block
 	char blockdest[REFERENCENAME_LEN];			// destination block
 
+	int sched_step;						// on automode this is the scheduled way step
 	char auto_way[WAYDATA_LEN];			// route to way "b:+blockname,t:name:0,t:name:1,b:-blockname"
 	char auto_wayold[WAYDATA_LEN];		// route to way "b:+blockname,t:name:0,t:name:1,b:-blockname"
 	int auto_onroute;					// LOCO_OR_....
 	int auto_data;						// just some data needed by some steps
 	struct timeval auto_timenext;		// timeval of the next active step
 } typedef Locomotive;
+
 
 class Locomotives {
 	private:
@@ -83,6 +81,8 @@ class Locomotives {
 
 		// not thread safe
 		JSONParse _GetJSON(int idx);
+		int SchedulerNextStep(Locomotive *loc);			// automode, calculate next step
+		void SendUpdate(Locomotive *loc);
 
 	public:
 		Locomotives();

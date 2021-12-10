@@ -455,12 +455,6 @@ function trackDraw() {
 		if (infoline) infoline.innerHTML =  trackMouse.direction;
 	}
 
-	//
-	// draw possible turnout
-	else if (mode == "cmd-track-turn") {
-		var t = trackGetTurnout({x: trackMouse.pos.x, y: trackMouse.pos.y});
-	}
-
     else if (!mode == "cmd-track-none") alert("track.js: unknown mode:" + mode);
 
 	//

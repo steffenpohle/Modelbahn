@@ -1,3 +1,7 @@
+2021-12-10:
+- adding support for scheduling ways
+- fixed: webinterface, update on loco will now change its detail display
+
 2021-12-02:
 - mark blocks as onlyCARGO or onlyPESSANGER, random-automode looks nice now.
 - webinterface: debug messages will be print to the console.

@@ -1,4 +1,8 @@
 <?php
+/*
+ * This code is not used anymore. PHP is just too slow. We went back to the cgi-bin interface
+ */
+
 
 session_start();
 
