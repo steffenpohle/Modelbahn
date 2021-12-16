@@ -9,3 +9,5 @@ Webserver with CGI enabled
 + compile the server
 + copy the modelbahn-cgi binary to the cgi folder of the webserver
 + run the modelbahn-server application.
+
+![Screenshot](https://steffen.gulpe.de/progs/modelbahn.png)
