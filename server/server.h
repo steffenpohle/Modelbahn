@@ -164,10 +164,10 @@ public:
 	int LocomotiveSetDest(string name, string block, int direction) { return locomotives.SetDestination(name, block, direction); };
 	int LocomotiveSetAssign(string name, string block, int direction) { return locomotives.SetAssign(name, block, direction); };
 	int LocomotiveReset(string name) { return locomotives.Reset(name); };
-	int LocomotiveSetMan(string name) { return locomotives.SetMan(name); };
-	int LocomotiveSetAuto(string name) { return locomotives.SetAuto(name); };
-	int LocomotiveSetAutoMan(string name) { return locomotives.SetAutoMan(name); };
-	int LocomotiveSetAutoRand(string name) { return locomotives.SetAutoRand(name); };
+	int LocomotiveSetMan(string name) { return locomotives.SetModeMan(name); };
+	int LocomotiveSetAuto(string name) { return locomotives.SetModeAuto(name); };
+	int LocomotiveSetAutoMan(string name) { return locomotives.SetModeAutoMan(name); };
+	int LocomotiveSetAutoRand(string name) { return locomotives.SetModeAutoRand(name); };
 	int LocomotiveTest(string name) { return locomotives.Test(name); };
 
 	/////////////////////////////////////////
@@ -176,6 +176,7 @@ public:
 	Sensor SensorFromJSON(JSONParse *j) { return sensors.GetSensorFromJSON(j); };
 	JSONParse SensorGetJSON(string name) { return sensors.GetJSON(name); };
 	int SensorDelete(string name) { return sensors.Delete(name); };
+	int SensorSetActive(string name, int value) { return sensors.SetActive(name, value); };
 
 	/////////////////////////////////////////
 	// Blocks

@@ -234,6 +234,7 @@ function rw_Click(x,y) {
 		// Sensor
 		else if (track.elements[idx].type == RAILWAY_SENSOR) {
 			if (track.elements[idx].name != "") {
+				sensor_contextmenu(track.elements[idx].name);
 			}
 		}
 

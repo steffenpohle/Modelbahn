@@ -35,6 +35,29 @@ int Sensors::GetActive(string name) {
 };
 
 
+int Sensors::SetActive(string name, int value) {
+	int i;
+	JSONParse jp;
+
+	Lock();
+	for (i = 0; i < max; i++) if (sensors[i].name[0] != 0) {
+		if (name.compare(sensors[i].name) == 0) {
+			if (value) 		sensors[i].flags |= SENSOR_F_ACTIVE;
+			else  			sensors[i].flags &= ~SENSOR_F_ACTIVE;
+
+			jp.Clear();
+			jp.AddObject("sensor", _GetJSON(i));
+			if(network) network->ChangeListPushToAll(jp.ToString());
+
+			break;
+		}
+	}
+
+	UnLock();
+
+	return 1;
+};
+
 int Sensors::Lock() {
 	if (pthread_mutex_lock(&mtx) == 0) return 1;
 	else return 0;

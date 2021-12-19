@@ -44,7 +44,7 @@ function locomotive_Update(data) {
 			if (data.schedway) locomotives[i].schedway = data.schedway;
 			else locomotives[i].schedway = "";
 			if (data.auto_way) locomotives[i].auto_way = data.auto_way;
-			if (loco_name.value == data.name)	locodetail_setData(locomotives[i]);
+			if (loco_name == data.name)	locodetail_setData(locomotives[i]);
 
 			lococtrl_setData(data);
 			return;

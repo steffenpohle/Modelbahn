@@ -55,6 +55,7 @@ private:
 
 	void AddJSONSensor(JSONParse *jp);
 	void DelJSONSensor(JSONParse *jp);
+	void SetJSONSensorActive(JSONParse *jp);
 
 	void AddJSONInterface(JSONParse *jp);
 	void DelJSONInterface(JSONParse *jp);

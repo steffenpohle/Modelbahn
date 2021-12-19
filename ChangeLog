@@ -1,3 +1,6 @@
+2021-12-19:
+- adding sensor context menu for sensor simulation
+
 2021-12-10:
 - adding support for scheduling ways
 - fixed: webinterface, update on loco will now change its detail display

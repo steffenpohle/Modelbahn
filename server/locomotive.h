@@ -97,10 +97,10 @@ class Locomotives {
 		int SetReverse(string name, int reverse);
 		int SetFunction(string name, int func, int value);
 		int Reset(string name);
-		int SetMan(string name);
-		int SetAutoMan(string name);
-		int SetAuto(string name);
-		int SetAutoRand(string name);
+		int SetModeMan(string name);
+		int SetModeAutoMan(string name);
+		int SetModeAuto(string name);
+		int SetModeAutoRand(string name);
 		int SetSpeedFromBus (string ifname, int addr, int speed);
 		int SetFunctionFromBus (string ifname, int addr, int func);
 		int SetDestination (string name, string block, int direction);

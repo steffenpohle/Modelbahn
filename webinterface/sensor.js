@@ -320,3 +320,48 @@ function sensorlist_cb_close () {
 
 
 
+// ***********************************************************************************************
+// ***********************************************************************************************
+// sensor contextmenu: show a context menu for the sensor
+//
+// ***********************************************************************************************
+// ***********************************************************************************************
+function sensor_contextmenu(name) {
+    let innerhtml = "";
+
+    innerhtml = "<center>";
+    innerhtml += "<button id=\"contextbox_On\" type=\"button\">Set On</button><br>";
+    innerhtml += "<button id=\"contextbox_Off\" type=\"button\">Set Off</button><br>";
+    innerhtml += "<button id=\"contextbox_Close\" type=\"button\">Close</button></center>";
+
+	gContextmenuCreate(name, innerhtml);
+
+	gAddEventListener("contextbox_On", 'click', sensor_ctxmenu_On);
+	gAddEventListener("contextbox_Off", 'click', sensor_ctxmenu_Off);
+	gAddEventListener("contextbox_Close", 'click', gContextmenuClose);
+};
+
+
+
+function sensor_ctxmenu_On (element, value) {
+    let name = document.getElementById("ConextMenuHead").innerHTML;
+   	sensor_server_setactive(name, "1");
+	gContextmenuClose();
+}
+
+function sensor_ctxmenu_Off (element, value) {
+    let name = document.getElementById("ConextMenuHead").innerHTML;
+   	sensor_server_setactive(name, "0");
+	gContextmenuClose();
+}
+
+
+//
+// send sensor activate and deactivate to server
+//
+function sensor_server_setactive(name, value) {
+	var request = { command: "sensorSetActive", sensor: name, enabled: value };
+	debug ("send sensor active:" + name);
+	serverinout (request, serverinout_defaultCallback);
+};
+

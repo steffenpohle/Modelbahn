@@ -64,6 +64,10 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 			debug (0, "* Session Del Interface");
 			DelJSONInterface(jin);
 		}
+
+		//
+		// turnouts
+		//
 		else if (command.compare("addsensor") == 0) {
 			debug (0, "* Session Add Sensor");
 			AddJSONSensor(jin);
@@ -71,6 +75,11 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		else if (command.compare("delsensor") == 0) {
 			debug (0, "* Session del Sensor");
 			DelJSONSensor(jin);
+		}
+		else if (command.compare("sensorSetActive") == 0) {
+			debug (0, "* Session Sensor Set Active");
+			printf ("%s:%d jin:%s", __FILE__, __LINE__, jin->ToString().c_str());
+			SetJSONSensorActive(jin);
 		}
 
 		//
@@ -688,7 +697,6 @@ void Session::SetJSONTurnout(JSONParse *jp) {
 };
 
 
-
 //
 // add new block
 //
@@ -767,6 +775,27 @@ void Session::BlockJSONClear(JSONParse *jp) {
 
 	server->UnLockThread();
 };
+
+
+//
+// add new block
+//
+void Session::SetJSONSensorActive(JSONParse *jp) {
+	string name;
+	int enabled;
+	JSONParse jtmp;
+	JSONParse jout;
+
+	server->LockThread();
+	jp->GetValue("sensor", &name);
+	jp->GetValueInt("enabled", &enabled);
+	server->SensorSetActive(name, enabled);
+//	jout.Clear();
+//	jout.AddObject("block", server->BlockGetJSON(bl.name));
+//	if (network) network->ChangeListPushToAll(jout.ToString());
+	server->UnLockThread();
+};
+
 
 
 
