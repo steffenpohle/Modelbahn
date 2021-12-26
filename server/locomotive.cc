@@ -381,7 +381,6 @@ int Locomotives::GetFlags(string name) {
 
 
 int Locomotives::Reset(string name) {
-	Railway rw;
 	int i;
 	JSONParse jp;
 
@@ -666,9 +665,9 @@ int Locomotives::SchedulerNextStep(Locomotive *loc) {
 //
 int Locomotives::AutoCheckWaySingleStep(string way, string locname, int *data) {
 	int res = 0;
-	size_t pos1, pos2;
+	size_t pos1;
 	size_t curpos;
-	int val, state;
+	int state;
 	int newdata = 0;
 
 	if (*data < 0) *data = 0;
@@ -731,7 +730,7 @@ void::Locomotives::SendUpdate (Locomotive *loc) {
 
 
 int Locomotives::Loop() {
-	int lnum, i;
+	int lnum;
 	string way;
 	Locomotive *loco = NULL;
 	string block;

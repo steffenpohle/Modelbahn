@@ -20,8 +20,6 @@ Server *server = NULL;
 Network *network = NULL;
 
 int main (int argc, char **argv) {
-	int ret;
-
 	//
 	// setup signals
 	//

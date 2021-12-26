@@ -675,9 +675,6 @@ void Session::SetJSONTurnout(JSONParse *jp) {
 	string name;
 	string lockedby;
 	int active;
-	int x, y;
-	int locked = 0;
-	Railway r;
 
 	server->LockThread();
 
@@ -689,9 +686,6 @@ void Session::SetJSONTurnout(JSONParse *jp) {
 		// activate
 		debug (0, "%s:%d SetJSONTurnout Element %s active:%d", __FILE__, __LINE__, name.c_str(), active);
 		server->TurnoutSet(name, active);
-		jout.Clear();
-		jout.AddObject("turnout", server->TurnoutGetJSON(name));
-		if (network) network->ChangeListPushToAll(jout.ToString());
 	}
 	server->UnLockThread();
 };

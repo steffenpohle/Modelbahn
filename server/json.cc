@@ -49,7 +49,7 @@ int JSONParse::Set(string json) {
 	Clear();
 
 	// find start and read until end
-	for (step = STEP_NONE, i = 0, ignorenext = false; i < json.length(); i++) {
+	for (step = STEP_NONE, i = 0, ignorenext = false; i < (int) json.length(); i++) {
 		// need to copy next character
 //		debug (0, "JSONParse: step:%d i:%d name:'%s' value:'%s'", step, i, jelement.name.c_str(), jelement.value.c_str());
 		if (ignorenext) {
@@ -246,7 +246,7 @@ int JSONParse::GetIdx(string src, int idx, string *dest) {
 //	printf("\n***************************************idx:%d\n", idx);
 
 	for (i = 0; i < MAXRECURSIVE; i++) recursive[i] = 0;
-	for (i = 0; i < src.length() && rcnt < MAXRECURSIVE && cnt <= idx; i++) {
+	for (i = 0; i < (int) src.length() && rcnt < MAXRECURSIVE && cnt <= idx; i++) {
 //		printf ("i:%d  rcnt:%d['%c']  cnt:%d  char:'%c' ous:'%s'\n",
 //				i, rcnt, recursive[rcnt], cnt, src[i], dest->c_str());
 		if (src[i] == '[') {

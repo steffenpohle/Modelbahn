@@ -10,6 +10,7 @@ Sensors::Sensors () {
 	max = SENSORS_MAX;
 };
 
+
 Sensors::~Sensors() {
 	free (sensors);
 	sensors = NULL;

@@ -40,7 +40,7 @@ int main (int argc, char **argv) {
 		ptr = buffer+inlen;
 	}
 	if (inlen >= BUFFERSIZE-1) fprintf (logf, "read input puffer full.\n");
-	fprintf (logf, "read from stdin %d bytes\n", strlen(buffer));
+	fprintf (logf, "read from stdin %lud bytes\n", strlen(buffer));
 
 	//
 	// send data to server

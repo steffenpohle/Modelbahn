@@ -74,7 +74,7 @@ class InterfaceZ21 {
 		void PowerOnOff(int onoff);
 		void SetLocoSpeed(Locomotive *l, int step);
 		void SetLocoFunction(Locomotive *l, int func, int value);
-		void SetTurnout(Turnout *t, int activate, int motoractive);
+		void SetTurnout(Turnout *t, int activate, int outputactive);
 };
 
 

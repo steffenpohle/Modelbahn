@@ -5,9 +5,10 @@
 #include "modelbahn.h"
 #include "server.h"
 //
-#define TURNOUT_F_INVERSE 0x0001	// inverse output
-#define TURNOUT_F_ACTIVE  0x0002	// motor active
-#define TURNOUT_F_TURNOUT 0x0004	// turnout active
+#define TURNOUT_F_INVERSE 	0x0001	// inverse output
+#define TURNOUT_F_ACTIVE 	0x0002	// motor/output active
+#define TURNOUT_F_TURNOUT 	0x0004	// turnout active
+#define TURNOUT_F_ISRELAIS 	0x0008	// output is relais no auto off
 
 #define TURNOUT_DEFAULT_ACTIVETIMEOUT 250		// active timeout default value
 

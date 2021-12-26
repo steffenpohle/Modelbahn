@@ -67,7 +67,7 @@ int Server::TurnoutSet(string name, int active) {
 	// check if locked
 	while (server->railways.FindReference(&x, &y, name)) {
 		r = server->railways.Get(x, y);
-		printf ("Reference %d,%d   Name:%s  Lockedby:%d\n", x, y, r.name, r.lockedby);
+		// printf ("%s:%d Reference %d,%d   Name:%s  Lockedby:%s\n", __FILE__, __LINE__, x, y, r.name, r.lockedby);
 		if (r.lockedby[0] != 0) {
 			locked = 1;
 			lockedby = r.lockedby;
@@ -251,7 +251,7 @@ void Server::CycleModeReset() {
 			else {
 				data_reset.mr_idx = -1;
 				data_reset.mr_step++;
-				data_reset.mr_lastelm;
+				data_reset.mr_lastelm = "";
 			}
 		}
 	}
@@ -264,19 +264,23 @@ void Server::CycleModeReset() {
 
 			data_reset.mr_idx++;
 			data_reset.mr_lastelm = turnouts.GetName(data_reset.mr_idx);
-			flags = turnouts.GetFlags(data_reset.mr_idx);
-			if (flags & TURNOUT_F_TURNOUT) active = 1;
-			else active = 0;
-			timer_start (&data_reset.mr_timestamp);
-
 			if (data_reset.mr_lastelm.length() > 0) {
-				debug (0, "* Reset Turnout %s", data_reset.mr_lastelm.c_str());
-				TurnoutSet(data_reset.mr_lastelm, active);
+				//
+				// reset output/turnout only if not a relais
+				flags = turnouts.GetFlags(data_reset.mr_idx);
+				if ((flags & TURNOUT_F_ISRELAIS) == 0) {
+					if (flags & TURNOUT_F_TURNOUT) active = 1;
+					else active = 0;
+					timer_start (&data_reset.mr_timestamp);
+
+					debug (0, "* Reset Turnout %s", data_reset.mr_lastelm.c_str());
+					TurnoutSet(data_reset.mr_lastelm, active);
+				}
 			}
 			else {
 				data_reset.mr_idx = -1;
 				data_reset.mr_step++;
-				data_reset.mr_lastelm;
+				data_reset.mr_lastelm = "";
 			}
 		}
 	}

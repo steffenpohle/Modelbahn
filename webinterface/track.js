@@ -119,7 +119,7 @@ function trackDrawElement(ctx, element, mode) {
 				var	dir = element.dir;
 				var	altdir = element.altdir;
 				
-				if (element.name != "")	if (turnout_IsActive(element.name)) {
+				if (element.name != "")	if (turnout_IsTurnoutActive(element.name)) {
 					// debug ("draw element:" + element.name + " isActive:" + 	turnout_IsActive(element.name));
 					altdir = element.dir;
 					dir = element.altdir;
@@ -136,6 +136,26 @@ function trackDrawElement(ctx, element, mode) {
 				else 					ctx.strokeStyle = cssVar('--turnout-other');
 
 				trackDrawTrack (ctx, {x: element.x, y: element.y}, altdir);
+			}
+			else if (element.type == RAILWAY_BUTTON) {
+                let bi;
+				ctx.beginPath();
+				ctx.lineWidth = 2;
+				ctx.setLineDash([0,0]);
+            
+       			ctx.strokeStyle = cssVar('--button-inactive');
+                for (bi = 0; bi < turnouts.length; bi++) {
+                    if (turnouts[bi].name == element.name) {
+                    	if ((turnouts[bi].flags & TURNOUT_F_OUTPUTACTIVE) != 0)
+	            			ctx.strokeStyle = cssVar('--button-active');
+                    }
+                }
+				ctx.moveTo((element.x+0.1) * track.scale, (element.y+0.1) * track.scale);
+				ctx.lineTo((element.x+0.9) * track.scale, (element.y+0.1) * track.scale);
+				ctx.lineTo((element.x+0.9) * track.scale, (element.y+0.9) * track.scale);
+				ctx.lineTo((element.x+0.1) * track.scale, (element.y+0.9) * track.scale);
+				ctx.lineTo((element.x+0.1) * track.scale, (element.y+0.1) * track.scale);
+				ctx.stroke();
 			}
 			else if (element.type == RAILWAY_NORMAL || element.type == RAILWAY_SENSOR || element.type == RAILWAY_BLOCK) {
 				//

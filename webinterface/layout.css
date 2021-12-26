@@ -33,6 +33,8 @@ body {
     --turnout-other: #666;
     --sensor-active: #0F0;
     --sensor-inactive: #666;
+    --button-active: #0F0;
+    --button-inactive: #666;
 }
 
 .page_side {

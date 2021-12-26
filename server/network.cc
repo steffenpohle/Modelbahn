@@ -54,7 +54,6 @@ Network::~Network() {
 
 void Network::ThreadProcess() {
 	list<UNIX*>::iterator iteru;
-	Session *s;
 	UNIX *u;
 	int i = 0;
 
@@ -181,9 +180,7 @@ Session *Network::GetSession(int sid) {
 
 int Network::ClientLoop(UNIX *client) {
 	char bufferin[BUFFERSIZE];
-	char bufferout[BUFFERSIZE];
-	int len, i, rid, sid;
-	int res;
+	int len, rid, sid;
 	list<Session*>::iterator siter;
 	Session *session = NULL;
 	string value;
@@ -232,8 +229,6 @@ int Network::ClientLoop(UNIX *client) {
 		}
 
 		if (sid <= 0) {
-			int x, y;
-
 			debug (0, "* sid not set, gettin new SID");
 			session = new Session(rid);
 			sid = session->GetSessionID();

@@ -79,7 +79,7 @@ class Interfaces {
 		void PowerOnOff(int onoff);
 		void SetLocoSpeed(Locomotive *l, int speed);
 		void SetLocoFunction(Locomotive *l, int func, int value);
-		void SetTurnout(Turnout *t, int active, int motoractive);
+		void SetTurnout(Turnout *t, int active, int outputactive);
 
 		void Loop();
 };

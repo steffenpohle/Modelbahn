@@ -222,7 +222,6 @@ JSONParse Railways::GetJSONTrack() {
 // change railway
 // return 1 on change
 int Railways::Change(Railway *rw) {
-	int x, y;
 	int result = 1;
 	JSONParse json;
 
@@ -235,8 +234,6 @@ int Railways::Change(Railway *rw) {
 	else {
 		changed = true;
 		result = 1;
-
-		if (rw->dir == 0) rw->type == RAILWAY_NOTHING;
 
 		//
 		// need to delete?
@@ -500,7 +497,7 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 	std::list<struct s_findway_data> fd_list;
 	struct s_findway_map *fd_data = NULL;
 	string lockedby;
-	int i, x ,y;
+	int x ,y;
 	int found = 0;
 	int locoflags = server->locomotives.GetFlags(lockedfor);
 
@@ -728,8 +725,6 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 		//
 		// next = "b:+blockname,t:name:0,t:name:1,b:-blockname"
 		printf ("Temp Next: %s\n", next->c_str());
-		int i;
-		i = 0;
 		size_t npos;
 		if ((npos = next->find(",b:")) != string::npos) {
 			*next = next->substr(0, next->find(",", npos+1));
@@ -760,7 +755,7 @@ int Railways::FindRandomWay(string blockstart, string lockedfor, string *next) {
 	std::list<struct s_findway_data> fd_list;
 	struct s_findway_map *fd_data = NULL;
 	string lockedby;
-	int i, x ,y;
+	int x ,y;
 	int found = 0;
 	int locoflags = server->locomotives.GetFlags(lockedfor);
 
@@ -865,7 +860,7 @@ int Railways::FindRandomWay(string blockstart, string lockedfor, string *next) {
 
 			else if (rpos->type == RAILWAY_TURNOUT) {
 				// random turn or no turn
-				if (rand() & 1 == 1) {
+				if ((rand() & 1) == 1) {
 					fd_tmp = NextPos(fd_pos, rpos->altdir);
 					fd_tmp.way += (string)",t:" + (string)rpos->name + (string)":1";
 					fd_tmp.parma += 10;			// 10 bad point for using the turnout
@@ -965,8 +960,6 @@ int Railways::FindRandomWay(string blockstart, string lockedfor, string *next) {
 		//
 		// next = "b:+blockname,t:name:0,t:name:1,b:-blockname"
 		debug (0, "* Random Temp Next: %s", next->c_str());
-		int i;
-		i = 0;
 		size_t npos;
 		if ((npos = next->find(",b:")) != string::npos) {
 			*next = next->substr(0, next->find(",", npos+1));

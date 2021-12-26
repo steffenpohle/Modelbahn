@@ -51,27 +51,33 @@ void Interface::PowerOnOff(int onoff) {
 	}
 };
 
-//
-// Turnout
-//
-void Interface::SetTurnout(Turnout *t, int active, int motoractive) {
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) SetTurnout Addr:%d FinalAcitve:%d Motor:%d", name,
-			t->addr, active, motoractive);
+/*
+ * Turnout:
+ * this function will check if the interface has not set any output within the past 100ms. For this we
+ * will save the current time in the value turnouttime.
+ */
+void Interface::SetTurnout(Turnout *t, int active, int outputactive) {
+	JSONParse jp;
 
-	if (motoractive == 1 && timer_get(&turnouttimeout) < 100) {
-		debug (0, "* Interface need to wait between two turnout commands");
+	debug (DEBUG_INFO | DEBUG_IFACE, "%s:%d Interface (%s) SetTurnout Addr:%d Acitve:%d Output:%d", __FILE__, __LINE__, name,
+			t->addr, active, outputactive);
+
+	//
+	//
+	if (outputactive == 1 && timer_get(&turnouttimeout) < 100) {
+		debug (0, "%s:%d Interface need to wait between two turnout commands", __FILE__, __LINE__);
 		return;
 	}
 	timer_start(&turnouttimeout);
 
 	switch (type) {
-	case INTF_T_Z21:	intz21.SetTurnout(t, active, motoractive); break;
+	case INTF_T_Z21:	intz21.SetTurnout(t, active, outputactive); break;
 	default: break;
 	}
 
 	//
-	// make sure we turn the motor later off
-	if (motoractive)	t->flags |= TURNOUT_F_ACTIVE;
+	// set the output flag
+	if (outputactive)	t->flags |= TURNOUT_F_ACTIVE;
 	else				t->flags &= ~TURNOUT_F_ACTIVE;
 	gettimeofday (&t->activatetime, NULL);
 };
@@ -328,7 +334,10 @@ void Interfaces::PowerOnOff(int onoff) {
 void Interfaces::SetTurnout(Turnout *t, int active, int motoractive) {
 	int i;
 
+	if (t == NULL) return;
+
 	LockThread();
+	debug (0, "%s:%d Interfaces::SetTurnout Name:%s active:%d Output%d", __FILE__, __LINE__, t->name, active, motoractive);
 
 	for (i = 0; i < max; i++) if (interfaces[i].name[0] != 0) {
 		if (!interfaces[i].IsConnected()) interfaces[i].Connect();

@@ -73,7 +73,7 @@ int Server::Load(string fn) {
 		close (fd);
 
 		// everything read?
-		if (len < sbuf.st_size) {
+		if (len < (size_t) sbuf.st_size) {
 			free (buf);
 			debug (DEBUG_ERROR, "* Reading Track File Failed. (len < filesize)");
 			return 0;

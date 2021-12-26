@@ -149,8 +149,8 @@ int InterfaceZ21::Loop(string interfacename) {
 			if (memcmp (inbuffer, RX_X_GET_TURNOUT_INFO, sizeof(RX_X_GET_TURNOUT_INFO)) == 0) {
 				// got turnout information
 				int addr = 0;
-
 				addr = ((unsigned char)inbuffer[Z21_IDX_SETTURNOUT_ADRH] << 8) + (unsigned char)inbuffer[Z21_IDX_SETTURNOUT_ADRL];
+				debug (0, "%s:%d Interface-Z21: TurnoutInformation Addr:%d", __FILE__, __LINE__, addr);
 
 				if (inbuffer[Z21_IDX_SETTURNOUT_MODE] == 2)
 					server->TurnoutAddrMode(interfacename, addr, 1);
@@ -165,12 +165,6 @@ int InterfaceZ21::Loop(string interfacename) {
 			else if (memcmp (inbuffer, RX_SYSTEMSTATE_DATACHANGED, sizeof(RX_SYSTEMSTATE_DATACHANGED)) == 0) {
 				int cs = (unsigned char) inbuffer[16];
 				int csex = (unsigned char) inbuffer[17];
-
-				bool old_poweron = status_poweron;
-				bool old_shortcircuit = status_shortcircuit;
-				bool old_programmingmode = status_programmingmode;
-				bool old_connected = status_connected;
-				bool old_emergencystop = status_emergencystop;
 
 				status_emergencystop = (cs & INTF_Z21_CS_EmergencyStop);
 				status_poweron = (cs & INTF_Z21_CS_TrackVoltageOff);
@@ -246,7 +240,7 @@ int InterfaceZ21::Loop(string interfacename) {
 			// check for LAM_RMBUS_DATACHANGED
 			else if (memcmp (inbuffer, RX_RMBUS_DATACHANGED, sizeof(RX_RMBUS_DATACHANGED)) == 0) {
 				int group = (unsigned char)inbuffer[4];
-				int idx, bit;
+				int idx;
 
 				printf ("LAN_RMBUS_DATA_CHANGE[%s] ", interfacename.c_str());
 				for (idx = 0; idx < INTF_Z21_RMSENSOR_BYTES * INTF_Z21_RMSENSOR_GROUPS; idx++) {
@@ -380,11 +374,11 @@ void InterfaceZ21::SetLocoSpeed(Locomotive *l, int step) {
 
 	//
 	// XOR Byte
-	for (int i = 4; i < sizeof (buffer)-1; i++)
+	for (int i = 4; i < (int) sizeof (buffer)-1; i++)
 		buffer[Z21_IDX_SETLOCO_DRIVE_CHK] = (unsigned char)buffer[Z21_IDX_SETLOCO_DRIVE_CHK] xor (unsigned char)buffer[i];
 
 	printf ("Send Data:");
-	for (int i = 0; i < sizeof (buffer); i++) {
+	for (int i = 0; i < (int)sizeof (buffer); i++) {
 		int z = (unsigned char) buffer[i];
 		printf ("%02x:", z);
 	}
@@ -407,7 +401,7 @@ void InterfaceZ21::SetLocoFunction(Locomotive *l, int func, int value) {
 
 //
 // Set Turnout
-void InterfaceZ21::SetTurnout(Turnout *t, int activate, int motoractive) {
+void InterfaceZ21::SetTurnout(Turnout *t, int activate, int outputactive) {
 	unsigned char buffer[] = { 0x09, 0x00, 0x40, 0x00, 0x53, 0x00, 0x00, 0x00, 0x00 };
 
 	//
@@ -419,19 +413,20 @@ void InterfaceZ21::SetTurnout(Turnout *t, int activate, int motoractive) {
 	// setup steps and selected step
 	buffer[Z21_IDX_SETTURNOUT_MODE] = 0x80;
 	if (activate)  		buffer[Z21_IDX_SETTURNOUT_MODE] |= 1;
-	if (motoractive)  	buffer[Z21_IDX_SETTURNOUT_MODE] |= 8;
+	if (outputactive)  	buffer[Z21_IDX_SETTURNOUT_MODE] |= 8;
 
 	//
 	// XOR Byte
-	for (int i = 4; i < sizeof (buffer)-1; i++)
+	for (int i = 4; i < (int) sizeof (buffer)-1; i++)
 		buffer[Z21_IDX_SETTURNOUT_CHK] = (unsigned char)buffer[Z21_IDX_SETTURNOUT_CHK] xor (unsigned char)buffer[i];
 
-	printf ("Send Data:");
+/* printf ("Send Data:");
 	for (int i = 0; i < sizeof (buffer); i++) {
 		int z = (unsigned char) buffer[i];
 		printf ("%02x:", z);
 	}
 	printf ("\n");
+*/
 	udp.Write(hostname, (char*)buffer, sizeof (buffer));
 };
 
