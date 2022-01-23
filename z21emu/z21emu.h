@@ -44,7 +44,7 @@ struct s_xlanturnout {
 };
 
 extern struct s_xlanturnout xlturn[XLAN_TURNOUT_MAX];
-
+extern int debug;
 
 void xlan_turnout (int addr, bool enable);
 
