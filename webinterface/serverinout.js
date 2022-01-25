@@ -24,18 +24,14 @@ function serverinout(request, callback) {
 	request.sid = sessionID;
 	request.rid = randomID;
  	
-//    e.preventDefault();
 	senddata = JSON.stringify(request);
-//    debug('serverinout: send request:' + senddata);
     $.ajax({
         type: "POST",
-//        url: '/modelbahn/serverinout.php',
         url: '/cgi-bin/modelbahn-cgi',
         data: senddata,
         success: function(response)
         {
             var jsonData = {};
-// ENABLE LATER           try {
             	jsonData = JSON.parse(response);
 		        if (jsonData.success == "1")
 		        {
@@ -48,10 +44,6 @@ function serverinout(request, callback) {
 		            var clientstatus = document.getElementById("infoclient");
 		            clientstatus.innerHTML = "-trying-";
 		        }
-// ENABLE LATER      } catch(err) {
-// ENABLE LATER      var serverstatus = document.getElementById("infoserver");
-// ENABLE LATER      serverstatus.innerHTML = "-error-";
-// ENABLE LATER      }
        },
        error: function(error) {
            var status = document.getElementById("infoclient");
@@ -92,7 +84,6 @@ function serverinout_Save(data) {
 
 
 function serverinout_defaultCallback(data) {
-//	if (data.changes) if (data.changes.length > 0) debug ("From Server :" + JSON.stringify(data));
 	if (data.sid && data.rid) {
 		//
 		// valid data from server
@@ -206,7 +197,6 @@ function serverinout_defaultCallback(data) {
 		else if (data.rid == randomID && data.sid > 0) {
 			// we got a new sessionID --> request track data
 			if (sessionID == 0) {
-				debug ("setup session ID");
 				sessionID = data.sid;
 				serverinout( {command: "getall" }, serverinout_defaultCallback);
 			}
