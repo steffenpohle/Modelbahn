@@ -1,3 +1,6 @@
+2022-02-13:
+- Interfaces are now virtual classes.
+
 2021-12-19:
 - adding sensor context menu for sensor simulation
 

@@ -1,12 +1,13 @@
 
-#ifndef _INTERFACE_H_
-#define _INTERFACE_H_
+#ifndef _INTERFACES_H_
+#define _INTERFACES_H_
 
 #include "modelbahn.h"
 #include "server.h"
 #include "UDPTCPNetwork.h"
 #include "json.h"
-#include "interface-z21.h"
+#include "interface.h"
+#include "interfaces.h"
 
 #define INTF_F_CONNECTED		0x0001
 #define INTF_F_POWER 			0x0002
@@ -15,38 +16,11 @@
 #define INTF_F_PROGRAMMING		0x0010
 #define INTF_F_NEEDUPDATE		0x8000		// if something changes during the Loop
 
-#define INTF_T_OFF_UNKNOWN	0
-#define INTF_T_Z21			1
-
-
-class Interface {
-private:
-	InterfaceZ21 intz21;
-	bool needs_update;
-	struct timeval turnouttimeout;
-public:
-	char name[REFERENCENAME_LEN];
-	char host[NET_HOSTLEN];
-	int flags;
-	int type;
-
-	Interface();
-	virtual ~Interface();
-
-	virtual void Connect();
-	virtual void Disconnect();
-
-	virtual void PowerOnOff(int onoff);
-	virtual void SetLocoSpeed(Locomotive *l, int step);
-	virtual void SetLocoFunction(Locomotive *l, int func, int value);
-	virtual void SetTurnout(Turnout *t, int active, int motoractive);
-
-	virtual bool IsConnected();
-	virtual bool IsPoweron();
-
-	virtual int Loop();
+enum {
+	INTF_T_OFF_UNKNOWN = 0,
+	INTF_T_Z21,
+	INTF_T_MAX
 };
-
 
 class Interfaces {
 	private:

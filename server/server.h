@@ -27,7 +27,7 @@
 #include "railway.h"
 #include "locomotive.h"
 #include "sensor.h"
-#include "interface.h"
+#include "interfaces.h"
 #include "block.h"
 
 enum SMODE {

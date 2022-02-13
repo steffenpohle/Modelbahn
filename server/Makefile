@@ -17,8 +17,8 @@ DEPENDFILE=.depend
 TARGET=modelbahn-server
 
 SERVEROBJ=server.o network.o session.o server-loadsave.o debug.o \
- json.o main.o sensor.o turnout.o railway.o interface.o locomotive.o \
- block.o interface-z21.o
+ json.o main.o sensor.o turnout.o railway.o interfaces.o locomotive.o \
+ block.o interface.o interface-z21.o
  
 CURDIR=`pwd`
 

@@ -117,11 +117,15 @@ int Interfaces::Change(Interface *iface) {
 	int i;
 	int ifree = -1;
 
+	printf ("Interface Type:%d\n", iface->type);
+
 	LockThread();
 	for (i = 0; i < max; i++) {
 		if (interfaces[i] != NULL) {
 			// found element
 			if (strncmp(interfaces[i]->name, iface->name, REFERENCENAME_LEN) == 0) {
+				delete interfaces[i];
+				interfaces[i] = NULL;
 				ifree = i;
 				break;
 			}
@@ -129,7 +133,7 @@ int Interfaces::Change(Interface *iface) {
 		else if (ifree == -1) ifree = i;
 	}
 
-	// element not found add new element
+	// element found or we need to add the element.
 	if (ifree != -1 && ifree < max) {
 		if (iface->type == INTF_T_Z21)				interfaces[ifree] = new InterfaceZ21();
 		else										interfaces[ifree] = new Interface();

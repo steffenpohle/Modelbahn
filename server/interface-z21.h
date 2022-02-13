@@ -28,9 +28,8 @@ struct s_loconet_map{
 	int maxspeed;
 };
 
-class InterfaceZ21 {
+class InterfaceZ21: public Interface {
 	private:
-		string hostname;
 		string serial;
 		char inbuffer[INTF_Z21_INBUFFER];
 		struct s_loconet_map loconet_map[INTF_Z21_LOCONET_MAXADDR];
@@ -39,6 +38,7 @@ class InterfaceZ21 {
 		UDP udp;
 		time_t timeout;
 		time_t rmgetdatatimeout;
+		struct timeval turnouttimeout;
 		bool send_logon;
 
 		bool status_poweron;
@@ -61,7 +61,7 @@ class InterfaceZ21 {
 		InterfaceZ21();
 		~InterfaceZ21();
 
-		void Connect(string destination);
+		void Connect();
 		void Disconnect();
 
 		bool IsConnected() { return status_connected; };
