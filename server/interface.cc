@@ -93,3 +93,23 @@ bool Interface::IsPoweron() {
 	return ret;
 }
 
+
+bool Interface::IsSortCircuit() {
+	bool ret = false;
+	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) IsSortCircuit", name);
+	return ret;
+}
+
+bool Interface::IsProgramminnMode() {
+	bool ret = false;
+	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) IsProgramminnMode", name);
+	return ret;
+}
+
+bool Interface::IsEmergencyStop() {
+	bool ret = false;
+	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) IsEmergencyStop", name);
+	return ret;
+}
+
+

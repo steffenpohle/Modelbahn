@@ -17,8 +17,8 @@
 
 class Interface {
 private:
-	bool needs_update;
 public:
+	bool needs_update;
 	char name[REFERENCENAME_LEN];
 	char host[NET_HOSTLEN];
 	int flags;
@@ -37,6 +37,9 @@ public:
 
 	virtual bool IsConnected();
 	virtual bool IsPoweron();
+	virtual bool IsSortCircuit();
+	virtual bool IsProgramminnMode();
+	virtual bool IsEmergencyStop();
 
 	virtual int Loop();
 };

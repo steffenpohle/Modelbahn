@@ -70,7 +70,7 @@ class InterfaceZ21: public Interface {
 		bool IsProgramminnMode() { return status_programmingmode; };
 		bool IsEmergencyStop() { return status_emergencystop; };
 
-		int Loop(string interfacename);
+		int Loop();
 		void PowerOnOff(int onoff);
 		void SetLocoSpeed(Locomotive *l, int step);
 		void SetLocoFunction(Locomotive *l, int func, int value);

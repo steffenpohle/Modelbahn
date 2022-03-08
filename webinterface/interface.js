@@ -10,7 +10,7 @@ var interfaces = [];
 function interface_Update(intdata) {
 	for (var i = 0; i < interfaces.length; i++) {
 		if (intdata.name == interfaces[i].name) {
-			//debug ("Update Interface:" + interfaces[i].name + "(" + interfaces[i].host + ") with Interface:" + intdata.name + "(" + intdata.host + ")");
+			debug ("Update Interface:" + interfaces[i].name + "(" + interfaces[i].host + ") with Interface:" + intdata.name + "(" + intdata.host + ") Flags:" + intdata.flags);
 			
 			if (!(intdata.flags & 0x0001)) sideBtnOnOffMode (3);		// not connected
 			else if ((intdata.flags & 0x0010)) sideBtnOnOffMode (3);	// programming mode
