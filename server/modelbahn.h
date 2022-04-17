@@ -27,7 +27,7 @@ extern int running;
 
 extern Server *server;
 extern Network *network;
-
+extern int simulation;
 
 //
 // to measure the time in ms (used for debugging)

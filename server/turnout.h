@@ -55,7 +55,9 @@ class Turnouts {
 		Turnout GetTurnoutFromJSON(JSONParse *j);
 
 		string GetName(int idx);
+		int GetIdx(string name);
 		int GetFlags(int idx);
+		void SetFlags(int idx, int flags);
 
 		void SetFromBus(string name, int addr, int active);
 };

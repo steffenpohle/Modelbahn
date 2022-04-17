@@ -419,7 +419,6 @@ void InterfaceZ21::SetTurnout(Turnout *t, int activate, int outputactive) {
 
 	debug (DEBUG_INFO | DEBUG_IFACE, "InterfaceZ21 (%s) SetTurnout Addr:%d Acitve:%d Output:%d", name,
 			t->addr, activate, outputactive);
-
 	//
 	//
 	if (outputactive == 1 && timer_get(&turnouttimeout) < 100) {

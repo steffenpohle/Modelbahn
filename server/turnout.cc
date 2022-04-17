@@ -337,3 +337,34 @@ int Turnouts::GetFlags(int idx) {
 };
 
 
+void Turnouts::SetFlags(int idx, int flags) {
+	JSONParse jp;
+
+	Lock();
+	if (idx <= max && idx >= 0) {
+		turnouts[idx].flags = flags;
+		jp.Clear();
+		jp.AddObject("turnout", _GetJSON(idx));
+		if (network) network->ChangeListPushToAll(jp.ToString());
+	}
+	UnLock();
+};
+
+
+int Turnouts::GetIdx(string name) {
+	int i;
+	int res = -1;
+
+	//
+	Lock();
+	for (i = 0; i < max; i++) if (turnouts[i].name[0] != 0) {
+		if (name.compare(turnouts[i].name) == 0) {
+			res = i;
+			break;
+		}
+	}
+	UnLock();
+
+	return res;
+}
+

@@ -74,6 +74,17 @@ int Server::TurnoutSet(string name, int active) {
 		}
 	}
 
+	if (simulation) {
+		int flags;
+
+		debug (0, "%s:%d WARNING SIMULATION MODE", __FILE__, __LINE__);
+		flags = turnouts.GetFlags(turnouts.GetIdx(name));
+		if (flags & TURNOUT_F_TURNOUT) flags &= ~TURNOUT_F_TURNOUT;
+		else flags |= TURNOUT_F_TURNOUT;
+		turnouts.SetFlags(turnouts.GetIdx(name), flags);
+		turnouts.Set(name, active);
+	}
+
 	if (locked == 0) return turnouts.Set(name, active);
 	else {
 		debug (0, "%s:%d SetJSONTurnout Element %s is locked by %s", __FILE__, __LINE__, name.c_str(), lockedby.c_str());

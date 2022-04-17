@@ -18,8 +18,11 @@ int running = 1;
 
 Server *server = NULL;
 Network *network = NULL;
+int simulation = 0;
 
 int main (int argc, char **argv) {
+	int i;
+
 	//
 	// setup signals
 	//
@@ -47,6 +50,14 @@ int main (int argc, char **argv) {
 	debug (0, "*                                                 *");
 	debug (0, "***************************************************");
 	debug (0, "");
+	for (i = 1; i < argc; i++) {
+		if (strcmp (argv[i], "-simulation") == 0) {
+			simulation = 1;
+			debug (0, "WARINING SIMULATION MODE ACTIVE. ALL COMMANDS WILL BE SEND");
+			debug (0, "TO THE INTERFACES. TURNOUT AND SENSORDATA WILL BE FORCED.");
+			sleep (5);
+		}
+	}
 
 	//////////////////////////////////////////////////////////////////////
 	//
