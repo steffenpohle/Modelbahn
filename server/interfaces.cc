@@ -1,4 +1,6 @@
 
+#include <string>
+
 #include "modelbahn.h"
 #include "interface.h"
 #include "interface-z21.h"

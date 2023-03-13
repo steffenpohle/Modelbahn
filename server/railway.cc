@@ -590,7 +590,6 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 		}
 		else if (fd_pos.enterfrom >= 0 && fd_end.x == fd_pos.x && fd_pos.y == fd_end.y && fd_pos.enterfrom == fd_end.enterfrom) {
 			// destination found
-			printf ("%s:%d destination found  fd_pos (%d,%d)  fd_end (%d,%d)  next:%s\n", __FILE__, __LINE__, fd_pos.x, fd_pos.y, fd_end.x, fd_end.y, fd_pos.way.c_str());
 			found = 1;
 			*next = fd_pos.way + ",b:" + blockend;
 			fd_pos.enterfrom = -1;
@@ -600,7 +599,6 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 		}
 		else if (fd_pos.enterfrom >= 0 && fd_start.x == fd_pos.x && fd_start.y == fd_pos.y && fd_start.enterfrom == fd_pos.enterfrom) {
 			// start found
-			printf ("%s:%d start found  fd_pos (%d,%d)  fd_start (%d,%d)\n", __FILE__, __LINE__, fd_pos.x, fd_pos.y, fd_start.x, fd_start.y);
 			fd_pos.enterfrom = -1;
 			fd_pos.x = -1;
 			fd_pos.y = -1;
@@ -608,7 +606,6 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 		}
 		else if (fd_data[GetRIdx(fd_pos.x, fd_pos.y)].e & (1 << fd_pos.enterfrom)) {
 			// old entry found
-			printf ("old entry found   (%d,%d)\n", fd_pos.x, fd_pos.y);
 			fd_pos.enterfrom = -1;
 			fd_pos.x = -1;
 			fd_pos.y = -1;
@@ -623,7 +620,6 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 				fd_pos.parma++;
 				rnext = &railways[GetRIdx(fd_pos.x, fd_pos.y)];
 				if (rnext->lockedby[0] != 0) {
-					printf ("%s:%d    railway is locked by %s\n", __FILE__, __LINE__, rnext->lockedby);
 					fd_pos.enterfrom = -1;
 					fd_pos.x = -1;
 					fd_pos.y = -1;
@@ -634,24 +630,20 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 			else if (rpos->type == RAILWAY_TURNOUT) {
 				fd_tmp = NextPos(fd_pos, rpos->altdir);
 				fd_tmp.way += (string)",t:" + (string)rpos->name + (string)":1";
-				printf ("%s:%d turnout dir:%d altdir:%d fd_pos (%d,%d -> %d)  fd_tmp (%d,%d -> %d)\n", __FILE__, __LINE__, rpos->dir, rpos->altdir, fd_pos.x, fd_pos.y, fd_pos.enterfrom, fd_tmp.x, fd_tmp.y, fd_tmp.enterfrom);
 				fd_tmp.parma += 10;			// 10 bad point for using the turnout
 				fd_list.push_back(fd_tmp);
 				fd_pos = NextPos(fd_pos, rpos->dir);
 				fd_pos.way += (string)",t:" + (string)rpos->name + (string)":0";
 				fd_pos.parma++;
-				printf ("%s:%d turnout        fd_newpos (%d,%d -> %d)\n", __FILE__, __LINE__, fd_pos.x, fd_pos.y, fd_pos.enterfrom);
 			}
 
 			else if (rpos->type == RAILWAY_CONNECTOR) {
 				int found = 0;
 
-				printf ("%s:%d    connector found   Reference:'%s'\n", __FILE__, __LINE__, rpos->name);
 				x = -1;
 				y = -1;
 				while (found == 0 && _FindReference(&x, &y, rpos->name) == 1) {
 					if (fd_pos.x != x || fd_pos.y != y) {
-						printf ("%s:%d      found %d,%d\n", __FILE__, __LINE__, x, y);
 						fd_pos.oldx = fd_pos.x;
 						fd_pos.oldy = fd_pos.y;
 						fd_pos.oldenterfrom = fd_pos.enterfrom;
@@ -675,7 +667,6 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 			//
 			// if block is off ignore it completly
 			else if (rpos->type == RAILWAY_BLOCK) {
-				printf ("%s:%d    block found\n", __FILE__, __LINE__);
 				int blflags = server->blocks.GetFlags(rpos->name);
 
 				if ((server->blocks.IsOff(rpos->name) ||
@@ -700,7 +691,6 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 						fd_pos.parma++;
 					}
 					else {
-						printf ("%s:%d    block is locked by %s\n", __FILE__, __LINE__, lockedby.c_str());
 						fd_pos.enterfrom = -1;
 						fd_pos.x = -1;
 						fd_pos.y = -1;
@@ -710,7 +700,6 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 			}
 
 			else {   // finished
-				printf ("%s:%d    finished?\n", __FILE__, __LINE__);
 				fd_pos.enterfrom = -1;
 				fd_pos.x = -1;
 				fd_pos.y = -1;
@@ -724,17 +713,11 @@ int Railways::FindWay(string blockstart, string blockend, string lockedfor, stri
 	else {
 		//
 		// next = "b:+blockname,t:name:0,t:name:1,b:-blockname"
-		printf ("Temp Next: %s\n", next->c_str());
 		size_t npos;
-		if ((npos = next->find(",b:")) != string::npos) {
+		if ((npos = next->find(",b:")) != string::npos)
 			*next = next->substr(0, next->find(",", npos+1));
-			printf ("%s:%d next: '%s' found\n", __FILE__, __LINE__, next->c_str());
-		}
-		else {
-			// nothing found?
-			printf ("%s:%d next: '%s' but no next block?\n", __FILE__, __LINE__, next->c_str());
+		else 	// nothing found?
 			*next = "";
-		}
 	}
 	UnLock();
 

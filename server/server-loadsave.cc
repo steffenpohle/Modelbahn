@@ -137,7 +137,6 @@ int Server::Load(string fn) {
 		turnouts.Change(&to);
 	}
 
-
 	//
 	// read blocks
 	Block bl;

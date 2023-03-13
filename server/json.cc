@@ -3,6 +3,9 @@
 #include <string>
 #include <string.h>
 
+using namespace std;
+
+
 #include "debug.h"
 #include "json.h"
 

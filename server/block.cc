@@ -1,8 +1,13 @@
 
-
+#include <string>
 #include "modelbahn.h"
 #include "block.h"
 
+
+#include <list>
+#include <string>
+#include <string.h>
+using namespace std;
 
 Blocks::Blocks () {
 	changed = 0;
@@ -35,16 +40,24 @@ int Blocks::UnLock() {
 JSONParse Blocks::_GetJSON(Block *bl) {
 	JSONParse json;
 	JSONElement je;
-	string s = "";
 
 	json.Clear();
 
-	s = bl->name; json.AddObject("name", s);
+	json.AddObject("name", bl->name);
 	json.AddObject("flags", bl->flags);
 	json.AddObject("lockedby", bl->lockedby);
-	json.AddObject("sensor_pos_1", bl->s_pos_1);
-	json.AddObject("sensor_center", bl->s_center);
-	json.AddObject("sensor_neg_1", bl->s_neg_1);
+
+	json.AddObject("sensor_enter_0", bl->s_enter[0]);
+	json.AddObject("sensor_slow_0", bl->s_slow[0]);
+	json.AddObject("sensor_stop_0", bl->s_stop[0]);
+	json.AddObject("sensor_shortstop_0", bl->s_shortstop[0]);
+
+	json.AddObject("sensor_enter_1", bl->s_enter[1]);
+	json.AddObject("sensor_slow_1", bl->s_slow[1]);
+	json.AddObject("sensor_stop_1", bl->s_stop[1]);
+	json.AddObject("sensor_shortstop_1", bl->s_shortstop[1]);
+
+	json.AddObject("secondblock", bl->secondblock);
 
 	return json;
 };
@@ -102,18 +115,43 @@ Block Blocks::GetBlockFromJSON(JSONParse *j) {
 
 	j->GetValue("name", &s);
 	strncpy (bl.name, s.c_str(), REFERENCENAME_LEN);
+
 	j->GetValueInt("flags", &bl.flags);
 	//	j->GetValue("lockedby", &s);
 	//	strncpy (bl.lockedby, s.c_str(), REFERENCENAME_LEN);
-	s = ""; 	j->GetValue("sensor_pos_1", &s);
-	strncpy (bl.s_pos_1, s.c_str(), REFERENCENAME_LEN);
-	s = ""; 	j->GetValue("sensor_center", &s);
-	strncpy (bl.s_center, s.c_str(), REFERENCENAME_LEN);
-	s = ""; 	j->GetValue("sensor_neg_1", &s);
-	strncpy (bl.s_neg_1, s.c_str(), REFERENCENAME_LEN);
+
+	//
+	// old version input data
+	//
+	s = "";
+	if (j->GetValue("sensor_pos_1", &s)) {
+		strncpy (bl.s_enter[0], s.c_str(), REFERENCENAME_LEN);
+		strncpy (bl.s_stop[1], s.c_str(), REFERENCENAME_LEN);
+	}
+	s = "";
+	if (j->GetValue("sensor_center", &s)) {
+		strncpy (bl.s_shortstop[0], s.c_str(), REFERENCENAME_LEN);
+		strncpy (bl.s_shortstop[1], s.c_str(), REFERENCENAME_LEN);
+	}
+	s = "";
+	if (j->GetValue("sensor_neg_1", &s)) {
+		strncpy (bl.s_enter[1], s.c_str(), REFERENCENAME_LEN);
+		strncpy (bl.s_stop[0], s.c_str(), REFERENCENAME_LEN);
+	}
+
+	//
+	//	new version
+	//
+	s = "";	if (j->GetValue("sensor_enter_0", &s)) strncpy (bl.s_enter[0], s.c_str(), REFERENCENAME_LEN);
+	s = "";	if (j->GetValue("sensor_enter_1", &s)) strncpy (bl.s_enter[1], s.c_str(), REFERENCENAME_LEN);
+	s = "";	if (j->GetValue("sensor_slow_0", &s)) strncpy (bl.s_slow[0], s.c_str(), REFERENCENAME_LEN);
+	s = "";	if (j->GetValue("sensor_slow_1", &s)) strncpy (bl.s_slow[1], s.c_str(), REFERENCENAME_LEN);
+	s = "";	if (j->GetValue("sensor_stop_0", &s)) strncpy (bl.s_stop[0], s.c_str(), REFERENCENAME_LEN);
+	s = "";	if (j->GetValue("sensor_stop_1", &s)) strncpy (bl.s_stop[1], s.c_str(), REFERENCENAME_LEN);
+	s = "";	if (j->GetValue("sensor_shortstop_0", &s)) strncpy (bl.s_shortstop[0], s.c_str(), REFERENCENAME_LEN);
+	s = "";	if (j->GetValue("sensor_shortstop_1", &s)) strncpy (bl.s_shortstop[1], s.c_str(), REFERENCENAME_LEN);
 
 	printf ("%s:%d block: %s flags: %d\n", __FILE__, __LINE__, bl.name, bl.flags);
-
 	return bl;
 };
 
@@ -324,44 +362,59 @@ int Blocks::GetFlags  (string blname) {
 };
 
 
-string Blocks::GetSensorMinus  (string blname) {
+string Blocks::GetSensorEnter (int direction, string blname) {
 	string res = "";
 	int i;
 	JSONParse jp;
 
 	Lock();
 	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
-		res = blocks[i].s_neg_1;
+		res = blocks[i].s_enter[direction];
 	}
 	UnLock();
 	return res;
 };
 
 
-string Blocks::GetSensorCenter (string blname) {
+string Blocks::GetSensorSlow (int direction, string blname) {
+	std::string res = "";
+	int i;
+	JSONParse jp;
+
+	Lock();
+	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
+		res = blocks[i].s_slow[direction];
+	}
+	UnLock();
+	return res;
+};
+
+
+string Blocks::GetSensorStop (int direction, string blname) {
 	string res = "";
 	int i;
 	JSONParse jp;
 
 	Lock();
 	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
-		res = blocks[i].s_center;
+		res = blocks[i].s_stop[direction];
 	}
 	UnLock();
 	return res;
 };
 
 
-string Blocks::GetSensorPlus   (string blname) {
+string Blocks::GetSensorShortStop (int direction, string blname) {
 	string res = "";
 	int i;
 	JSONParse jp;
 
 	Lock();
 	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
-		res = blocks[i].s_pos_1;
+		res = blocks[i].s_shortstop[direction];
 	}
 	UnLock();
 	return res;
 };
+
 

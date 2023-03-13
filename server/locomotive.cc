@@ -734,9 +734,13 @@ int Locomotives::Loop() {
 	string way;
 	Locomotive *loco = NULL;
 	string block;
-	string sensor;
+	string s_enter;
+	string s_slow;
+	string s_stop;
+	string s_shortstop;
 	JSONParse jp;
 	int reverse = 1;
+	int dir_reverse = 0;
 
 	for (lnum = 0; lnum < max; lnum++) if (locomotives[lnum].name[0] != 0) {
 		loco = &locomotives[lnum];
@@ -885,11 +889,21 @@ int Locomotives::Loop() {
 				// FIXME: move this code to the block class -> we will need a better code for multiple sensors
 				block = loco->blocknext+2;
 
-				if (loco->blocknext[0] == '-')	sensor = server->blocks.GetSensorMinus(block);
-				else							sensor = server->blocks.GetSensorPlus(block);
+				if (loco->blocknext[0] == '-')	dir_reverse = 1;
+				else							dir_reverse = 0;
 
-				if (server->sensors.GetActive(sensor) == 1) {   // entering block?
+				s_shortstop = server->blocks.GetSensorShortStop(dir_reverse, block);
+				s_stop = server->blocks.GetSensorStop(dir_reverse, block);
+				s_slow = server->blocks.GetSensorSlow(dir_reverse, block);
+				s_enter = server->blocks.GetSensorEnter(dir_reverse, block);
+				if (    server->sensors.GetActive(s_enter) == 1 || server->sensors.GetActive(s_stop) == 1 ||
+					    server->sensors.GetActive(s_slow) == 1 ||  server->sensors.GetActive(s_shortstop) == 1) {   // entering block?
+
 					debug (0, "* Locomotive '%s' EnterBlock '%s'", loco->name, loco->blocknext);
+					debug (0, "* %s,%d      Sensor      Enter   '%s' = %d", __FILE__, __LINE__, s_enter.c_str(), server->sensors.GetActive(s_enter));
+					debug (0, "* %s,%d      Sensor      Slow    '%s' = %d", __FILE__, __LINE__, s_slow.c_str(), server->sensors.GetActive(s_slow));
+					debug (0, "* %s,%d      Sensor      Sh.Stop '%s' = %d", __FILE__, __LINE__, s_shortstop.c_str(), server->sensors.GetActive(s_shortstop));
+					debug (0, "* %s,%d      Sensor      Stop    '%s' = %d", __FILE__, __LINE__, s_stop.c_str(), server->sensors.GetActive(s_stop));
 					// unlock old assigned block
 					if (loco->blockassign[0] != 0) 	server->blocks.SetLockedby((string)(loco->blockassign+2), loco->name, 0);
 
@@ -974,12 +988,18 @@ int Locomotives::Loop() {
 				// check enter block
 
 				block = loco->blockassign+2;
-				if (loco->blockassign[0] == '-')
-					sensor = server->blocks.GetSensorPlus(block);
-				else
-					sensor = server->blocks.GetSensorMinus(block);
 
-				if (server->sensors.GetActive(sensor) == 1) {
+				if (loco->blockassign[0] == '-')	dir_reverse = 1;
+				else								dir_reverse = 0;
+
+				s_shortstop = server->blocks.GetSensorShortStop(dir_reverse, block);
+				s_stop = server->blocks.GetSensorStop(dir_reverse, block);
+				s_slow = server->blocks.GetSensorSlow(dir_reverse, block);
+				s_enter = server->blocks.GetSensorEnter(dir_reverse, block);
+
+				if (    server->sensors.GetActive(s_stop) == 1 ||
+						((loco->flags & LOCO_F_SHORTTRAIN) && server->sensors.GetActive(s_shortstop) == 1)) {
+
 					debug (0, "Locomotives::Loop EnterBlockStop '%s' UnLockWay\n", loco->name);
 					SetSpeed(loco->name, 0);
 					loco->auto_onroute = LOCO_OR_STOPWAIT;
@@ -1005,13 +1025,22 @@ int Locomotives::Loop() {
 				}
 
 				block = loco->blockassign+2;
-				if (loco->blockassign[0] == '-')
-					sensor = server->blocks.GetSensorPlus(block);
-				else
-					sensor = server->blocks.GetSensorMinus(block);
+				if (loco->blockassign[0] == '-')	dir_reverse = 1;
+				else								dir_reverse = 0;
 
-				if (server->sensors.GetActive(sensor) == 1) {
-					debug (0, "Locomotives::Loop EnterBlockNext '%s' UnLockWay\n", loco->name);
+				s_shortstop = server->blocks.GetSensorShortStop(dir_reverse, block);
+				s_stop = server->blocks.GetSensorStop(dir_reverse, block);
+				s_slow = server->blocks.GetSensorSlow(dir_reverse, block);
+				s_enter = server->blocks.GetSensorEnter(dir_reverse, block);
+
+				if (    server->sensors.GetActive(s_stop) == 1 ||
+						((loco->flags & LOCO_F_SHORTTRAIN) && server->sensors.GetActive(s_shortstop) == 1)) {
+
+					debug (0, "Locomotives::Loop EnterBlockNext Loco:'%s' Block: '%s' UnLockWay", loco->name, block.c_str());
+					debug (0, "* %s,%d      Sensor      Enter   '%s' = %d", __FILE__, __LINE__, s_enter.c_str(), server->sensors.GetActive(s_enter));
+					debug (0, "* %s,%d      Sensor      Slow    '%s' = %d", __FILE__, __LINE__, s_slow.c_str(), server->sensors.GetActive(s_slow));
+					debug (0, "* %s,%d      Sensor      Sh.Stop '%s' = %d", __FILE__, __LINE__, s_shortstop.c_str(), server->sensors.GetActive(s_shortstop));
+					debug (0, "* %s,%d      Sensor      Stop    '%s' = %d", __FILE__, __LINE__, s_stop.c_str(), server->sensors.GetActive(s_stop));
 
 					server->railways.UnLockWay(loco->auto_wayold, loco->name);
 					server->blocks.SetLockedby(loco->blockprev+2, loco->name, 0);
@@ -1052,8 +1081,6 @@ int Locomotives::Test(string loco) {
 	int res = 0;
 	int i;
 	int j = 0;
-
-
 
 	printf ("%s:%d LocoTest.\n", __FILE__, __LINE__);
 	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
