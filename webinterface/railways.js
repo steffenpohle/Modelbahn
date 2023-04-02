@@ -20,14 +20,14 @@ const TURNOUT_F_ISRELAIS = 8;
 
 
 function rwdetail_requestcallback(response) {
-	debug ("rwdetail_requestcallback");
+	console.log ("rwdetail_requestcallback");
 };
 
 
 function rwdetail_request(posx, posy) {
 	var request = {locoid: locoID, parameter1: -1, name:"Otto"};
 
-	debug ("rwdetail_request");
+	console.log ("rwdetail_request");
 
 	serverinout(request, rwdetail_requestcallback);
 };
@@ -35,10 +35,10 @@ function rwdetail_request(posx, posy) {
 function rwdetail_show(posx, posy) {
 	var win = document.getElementById("rwdetail");
 	
-	debug ("rwdetail_show");
+	console.log ("rwdetail_show");
 	
 	if (!win) {
-		debug ("rwdetail_show create window");
+		console.log ("rwdetail_show create window");
 		win = gWindowCreate("rwdetail", "Railway", 400, 500, "			\
 		<div style=\"float: left\"> \
 		Position: <input id=\"rwdet_X\" style=\"width: 50\" value=\"" + posx +"\"> , <input id=\"rwdet_Y\" style=\"width: 50\" value=\"" + posy +"\"> \
@@ -101,10 +101,15 @@ function rwdetail_show(posx, posy) {
 		y.value = posy;
 	}
 
+	
+	console.log ("rwdetail_show track dimensions: " + track.size.x + "," + track.size.y + "  Position: " + posx + "," + posy + " idx:" + (posx + posy * track.size.x));
+
 	rwdetail_setData({type: 0, x: posx, y: posy, dir: 0, altdir: 0, name: ""});
 	if (track.elements[posx + posy * track.size.x]) {
+		console.log ("rwdetail_show element found.");
 		rwdetail_setData(track.elements[posx + posy * track.size.x]);
 	}
+	else 	console.log ("rwdetail_show element NOT found.");
 };
 
 
@@ -112,7 +117,7 @@ function rwdetail_cb_gotoref () {
 	var type = document.getElementById("rwdet_type");
 	var name = document.getElementById("rwdet_name");
 
-    debug ("Name:" + name.value + "   Type:" + type.value);
+    console.log ("Name:" + name.value + "   Type:" + type.value);
 
     switch(Number(type.value)) {
 		case RAILWAY_T_BUTTON:  turndetail_show(name.value, true); break;            // button
@@ -309,7 +314,7 @@ var turnouts = [];
 function turnout_Update(data) {
 	for (var i = 0; i < turnouts.length; i++) {
 		if (data.name == turnouts[i].name) {
-			debug ("Update turnout:" + turnouts[i].name + " with turnout:" + data.name + " Flags:" + data.flags);
+			console.log ("Update turnout:" + turnouts[i].name + " with turnout:" + data.name + " Flags:" + data.flags);
 			turnouts[i].name = data.name;
 			turnouts[i].ifname = data.ifname;
 			turnouts[i].addr = data.addr;
@@ -319,7 +324,7 @@ function turnout_Update(data) {
 	}
 	
 	// not found add element
-	debug ("Add turnout:" + data.name + " Flags:" + data.flags);
+	console.log ("Add turnout:" + data.name + " Flags:" + data.flags);
 	turnouts.push ({
 			name: data.name, 
 			ifname: data.ifname,
@@ -404,10 +409,10 @@ function turnout_server_Activate(name, onoff) {
 function turndetail_show(turnname, create) {
 	var win = document.getElementById("turndetail");
 	
-	debug ("turndetail_show");
+	console.log ("turndetail_show");
 	
 	if (!win) {
-		debug ("turndetail_show create window");
+		console.log ("turndetail_show create window");
 		win = gWindowCreate("turndetail", "Turnout", 400, 500, "			\
 		<div style=\"float: left\"> \
 		Name: <input id=\"turndet_name\" style=\"width: 100\"> \
@@ -575,7 +580,7 @@ function turndetail_cb_next () {
 		if (i == cursel) turndetail_setData(turnouts[i]);
 	}
 	
-	// debug ("Cursel: " + cursel + " turnouts.lenght:" + turnouts.length);
+	// console.log ("Cursel: " + cursel + " turnouts.lenght:" + turnouts.length);
 };
 
 
@@ -598,7 +603,7 @@ function turndetail_cb_prev () {
 		if (i == cursel) turndetail_setData(turnouts[i]);
 	}
 	
-	// debug ("Cursel: " + cursel + " turnouts.lenght:" + turnouts.length);
+	// console.log ("Cursel: " + cursel + " turnouts.lenght:" + turnouts.length);
 };
 
 

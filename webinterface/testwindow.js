@@ -3,7 +3,7 @@
 //
 
 function testwinbtnclick() {
-	debug ("Test Button");
+	console.log ("Test Button");
 	locodetail_show("");
 }
 

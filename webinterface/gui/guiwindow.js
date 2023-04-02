@@ -77,7 +77,7 @@ function gWindowDragElement(elmnt) {
 function gWindowCreate(id, title, sizex, sizey, clientHTML) {
 	var win = document.getElementById(id);
 	if (!win) {
-		debug("create Title:" + title);
+		console.log("create Title:" + title);
 	
 		var head = document.createElement("div");
 		head.setAttribute("id", id+"Head");
@@ -98,7 +98,7 @@ function gWindowCreate(id, title, sizex, sizey, clientHTML) {
 		
 		document.body.appendChild(win);
 		gWindowDragElement(win);
-		debug ("move to 100px from top");
+		console.log ("move to 100px from top");
 		win.style.top = "100px";
 	}
 	return win;
@@ -108,7 +108,7 @@ function gWindowCreate(id, title, sizex, sizey, clientHTML) {
 function gWindowCreateSize(id, title, sizex, sizey) {
 	var win = document.getElementById(id);
 	if (!win) {
-		debug("create Title:" + title);
+		console.log("create Title:" + title);
 	
 		var head = document.createElement("div");
 		head.setAttribute("id", id+"Head");
@@ -129,7 +129,7 @@ function gWindowCreateSize(id, title, sizex, sizey) {
 		win.appendChild (client);
 		document.body.appendChild(win);
 		gWindowDragElement(win);
-		debug ("move to 100px from top");
+		console.log ("move to 100px from top");
 		win.style.top = "100px";
 	}
 	return win;

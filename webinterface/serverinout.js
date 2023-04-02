@@ -105,7 +105,7 @@ function serverinout_defaultCallback(data) {
 					//
 					// Infoline changes
 					if (data.changes[i].infoline) {
-						debug ("Info:" + data.changes[i].infoline);
+						console.log ("Info:" + data.changes[i].infoline);
 					}
 
 					//
@@ -181,7 +181,7 @@ function serverinout_defaultCallback(data) {
 						}
 					}
 					if (data.changes[i].block) {
-							debug ("update Block:"+ data.changes[i].block.name + "  Flags:" + data.changes[i].block.flags);
+							console.log ("update Block:"+ data.changes[i].block.name + "  Flags:" + data.changes[i].block.flags);
 						block_Update(data.changes[i].block);
 					}
 					if (data.changes[i].blockdelete) {
@@ -202,11 +202,11 @@ function serverinout_defaultCallback(data) {
 			}
 		}
 		else {
-			debug ("ERROR: serverinout_defaultCallback");
+			console.log ("ERROR: serverinout_defaultCallback");
 		}
 	}
 	else {
-		debug ("ERROR: serverinout_defaultCallback no data.sid && data.rid");
+		console.log ("ERROR: serverinout_defaultCallback no data.sid && data.rid");
 	}
 };
 
@@ -220,7 +220,7 @@ function serverinout_AutoUpdateCallback(data) {
 
 
 function serverinout_AutoUpdate() {
-//	debug ("serverinout_AutoUpdate");
+//	console.log ("serverinout_AutoUpdate");
 	if (request_running == 0) {
 		request_running = 0;
 		serverinout({}, serverinout_defaultCallback);

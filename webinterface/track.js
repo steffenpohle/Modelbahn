@@ -124,7 +124,7 @@ function trackDrawElement(ctx, element, mode) {
 				var	altdir = element.altdir;
 				
 				if (element.name != "")	if (turnout_IsTurnoutActive(element.name)) {
-					// debug ("draw element:" + element.name + " isActive:" + 	turnout_IsActive(element.name));
+					// console.log ("draw element:" + element.name + " isActive:" + 	turnout_IsActive(element.name));
 					altdir = element.dir;
 					dir = element.altdir;
 				}
@@ -293,7 +293,7 @@ function trackDrawBlock(ctx, blockelm) {
         y1 = y1 + (blockelm.y) * track.scale;
         y2 = y2 + (blockelm.y) * track.scale;
 
-        // debug ("Flags:" + Number(blockelm.flags) + " Res:" + (Number(blockelm.flags) & BLOCK_F_OFF));
+        // console.log ("Flags:" + Number(blockelm.flags) + " Res:" + (Number(blockelm.flags) & BLOCK_F_OFF));
 		if (block && Number(block.flags) & BLOCK_F_OFF) ctx.fillStyle = cssVar('--block-bg-closed');
 		else if (blockelm.lockedby && blockelm.lockedby != "") ctx.fillStyle = cssVar('--block-bg-locked');
 		else                         ctx.fillStyle = cssVar('--block-bg');
@@ -383,7 +383,7 @@ function trackDraw() {
 	var elm = {};
 	var tmpblocks = new Array();
 
-	//	debug ("trackDraw pos: " + trackMouse.pos.x + "," + trackMouse.pos.y + 
+	//	console.log ("trackDraw pos: " + trackMouse.pos.x + "," + trackMouse.pos.y + 
 	//		   "  down: " + trackMouse.down.x + "," + trackMouse.down.y);
 
 	
@@ -559,7 +559,7 @@ function trackMousemove(event) {
 	var mode = sideBtnCmdGet();
 	
 	trackMouse.pos = trackMouseGetPos(event);
-// 	debug ("trackMousemove pos: " + trackMouse.pos.x + "," + trackMouse.pos.y + 
+// 	console.log ("trackMousemove pos: " + trackMouse.pos.x + "," + trackMouse.pos.y + 
 // 		" subx: " + trackMouse.pos.subx + " suby:" + trackMouse.pos.suby);
 
 	trackDraw();
@@ -577,7 +577,7 @@ function trackMousedown(event) {
 		if (trackMouse.step == 0) trackMouse.down = trackMouseGetPos(event);
 	}
 
-//	debug ("trackMousedown pos: " + tmp.x + "," + tmp.y + " subx: " + tmp.subx + " suby:" + tmp.suby);
+//	console.log ("trackMousedown pos: " + tmp.x + "," + tmp.y + " subx: " + tmp.subx + " suby:" + tmp.suby);
 
 	trackDraw();
 };
@@ -590,10 +590,10 @@ function trackMouseup(event) {
 	var mode = sideBtnCmdGet();
 	var tmp = trackMouseGetPos(event);
 
-	debug ("trackMouseup  tmp: " + tmp.x + "," + tmp.y + " mode:" + mode);
-	debug ("trackMouseup down: " + trackMouse.down.x + "," + trackMouse.down.y);
-	debug ("trackMouseup  pos: " + trackMouse.pos.x + "," + trackMouse.pos.y);
-	debug ("trackMouseup step: " + trackMouse.step);
+	console.log ("trackMouseup  tmp: " + tmp.x + "," + tmp.y + " mode:" + mode);
+	console.log ("trackMouseup down: " + trackMouse.down.x + "," + trackMouse.down.y);
+	console.log ("trackMouseup  pos: " + trackMouse.pos.x + "," + trackMouse.pos.y);
+	console.log ("trackMouseup step: " + trackMouse.step);
 
     gContextmenuClose();
 
@@ -693,7 +693,7 @@ function trackMouseup(event) {
 	}
 
 	else {
-		debug ("rw_Click was das?");
+		console.log ("rw_Click was das?");
 		rw_Click(trackMouse.pos.x, trackMouse.pos.y);
     	trackMouse.down.x = -1;
     	trackMouse.down.y = -1;
@@ -707,10 +707,10 @@ function trackMouseup(event) {
 // add/or delete element
 // fill in element
 function trackAddElement(elm) {
-	// debug ("trackAddElement: pos:" + elm.x + "," + elm.y + " d: " + elm.dir + " name:" + elm.name + " type:" + elm.type);
+	// console.log ("trackAddElement: pos:" + elm.x + "," + elm.y + " d: " + elm.dir + " name:" + elm.name + " type:" + elm.type);
 
 	if (track.size.x > 0 && track.size.y > 0) {
-		track.elements[elm.x + track.size.y * elm.y] = elm;
+		track.elements[elm.x + track.size.x * elm.y] = elm;
 	}
 };
 
@@ -720,7 +720,7 @@ function trackAddElement(elm) {
 // init the track view screen
 // bind callback functions
 function trackCreate(sizex, sizey) {
-	debug ("trackCreate " + sizex + " , " + sizey);
+	console.log ("trackCreate " + sizex + " , " + sizey);
 	var canvas = document.createElement("canvas");
 	
 	track.size.x = sizex;
@@ -746,7 +746,7 @@ function trackCreate(sizex, sizey) {
 //
 // get the size fo track from server, setup all data
 function trackSetup(tracksetup) {
-	debug ("trackSetup");
+	console.log ("trackSetup");
 
 	var client = document.getElementById("page_main");
 	var oldc = document.getElementById("TrackCanvas");
@@ -838,7 +838,7 @@ function trackGetElementList(start, end) {
 					}
 					else {
 						// should not possible but somehow we ended up here	
-						debug ("trackGetElementList: ERROR elm 3 or 5 expected");
+						console.log ("trackGetElementList: ERROR elm 3 or 5 expected");
 						break;
 					}
 				}
@@ -861,7 +861,7 @@ function trackGetElementList(start, end) {
 					}
 					else {
 						// should not possible but somehow we ended up here	
-						debug ("trackGetElementList: ERROR elm 4 or 6 expected");
+						console.log ("trackGetElementList: ERROR elm 4 or 6 expected");
 						break;
 					}
 				}

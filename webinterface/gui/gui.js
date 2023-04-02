@@ -6,7 +6,7 @@ var MousePosY = null;
 //
 // init all variables with the class givin
 $(document).ready(function() {
-//	debug ("init");
+//	console.log ("init");
 
 	$(".GUIwindow").each( function (i) {
 		gWindowDragElement(this);
@@ -65,7 +65,7 @@ function gContextmenuCreate(title, clientInnerHTML) {
 		parent.removeChild(cm);
 	}
 	
-	debug("create Contextmenu:" + title);
+	console.log("create Contextmenu:" + title);
 	
 	var head = document.createElement("div");
 	head.setAttribute("id", "ConextMenuHead");

@@ -14,7 +14,7 @@ var sensors = [];
 function sensor_Update(sdata) {
 	for (var i = 0; i < sensors.length; i++) {
 		if (sdata.name == sensors[i].name) {
-			debug ("Update Sensor:" + sensors[i].name + " with Sensor:" + sdata.name);
+			console.log ("Update Sensor:" + sensors[i].name + " with Sensor:" + sdata.name);
 			sensors[i].name = sdata.name;
 			sensors[i].ifname = sdata.ifname;
 			sensors[i].addr = sdata.addr;
@@ -24,7 +24,7 @@ function sensor_Update(sdata) {
 	}
 	
 	// not found add element
-	debug ("Add Sensor:" + sdata.name);
+	console.log ("Add Sensor:" + sdata.name);
 	sensors.push ({
 			name: sdata.name, 
 			ifname: sdata.ifname,
@@ -92,10 +92,10 @@ function sensor_IsActive(name) {
 function sensordetail_show(name, create) {
 	var win = document.getElementById("sensordetail");
 	
-	debug ("sensordetail_show");
+	console.log ("sensordetail_show");
 	
 	if (!win) {
-		debug ("sensordetail_show create window");
+		console.log ("sensordetail_show create window");
 		win = gWindowCreate("sensordetail", "Sensor", 400, 300, "			\
 		<div style=\"float: left\"> \
 		Sensor Name: <input id=\"sensor_name\" style=\"width: 100\"> \
@@ -188,7 +188,7 @@ function sensordetail_cb_next () {
 		if (i == cursel) sensordetail_setData(sensors[i]);
 	}
 	
-	debug ("Cursel: " + cursel + " sensors.lenght:" + sensors.length);
+	console.log ("Cursel: " + cursel + " sensors.lenght:" + sensors.length);
 };
 
 
@@ -211,7 +211,7 @@ function sensordetail_cb_prev () {
 		if (i == cursel) sensordetail_setData(sensors[i]);
 	}
 	
-	debug ("Cursel: " + cursel + " sensors.lenght:" + sensors.length);
+	console.log ("Cursel: " + cursel + " sensors.lenght:" + sensors.length);
 };
 
 
@@ -262,10 +262,10 @@ function sensordetail_getData() {
 function sensorlist_show() {
 	var win = document.getElementById("sensorlist");
 	
-	debug ("sensorlist_show");
+	console.log ("sensorlist_show");
 	
 	if (!win) {
-		debug ("sensorlist_show create window");
+		console.log ("sensorlist_show create window");
 		win = gWindowCreate("sensorlist", "Sensors", 400, 500, "			\
 		<div id=\"sensorlist_listdiv\"> \
 		<ul id=\"sensorlist_elements\" style=\"list-style-type:none\"></ul>	\
@@ -306,7 +306,7 @@ function sensorlist_show() {
 function sensorlist_clicked() {
 	var i;
 	
-	debug ("childnodes: " + this.childNodes[0].textContent);
+	console.log ("childnodes: " + this.childNodes[0].textContent);
 	sensordetail_show(this.childNodes[0].textContent);
 };
 
@@ -361,7 +361,7 @@ function sensor_ctxmenu_Off (element, value) {
 //
 function sensor_server_setactive(name, value) {
 	var request = { command: "sensorSetActive", sensor: name, enabled: value };
-	debug ("send sensor active:" + name);
+	console.log ("send sensor active:" + name);
 	serverinout (request, serverinout_defaultCallback);
 };
 

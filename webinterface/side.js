@@ -11,7 +11,7 @@ function side_Display(type) {
 	var side_normal = document.getElementById("side_normalbuttons");
 	var btn = document.getElementById("cmd-none");
 	
-	debug ("side_display(" + type +")");
+	console.log ("side_display(" + type +")");
 	
 	if (type == SIDE_DISPLAY_EDITTRACK) {
 		side_normal.style.display = "none";

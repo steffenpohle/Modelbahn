@@ -10,7 +10,7 @@ var interfaces = [];
 function interface_Update(intdata) {
 	for (var i = 0; i < interfaces.length; i++) {
 		if (intdata.name == interfaces[i].name) {
-			debug ("Update Interface:" + interfaces[i].name + "(" + interfaces[i].host + ") with Interface:" + intdata.name + "(" + intdata.host + ") Flags:" + intdata.flags);
+			console.log ("Update Interface:" + interfaces[i].name + "(" + interfaces[i].host + ") with Interface:" + intdata.name + "(" + intdata.host + ") Flags:" + intdata.flags);
 			
 			if (!(intdata.flags & 0x0001)) sideBtnOnOffMode (3);		// not connected
 			else if ((intdata.flags & 0x0010)) sideBtnOnOffMode (3);	// programming mode
@@ -28,7 +28,7 @@ function interface_Update(intdata) {
 	}
 	
 	// not found add element
-	//debug ("Add Interface:" + intdata.name + "(" + intdata.host + ")");
+	//console.log ("Add Interface:" + intdata.name + "(" + intdata.host + ")");
 	interfaces.push ({
 			name: intdata.name, 
 			host: intdata.host,
@@ -80,10 +80,10 @@ function interface_server_Del(elm) {
 function intdetail_show(intname) {
 	var win = document.getElementById("intdetail");
 	
-	debug ("intdetail_show");
+	console.log ("intdetail_show");
 	
 	if (!win) {
-		debug ("intdetail_show create window");
+		console.log ("intdetail_show create window");
 		win = gWindowCreate("intdetail", "Interface", 400, 300, "			\
 		<div style=\"float: left\"> \
 		Interface Name: <input id=\"intdet_name\" style=\"width: 100\"> \
@@ -181,7 +181,7 @@ function intdetail_cb_next () {
 		if (i == cursel) intdetail_setData(interfaces[i]);
 	}
 	
-	// debug ("Cursel: " + cursel + " interfaces.lenght:" + interfaces.length);
+	// console.log ("Cursel: " + cursel + " interfaces.lenght:" + interfaces.length);
 };
 
 
@@ -204,7 +204,7 @@ function intdetail_cb_prev () {
 		if (i == cursel) intdetail_setData(interfaces[i]);
 	}
 	
-	// debug ("Cursel: " + cursel + " interfaces.lenght:" + interfaces.length);
+	// console.log ("Cursel: " + cursel + " interfaces.lenght:" + interfaces.length);
 };
 
 

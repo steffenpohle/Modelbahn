@@ -36,7 +36,7 @@ function block_Update(blockdata) {
 	}
 	
 	// not found add element
-	//debug ("Add Interface:" + intdata.name + "(" + intdata.host + ")");
+	//console.log ("Add Interface:" + intdata.name + "(" + intdata.host + ")");
 	blocks.push ({
 			name: blockdata.name, 
 			flags: blockdata.flags,
@@ -189,7 +189,7 @@ function block_server_Clear(blockname) {
 //
 function block_server_Off(blockname) {
 	var request = { command: "blockoff", block: blockname };
-	debug ("send BlockOff:" + blockname);
+	console.log ("send BlockOff:" + blockname);
 	serverinout (request, serverinout_defaultCallback);
 };
 
@@ -263,10 +263,10 @@ function blockdetail_show(name, create) {
 		</div> \
 		      \
 		";
-	debug ("blockdetail_show");
+	console.log ("blockdetail_show");
 	
 	if (!win) {
-		debug ("blockdetail_show create window");
+		console.log ("blockdetail_show create window");
 		win = gWindowCreate("blockdetail", "Block", 500, 400, innerHTML);
 
 		gAddEventListener("blockdet_CLOSE", 'click', blockdetail_cb_close);
@@ -340,7 +340,7 @@ function blockdetail_cb_next () {
 		if (i == cursel) blockdetail_setData(blocks[i]);
 	}
 	
-	// debug ("Cursel: " + cursel + " interfaces.lenght:" + interfaces.length);
+	// console.log ("Cursel: " + cursel + " interfaces.lenght:" + interfaces.length);
 };
 
 
@@ -363,7 +363,7 @@ function blockdetail_cb_prev () {
 		if (i == cursel) blockdetail_setData(blocks[i]);
 	}
 	
-	// debug ("Cursel: " + cursel + " interfaces.lenght:" + interfaces.length);
+	// console.log ("Cursel: " + cursel + " interfaces.lenght:" + interfaces.length);
 };
 
 
