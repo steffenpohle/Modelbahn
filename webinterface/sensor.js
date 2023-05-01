@@ -88,7 +88,6 @@ function sensor_IsActive(name) {
 
 
 
-
 function sensordetail_show(name, create) {
 	var win = document.getElementById("sensordetail");
 	
@@ -323,22 +322,28 @@ function sensorlist_cb_close () {
 // ***********************************************************************************************
 // ***********************************************************************************************
 // sensor contextmenu: show a context menu for the sensor
-//
+// this is only if the INTERFACE name is set tu DEBUG
 // ***********************************************************************************************
 // ***********************************************************************************************
 function sensor_contextmenu(name) {
     let innerhtml = "";
 
-    innerhtml = "<center>";
-    innerhtml += "<button id=\"contextbox_On\" type=\"button\">Set On</button><br>";
-    innerhtml += "<button id=\"contextbox_Off\" type=\"button\">Set Off</button><br>";
-    innerhtml += "<button id=\"contextbox_Close\" type=\"button\">Close</button></center>";
-
-	gContextmenuCreate(name, innerhtml);
-
-	gAddEventListener("contextbox_On", 'click', sensor_ctxmenu_On);
-	gAddEventListener("contextbox_Off", 'click', sensor_ctxmenu_Off);
-	gAddEventListener("contextbox_Close", 'click', gContextmenuClose);
+	for (var i = 0; i < sensors.length; i++) {
+		if (name == sensors[i].name) {
+			if (sensors[i].ifname == "DEBUG") {
+			    innerhtml = "<center>";
+			    innerhtml += "<button id=\"contextbox_On\" type=\"button\">Set On</button><br>";
+			    innerhtml += "<button id=\"contextbox_Off\" type=\"button\">Set Off</button><br>";
+			    innerhtml += "<button id=\"contextbox_Close\" type=\"button\">Close</button></center>";
+			
+				gContextmenuCreate(name, innerhtml);
+			
+				gAddEventListener("contextbox_On", 'click', sensor_ctxmenu_On);
+				gAddEventListener("contextbox_Off", 'click', sensor_ctxmenu_Off);
+				gAddEventListener("contextbox_Close", 'click', gContextmenuClose);
+			}
+		}
+	}
 };
 
 

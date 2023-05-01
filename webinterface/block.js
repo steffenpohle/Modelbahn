@@ -22,14 +22,15 @@ function block_Update(blockdata) {
 			blocks[i].name = blockdata.name;
 			blocks[i].flags = blockdata.flags;
 			blocks[i].lockedby = blockdata.lockedby;
-			blocks[i].sensor_stop_0 = blockdata.sensor_stop_0,
-			blocks[i].sensor_shortstop_0 = blockdata.sensor_shortstop_0,
-			blocks[i].sensor_slow_0 = blockdata.sensor_slow_0,
-			blocks[i].sensor_enter_0 = blockdata.sensor_enter_0,
-			blocks[i].sensor_stop_1 = blockdata.sensor_stop_1,
-			blocks[i].sensor_shortstop_1 = blockdata.sensor_shortstop_1,
-			blocks[i].sensor_slow_1 = blockdata.sensor_slow_1,
-			blocks[i].sensor_enter_1 = blockdata.sensor_enter_1,
+			blocks[i].sensor_stop_0 = blockdata.sensor_stop_0;
+			blocks[i].sensor_shortstop_0 = blockdata.sensor_shortstop_0;
+			blocks[i].sensor_slow_0 = blockdata.sensor_slow_0;
+			blocks[i].sensor_enter_0 = blockdata.sensor_enter_0;
+			blocks[i].sensor_stop_1 = blockdata.sensor_stop_1;
+			blocks[i].sensor_shortstop_1 = blockdata.sensor_shortstop_1;
+			blocks[i].sensor_slow_1 = blockdata.sensor_slow_1;
+			blocks[i].sensor_enter_1 = blockdata.sensor_enter_1;
+			blocks[i].secondblock = blockdata.secondblock;
 			blockdetail_setData(blocks[i]);
 			return;
 		}
@@ -48,7 +49,8 @@ function block_Update(blockdata) {
 			sensor_enter_1: blockdata.sensor_enter_1,
 			sensor_slow_1: blockdata.sensor_slow_1,
 			sensor_stop_1: blockdata.sensor_stop_1,
-			sensor_shortstop_1: blockdata.sensor_shortstop_1
+			sensor_shortstop_1: blockdata.sensor_shortstop_1,
+			secondblock: blockdata.secondblock
 	});
 };
 
@@ -232,8 +234,10 @@ function blockdetail_show(name, create) {
 		<td><label><input id=\"blockdet_flagstation\" type=\"checkbox\" value=\"\">Station</label></td> \
 		<td><label><input id=\"blockdet_flagsplitpos\" type=\"checkbox\" value=\"\">Splitpos</label></td> \
 		</tr><tr> \
-		<td></td> \
-        </tr></table> \
+		<td></td><td>second block:</td><td>";
+	innerHTML += "<input id=\"blockdet_secondblock\" style=\"width: 100\">";
+	innerHTML += " \
+		</tr></table> \
         \
         </td><td></td></tr></table> \
         <fieldset><legend>Automatic Mode</legend><table> \
@@ -390,6 +394,7 @@ function blockdetail_setData(elm) {
 	var sensor_stop_1 = document.getElementById("blockdet_sensor_stop_1");
 	var sensor_shortstop_1 = document.getElementById("blockdet_sensor_shortstop_1");
 	var lockedby = document.getElementById("blockdet_lockedby");
+	var secondblock = document.getElementById("blockdet_secondblock");
 
 	if (elm) {
 		if (name) name.value = elm.name;
@@ -410,6 +415,7 @@ function blockdetail_setData(elm) {
 		if (sensor_slow_1) sensor_slow_1.value = elm.sensor_slow_1;
 		if (sensor_stop_1) sensor_stop_1.value = elm.sensor_stop_1;
 		if (sensor_shortstop_1) sensor_shortstop_1.value = elm.sensor_shortstop_1;
+		if (secondblock) secondblock.value = elm.secondblock;
 		if (lockedby) lockedby.value = elm.lockedby;
 	}
 };
@@ -439,6 +445,7 @@ function blockdetail_getData() {
 	var sensor_slow_1 = document.getElementById("blockdet_sensor_slow_1");
 	var sensor_stop_1 = document.getElementById("blockdet_sensor_stop_1");
 	var sensor_shortstop_1 = document.getElementById("blockdet_sensor_shortstop_1");
+	var secondblock = document.getElementById("blockdet_secondblock");
 
 	if (name) res.name = name.value;
 
@@ -477,6 +484,8 @@ function blockdetail_getData() {
     if (sensor_slow_1) res.sensor_slow_1 = sensor_slow_1.value;
     if (sensor_stop_1) res.sensor_stop_1 = sensor_stop_1.value;
     if (sensor_shortstop_1) res.sensor_shortstop_1 = sensor_shortstop_1.value;
+	
+	if (secondblock) res.secondblock = secondblock.value;
 	
 	return res;
 };

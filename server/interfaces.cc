@@ -201,10 +201,21 @@ void Interfaces::SetTurnout(Turnout *t, int active, int motoractive) {
 	LockThread();
 	debug (0, "%s:%d Interfaces::SetTurnout Name:%s active:%d Output%d", __FILE__, __LINE__, t->name, active, motoractive);
 
-	for (i = 0; i < max; i++) if (interfaces[i] != NULL) {
-		if (!interfaces[i]->IsConnected()) interfaces[i]->Connect();
-		if (strncmp(t->ifname, interfaces[i]->name, REFERENCENAME_LEN) == 0)
-			interfaces[i]->SetTurnout(t, active, motoractive);
+	//
+	// if the interfacename is debug ... simulate a change in the turnout
+	//
+	if (strncmp(t->ifname, "DEBUG", REFERENCENAME_LEN) == 0) {
+		if (active) 	t->flags |= TURNOUT_F_ACTIVE;
+		else			t->flags &= ~TURNOUT_F_ACTIVE;
+
+		server->TurnoutAddrMode(t->ifname, t->addr, active);
+	}
+	else {
+		for (i = 0; i < max; i++) if (interfaces[i] != NULL) {
+			if (!interfaces[i]->IsConnected()) interfaces[i]->Connect();
+			if (strncmp(t->ifname, interfaces[i]->name, REFERENCENAME_LEN) == 0)
+				interfaces[i]->SetTurnout(t, active, motoractive);
+		}
 	}
 
 	UnLockThread();

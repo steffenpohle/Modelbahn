@@ -74,7 +74,6 @@ struct s_findway_data {
 	int oldx;
 	int oldy;
 	int oldenterfrom;
-	int parma;
 	string way;
 };
 
@@ -100,6 +99,8 @@ class Railways {
 		void _New (int w, int h);
 		void DebugPrintFindWay(struct s_findway_map *fw);
 		int _FindReference(int *x, int *y, string name);
+		int _SplitBlockIsFreeAndAllowed(string loconame, int locoflags, string block);
+		int _NextPosIsValid(string loconame, int locoflags, struct s_findway_data *fwd);
 	public:
 
 		Railways();

@@ -110,6 +110,7 @@ Block Blocks::GetBlockFromJSON(JSONParse *j) {
 	string s;
 
 	bl.name[0] = 0;
+	bl.secondblock[0] = 0;
 	bl.flags = 0;
 	bl.lockedby[0] = 0;
 
@@ -150,6 +151,7 @@ Block Blocks::GetBlockFromJSON(JSONParse *j) {
 	s = "";	if (j->GetValue("sensor_stop_1", &s)) strncpy (bl.s_stop[1], s.c_str(), REFERENCENAME_LEN);
 	s = "";	if (j->GetValue("sensor_shortstop_0", &s)) strncpy (bl.s_shortstop[0], s.c_str(), REFERENCENAME_LEN);
 	s = "";	if (j->GetValue("sensor_shortstop_1", &s)) strncpy (bl.s_shortstop[1], s.c_str(), REFERENCENAME_LEN);
+	s = "";	if (j->GetValue("secondblock", &s)) strncpy (bl.secondblock, s.c_str(), REFERENCENAME_LEN);
 
 	printf ("%s:%d block: %s flags: %d\n", __FILE__, __LINE__, bl.name, bl.flags);
 	return bl;
@@ -296,6 +298,22 @@ string Blocks::GetLockedby (string blname) {
 
 	return "";
 };
+
+
+string Blocks::GetSecondBlock(string block) {
+	Block *bl = NULL;
+	string sb;
+
+	Lock();
+	if ((bl = FindBlock(block)) != NULL) {
+		sb = bl->secondblock;
+		UnLock();
+		return sb;
+	}
+	UnLock();
+
+	return "";
+}
 
 
 Block* Blocks::FindBlock(string name) {

@@ -94,6 +94,7 @@ class Blocks {
 		string GetSensorStop (int direction, string blname);
 		string GetSensorShortStop (int direction, string blname);
 		int GetFlags  (string blname);
+		string GetSecondBlock(string block);
 
 		int SetLockedby (string blname, string lockedby, int lock_onoff);
 		string GetLockedby (string blname);
