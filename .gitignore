@@ -17,4 +17,8 @@ z21emu/z21emu
 *.bin
 track.json
 track.json.backup.*
-
+Modelbahn.anjuta
+*.track.json
+Backup/
+.anjuta_sym_db.db
+.anjuta/

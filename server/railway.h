@@ -101,6 +101,7 @@ class Railways {
 		int _FindReference(int *x, int *y, string name);
 		int _SplitBlockIsFreeAndAllowed(string loconame, int locoflags, string block);
 		int _NextPosIsValid(string loconame, int locoflags, struct s_findway_data *fwd);
+		string GetDestBlock(int locoflags, string blockend);
 	public:
 
 		Railways();
