@@ -229,6 +229,8 @@ void Interfaces::SetLocoSpeed(Locomotive *l, int speed) {
 	int i;
 	int step = 0, maxstep = 0;
 
+	debug (0, "Interfaces::SetLocoSpeed Loco:'%s' Speed:%d", l->name, speed);
+
 	switch(l->stepcode) {
 		case LOCO_INT_DCC14: maxstep = 14; break;
 		case LOCO_INT_DCC28: maxstep = 28; break;
@@ -256,6 +258,8 @@ void Interfaces::SetLocoSpeed(Locomotive *l, int speed) {
 
 void Interfaces::SetLocoFunction(Locomotive *l, int func, int value) {
 	int i;
+
+	debug (0, "Interfaces::SetLocoFunction Loco:'%s' Function:%d Value:%d", l->name, func, value);
 
 	LockThread();
 

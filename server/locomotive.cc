@@ -830,7 +830,7 @@ int Locomotives::Loop() {
 					else if (server->railways.FindWay(loco->blockassign, loco->blockdest, loco->name, &way)) {
 						// try to lock way.
 						size_t pos;
-
+						debug (0, "Locomotives::Loop %s:%d Found Way:%s", __FILE__, __LINE__, way.c_str());
 						if ((pos = way.find(",b:", 1)) != string::npos) {
 							strncpy (loco->blocknext, way.substr(pos+3,string::npos).c_str(), REFERENCENAME_LEN);
 							strncpy (loco->auto_way, way.c_str(), WAYDATA_LEN);
@@ -866,11 +866,12 @@ int Locomotives::Loop() {
 				// between the commands. All turnouts will get a SetWay command in case some turnout was set 
 				// manualy without feedback to the server.
 				//
-				block = loco->blocknext+2;
+				block = ((string)(loco->blocknext+2)).substr(0, ((string)(loco->blocknext+2)).find(","));
 
 				if (loco->auto_timenext.tv_sec == 0 || timer_get(&loco->auto_timenext) > LOCO_TO_TURNOUT) {
 					if (AutoCheckWaySingleStep(loco->auto_way, loco->name, &loco->auto_data) == 1) {
 						// all turnouts are set, start the train.
+						debug (0, "* Locomotive '%s' Way Locked Start", loco->name);
 						if ((loco->flags & LOCO_F_CARGO) ||
 							(server->blocks.GetFlags(block) & BLOCK_F_SPEEDLIMIT))
 															SetSpeed(loco->name, reverse * loco->vmid);
@@ -882,12 +883,11 @@ int Locomotives::Loop() {
 			}
 
 			else if (loco->auto_onroute == LOCO_OR_ONTHEWAY) {
+				// FIXME: move this code to the block class -> we will need a better code for multiple sensors
 				//
 				// the train is on the way, check for entering the block.
 				//
-
-				// FIXME: move this code to the block class -> we will need a better code for multiple sensors
-				block = loco->blocknext+2;
+				block = ((string)(loco->blocknext+2)).substr(0, ((string)(loco->blocknext+2)).find(","));
 
 				if (loco->blocknext[0] == '-')	dir_reverse = 1;
 				else							dir_reverse = 0;
@@ -896,6 +896,7 @@ int Locomotives::Loop() {
 				s_stop = server->blocks.GetSensorStop(dir_reverse, block);
 				s_slow = server->blocks.GetSensorSlow(dir_reverse, block);
 				s_enter = server->blocks.GetSensorEnter(dir_reverse, block);
+
 				if (    server->sensors.GetActive(s_enter) == 1 || server->sensors.GetActive(s_stop) == 1 ||
 					    server->sensors.GetActive(s_slow) == 1 ||  server->sensors.GetActive(s_shortstop) == 1) {   // entering block?
 
@@ -904,6 +905,7 @@ int Locomotives::Loop() {
 					debug (0, "* %s,%d      Sensor      Slow    '%s' = %d", __FILE__, __LINE__, s_slow.c_str(), server->sensors.GetActive(s_slow));
 					debug (0, "* %s,%d      Sensor      Sh.Stop '%s' = %d", __FILE__, __LINE__, s_shortstop.c_str(), server->sensors.GetActive(s_shortstop));
 					debug (0, "* %s,%d      Sensor      Stop    '%s' = %d", __FILE__, __LINE__, s_stop.c_str(), server->sensors.GetActive(s_stop));
+
 					// unlock old assigned block
 					if (loco->blockassign[0] != 0) 	server->blocks.SetLockedby((string)(loco->blockassign+2), loco->name, 0);
 
@@ -985,9 +987,10 @@ int Locomotives::Loop() {
 			}
 
 			else if (loco->auto_onroute == LOCO_OR_ENTERBLOCKSTOP) {
-				// check enter block
-
-				block = loco->blockassign+2;
+				//
+				// check if the train is in its stop position
+				//
+				block = ((string)(loco->blocknext+2)).substr(0, ((string)(loco->blocknext+2)).find(","));
 
 				if (loco->blockassign[0] == '-')	dir_reverse = 1;
 				else								dir_reverse = 0;
@@ -1024,7 +1027,7 @@ int Locomotives::Loop() {
 						timer_start(&loco->auto_timenext);
 				}
 
-				block = loco->blockassign+2;
+				block = ((string)(loco->blocknext+2)).substr(0, ((string)(loco->blocknext+2)).find(","));
 				if (loco->blockassign[0] == '-')	dir_reverse = 1;
 				else								dir_reverse = 0;
 
