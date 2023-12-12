@@ -56,6 +56,7 @@ struct s_Locomotive {
 	int speed;							// current speed
 	int64_t func;						// function enabled ... light...
 	char blockassign[REFERENCENAME_LEN];		// currently assigned block [+BLOCKREFNAME ... -BLOCKREFNAME]
+	char blockassignsplit[REFERENCENAME_LEN];	// if assigned block is a split block, save full way.
 	char blocknext[REFERENCENAME_LEN];			// next block to go to
 	char blockprev[REFERENCENAME_LEN];			// prev block (mostly assigned block
 	char blockdest[REFERENCENAME_LEN];			// destination block
@@ -83,7 +84,12 @@ class Locomotives {
 		JSONParse _GetJSON(int idx);
 		int SchedulerNextStep(Locomotive *loc);			// automode, calculate next step
 		void SendUpdate(Locomotive *loc);
-
+		int Loco_SearchAndLock(Locomotive *loco);
+		int Loco_PrepareWay(Locomotive *loco);
+		int Loco_OnRoute(Locomotive *loco);
+		int Loco_BlockEnterStop(Locomotive *loco);
+		int Loco_BlockEnterNext(Locomotive *loco);
+		int Loco_BlockStopWait(Locomotive *loco);
 	public:
 		Locomotives();
 		~Locomotives();

@@ -512,8 +512,10 @@ string Railways::GetDestBlock(int locoflags, string blockend) {
 		block = blockend;
 	}
 
-	debug (0, "Railway::GetDestBlock Final split:%d blockend:%s"
+	debug (0, "Railway::GetDestBlock Final split:%d loco short:%d blockend:%s -> block:%s"
 						, (block_f & BLOCK_F_SPLIT) ? 1 : 0
+						, (locoflags & LOCO_F_SHORTTRAIN) ? 1: 0
+						, blockend.c_str()
 						, block.c_str());
 
 	return block;
@@ -621,7 +623,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 	// this will be done in respect of lockedby blocks and ways.
 	//
 	while ((fd_list.size() > 0 || fd_pos.enterfrom >= 0) && found == 0) {
-		// DebugPrintFindWay(fd_data);
+	    // DebugPrintFindWay(fd_data);
 		if (fd_pos.enterfrom < 0) {
 			std::list<struct s_findway_data>::iterator iter;
 
@@ -1102,6 +1104,7 @@ int Railways::FindRandomWay(string blockstart, string lockedfor, string *next) {
 
 /*
  * try to lock or unlock the way for the loco(lockedby)
+ * this lock will only go from one to the next block.
  * Will also do the check for long trains and split blocks.
  */
 int Railways::LockWay (string way, string lockedby, int lockonoff) {
@@ -1111,12 +1114,13 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 	struct s_findway_data start;
 	struct s_findway_data end;
 	struct s_findway_data pos;
-	string startblock, endblock, endblock2;
+	string startblock, startblock2, endblock, endblock2;
 	Railway *r;
 	int finished = 0;
 	JSONParse jp;
 	int locoflags = 0;
-	int blockflags = 0;
+	int blockendflags = 0;
+	int blockstartflags = 0;
 
 	debug (0, "* LockWay Way:'%s'  for '%s'    lockonoff:%d", way.c_str(), lockedby.c_str(), lockonoff);
 
@@ -1128,7 +1132,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 	if ((pos2 = way.find(",", pos1+1)) == string::npos) return 0;
 	startblock = way.substr (pos1+2, pos2-pos1-2);
 
-	if ((pos1 = way.rfind(",b:")) == string::npos) return 0;
+	if ((pos1 = way.find(",b:",pos2)) == string::npos) return 0;
 	if ((pos2 = way.find(",", pos1+1)) == string::npos) endblock = way.substr (pos1+3, pos2);
 	else endblock = way.substr (pos1+3, pos2-pos1-3);
 
@@ -1136,13 +1140,16 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 	// take care of split blocks and long trains.
 	// if the second block is not needed endblock2 will remain empty
 	locoflags = server->locomotives.GetFlags(lockedby);
-	blockflags = server->blocks.GetFlags(endblock.substr(2, string::npos));
-	if (!(locoflags & LOCO_F_SHORTTRAIN) && (blockflags & BLOCK_F_SPLIT))
+	blockendflags = server->blocks.GetFlags(endblock.substr(2, string::npos));
+	if (!(locoflags & LOCO_F_SHORTTRAIN) && (blockendflags & BLOCK_F_SPLIT))
 		endblock2 = server->blocks.GetSecondBlock(endblock.substr(2, string::npos));
 	else endblock2 = "";
-	debug (0, "%s:%d LockWay Way: '%s' Startblock: '%s' Endblock: '%s' Endblock2: '%s'", __FILE__, __LINE__, way.c_str(),
-			startblock.c_str(), endblock.c_str(), endblock2.c_str());
-
+	blockstartflags = server->blocks.GetFlags(startblock.substr(2, string::npos));
+	if (!(locoflags & LOCO_F_SHORTTRAIN) && (blockstartflags & BLOCK_F_SPLIT))
+		startblock2 = server->blocks.GetSecondBlock(startblock.substr(2, string::npos));
+	else startblock2 = "";
+	debug (0, "%s:%d LockWay Way: '%s' Startblock: '%s' Startblock2: '%s' Endblock: '%s' Endblock2: '%s'", __FILE__, __LINE__, way.c_str(),
+			startblock.c_str(), startblock2.c_str(), endblock.c_str(), endblock2.c_str());
 
 	//
 	// find start position
@@ -1181,7 +1188,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 		return 0;
 	}
 
-	printf ("%s:%d  LockWay Way:'%s'  start [%d,%d -> %d]   to [%d,%d -> %d]  LockenOnOff:%d\n", __FILE__, __LINE__, way.c_str(),
+	printf ("%s:%d  LockWay Way:'%s'  start [%d,%d -> %d]   to [%d,%d -> %d]  LockOnOff:%d\n", __FILE__, __LINE__, way.c_str(),
 				start.x, start.y, start.enterfrom, end.x, end.y, end.enterfrom, lockonoff);
 
 	//
@@ -1198,7 +1205,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 	finished = 0;
 	do {
 		r = &railways[GetRIdx(pos.x, pos.y)];
-		printf ("LockWay Position [%d,%d] Name:%s   LockedBy:'%s'\n", pos.x, pos.y, r->name, r->lockedby);
+		debug (0, "LockWay Position [%d,%d] Name:%s   LockedBy:'%s'", pos.x, pos.y, r->name, r->lockedby);
 
 		// check if railway is free or locked by me
 		if (r->lockedby[0] != 0 && lockedby.compare(r->lockedby) != 0 && !(lockonoff == 0 && pos.x == start.x && pos.y == start.y && r->type == RAILWAY_BLOCK)) {
@@ -1207,7 +1214,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 			return 0;
 		}
 
-		// do lock start and endpoint... unlock only start
+		// lock start and endpoint... unlock only start
 		if ((pos.x == end.x && pos.y == end.y) || (r->type == RAILWAY_BLOCK &&
 				((endblock.compare(r->name) == 0) ||
 				 (endblock2.length() > 0 && endblock2.compare(r->name) == 0)))) {
@@ -1245,12 +1252,24 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 			break;
 		}
 
-		if ((pos.x == end.x && pos.y == end.y) ||
-				(lockonoff == 0 &&
-					((endblock.compare(r->name) == 0) ||
-					 (endblock2.length() > 0 && endblock2.compare(r->name) == 0)))) {
-				finished = 1;
-				break;
+		//
+		// to prevent unlocking split blocks on enter, check if the start and the end are different blocks.
+		// ignore this if startblock and endblock are the same split block.
+		if (locoflags & LOCO_F_SHORTTRAIN) {
+			if (pos.x == end.x && pos.y == end.y) {
+					finished = 1;
+					break;
+			}
+		}
+		else {
+			// freeing way on stop: abort if block is part of the split endblock
+			if ((pos.x == end.x && pos.y == end.y) ||
+					(lockonoff == 0 && (endblock.compare(startblock.substr(0,2) + startblock2) != 0) &&
+						((endblock.compare(r->name) == 0) ||
+						 (endblock2.length() > 0 && endblock2.compare(r->name) == 0)))) {
+					finished = 1;
+					break;
+			}
 		}
 
 		// go to next position
