@@ -380,59 +380,126 @@ int Blocks::GetFlags  (string blname) {
 };
 
 
-string Blocks::GetSensorEnter (int direction, string blname) {
+
+/*
+ * return a pointer to the blockdata in case of split blocks also return the second block
+ */
+int Blocks::GetBlocksPtr (string blname, Block **b1, Block **b2) {
+	int i;
+
+	(*b1) = NULL;
+	(*b2) = NULL;
+
+	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
+		(*b1) = &blocks[i];
+	}
+
+	if ((*b1) == NULL) {
+		debug (0, "Blocks::%s Could not find block: %s", __FUNCTION__, blname.c_str());
+		return 0;
+	}
+	
+	if ((*b1)->flags & BLOCK_F_SPLIT) {
+		for (i = 0; i < max; i++) if (strcmp ((*b1)->secondblock, blocks[i].name) == 0) {
+			(*b2) = &blocks[i];
+		}
+		if ((*b2) == NULL) {
+			debug (0, "Blocks::%s Could not find second block: %s", __FUNCTION__, (*b1)->secondblock);
+			return 0;
+		}
+	}
+	return 1;
+}
+
+
+string Blocks::GetSensorEnter (int direction, string blname, int locoflags) {
 	string res = "";
-	int i;
 	JSONParse jp;
+	Block *b1 = NULL;
+	Block *b2 = NULL;
 
 	Lock();
-	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
-		res = blocks[i].s_enter[direction];
+	if (!GetBlocksPtr(blname, &b1, &b2)) return res;
+
+	if (!(locoflags & LOCO_F_SHORTTRAIN) && (b1->flags & BLOCK_F_SPLIT)) {
+		if (direction == 0) {
+			if (b1->flags & BLOCK_F_SPLITPOS) res = b1->s_enter[direction];
+			else							  res = b2->s_enter[direction];
+		}
+		else {
+			if (b1->flags & BLOCK_F_SPLITPOS) res = b2->s_enter[direction];
+			else							  res = b1->s_enter[direction];
+		}
 	}
+
+	if (res.length() == 0) {
+		res = b1->s_enter[direction];
+	}
+
 	UnLock();
 	return res;
 };
 
 
-string Blocks::GetSensorSlow (int direction, string blname) {
-	std::string res = "";
-	int i;
-	JSONParse jp;
-
-	Lock();
-	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
-		res = blocks[i].s_slow[direction];
-	}
-	UnLock();
-	return res;
-};
-
-
-string Blocks::GetSensorStop (int direction, string blname) {
+string Blocks::GetSensorSlow (int direction, string blname, int locoflags) {
 	string res = "";
-	int i;
 	JSONParse jp;
+	Block *b1 = NULL;
+	Block *b2 = NULL;
 
 	Lock();
-	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
-		res = blocks[i].s_stop[direction];
+	if (!GetBlocksPtr(blname, &b1, &b2)) return res;
+
+	if (!(locoflags & LOCO_F_SHORTTRAIN) && (b1->flags & BLOCK_F_SPLIT)) {
+		if (direction == 0) {
+			if (b1->flags & BLOCK_F_SPLITPOS) res = b2->s_slow[direction];
+			else							  res = b1->s_slow[direction];
+		}
+		else {
+			if (b1->flags & BLOCK_F_SPLITPOS) res = b1->s_slow[direction];
+			else							  res = b2->s_slow[direction];
+		}
 	}
+	if (res.length() == 0) {
+		res = b1->s_slow[direction];
+	}
+
+	if (res.length() == 0) {
+		res = b1->s_enter[direction];
+	}
+
 	UnLock();
 	return res;
 };
 
 
-string Blocks::GetSensorShortStop (int direction, string blname) {
+string Blocks::GetSensorStop (int direction, string blname, int locoflags) {
 	string res = "";
-	int i;
 	JSONParse jp;
-
+	Block *b1 = NULL;
+	Block *b2 = NULL;
+	
 	Lock();
-	for (i = 0; i < max; i++) if (blname.compare(blocks[i].name) == 0) {
-		res = blocks[i].s_shortstop[direction];
+	if (!GetBlocksPtr(blname, &b1, &b2)) return res;
+
+	if ((locoflags & LOCO_F_SHORTTRAIN) && b1->s_shortstop[direction][0] != 0)
+			res = b1->s_shortstop[direction];
+
+	if (!(locoflags & LOCO_F_SHORTTRAIN) && (b1->flags & BLOCK_F_SPLIT)) {
+		if (direction == 0) {
+			if (b1->flags & BLOCK_F_SPLITPOS) res = b2->s_stop[direction];
+			else							  res = b1->s_stop[direction];
+		}
+		else {
+			if (b1->flags & BLOCK_F_SPLITPOS) res = b1->s_stop[direction];
+			else							  res = b2->s_stop[direction];
+		}
 	}
+	if (res.length() == 0) {
+		res = b1->s_stop[direction];
+	}
+
 	UnLock();
 	return res;
 };
-
 

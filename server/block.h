@@ -72,6 +72,7 @@ class Blocks {
 
 		int last_blockidx;		// to speed up things
 		Block* FindBlock(string name);
+		int GetBlocksPtr(string blname, Block **b1, Block **b2);
 	public:
 		Blocks();
 		~Blocks();
@@ -89,10 +90,9 @@ class Blocks {
 		int SetOff(string blname);
 		int IsOff(string blname);
 
-		string GetSensorEnter (int direction, string blname);
-		string GetSensorSlow (int direction, string blname);
-		string GetSensorStop (int direction, string blname);
-		string GetSensorShortStop (int direction, string blname);
+		string GetSensorEnter (int direction, string blname, int locoflags);
+		string GetSensorSlow (int direction, string blname, int locoflags);
+		string GetSensorStop (int direction, string blname, int locoflags);
 		int GetFlags  (string blname);
 		string GetSecondBlock(string block);
 
