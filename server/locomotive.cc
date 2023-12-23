@@ -303,8 +303,6 @@ int Locomotives::SetDestination (string name, string block, int direction) {
 	for (i = 0; i < max; i++) if (locomotives[i].name[0] != 0)
 		if (name.compare(locomotives[i].name) == 0) {
 
-			debug (0, "Locomotives::SetDestination (Name:%s Block:%s Direction:%d)", name.c_str(), block.c_str(), direction);
-
 			blflags = server->blocks.GetFlags(block);
 			if ((blflags & BLOCK_F_SHORT) && !(locomotives[i].flags & LOCO_F_SHORTTRAIN) && !(blflags & BLOCK_F_SPLIT)) break;
 			if ((blflags & BLOCK_F_ENDSTATION) && !(locomotives[i].flags & LOCO_F_CANREVERSE)) break;
@@ -313,6 +311,21 @@ int Locomotives::SetDestination (string name, string block, int direction) {
 
 			if (direction)	snprintf (locomotives[i].blockdest, REFERENCENAME_LEN, "-:%s", block.c_str());
 			else			snprintf (locomotives[i].blockdest, REFERENCENAME_LEN, "+:%s", block.c_str());
+
+			//
+			// check if it is a split block and a long train
+			if (!(locomotives[i].flags & LOCO_F_SHORTTRAIN) && (blflags & BLOCK_F_SPLIT)) {
+				if ((locomotives[i].blockdest[0] == '+' && (blflags & BLOCK_F_SPLITPOS)) ||
+					(locomotives[i].blockdest[0] == '-' && !(blflags & BLOCK_F_SPLITPOS))	) {
+					strncpy (locomotives[i].blockdest+2
+							, server->blocks.GetSecondBlock(locomotives[i].blockdest+2).c_str()
+							, REFERENCENAME_LEN-2);
+				}
+			}
+
+			debug (0, "Locomotives::SetDestination (Name:%s Block:%s Direction:%d) -> Final:%s"
+					, name.c_str(), block.c_str(), direction, locomotives[i].blockdest);
+
 			break;
 		}
 	UnLock();
@@ -738,7 +751,6 @@ void::Locomotives::SendUpdate (Locomotive *loc) {
 int Locomotives::Loco_SearchAndLock(Locomotive *loco) {
 	string way;
 
-
 	//
 	// try to find and prepare(lock) a new way.
 	// nothing found check if we can reverse direction, this will be done only
@@ -851,6 +863,7 @@ int Locomotives::Loco_OnRoute(Locomotive *loco) {
 	int dir_reverse = 0;
 	char *tmpc = NULL;
 	string way;
+	int blockflags;
 
 	// FIXME: move this code to the block class -> we will need a better code for multiple sensors
 	//
@@ -878,21 +891,30 @@ int Locomotives::Loco_OnRoute(Locomotive *loco) {
 		// assignment <-- next, the assignment has to be checked
 		// against long trains and split blocks
 		// check if we need to clear dest
+
 		strncpy (loco->blockprev, loco->blockassign, REFERENCENAME_LEN);
 		tmpc = strstr (loco->blocknext, ",b:");
-		if (tmpc) 	{
-			strncpy (loco->blockassign, tmpc+3, REFERENCENAME_LEN);
-			strncpy (loco->blockassignsplit, loco->blocknext, REFERENCENAME_LEN);
+		if (tmpc)	strncpy (loco->blockassign, tmpc+3, REFERENCENAME_LEN);
+		else		strncpy (loco->blockassign, loco->blocknext, REFERENCENAME_LEN);
+
+		//
+		// check if it is a split block and a long train
+		blockflags = server->blocks.GetFlags(loco->blockassign+2);
+		if (!(loco->flags & LOCO_F_SHORTTRAIN) && (blockflags & BLOCK_F_SPLIT)) {
+			if ((loco->blockassign[0] == '+' && (blockflags & BLOCK_F_SPLITPOS)) ||
+				(loco->blockassign[0] == '-' && !(blockflags & BLOCK_F_SPLITPOS))	) {
+				strncpy (loco->blockassign+2
+						, server->blocks.GetSecondBlock(loco->blockassign+2).c_str()
+						, REFERENCENAME_LEN-2);
+			}
 		}
-		else {
-			strncpy (loco->blockassign, loco->blocknext, REFERENCENAME_LEN);
-			loco->blockassignsplit[0] = 0;
-		}
+
 		strncpy (loco->auto_wayold, loco->auto_way, WAYDATA_LEN);
 		loco->auto_way[0] = 0;
 		loco->blocknext[0] = 0;
-		debug (0, "Locomotive::Loop Loco:'%s' Prev:'%s' Assign:'%s' AssignSplit:'%s' Next:'%s'",
-				loco->name, loco->blockprev, loco->blockassign, loco->blockassignsplit, loco->blocknext);
+
+		debug (0, "Locomotive::Loco_OnRoute Loco:'%s' Prev:'%s' Assign:'%s' Next:'%s'",
+				loco->name, loco->blockprev, loco->blockassign, loco->blocknext);
 
 		//
 		if (Loco_SearchAndLock(loco) == 1) {
@@ -1045,9 +1067,9 @@ int Locomotives::Loop() {
 			//
 			// only in automate do anything alone
 			//
-			debug (0, "* Locomotives::Loop (%s:%d) Loco:%s auto_onroute:%d assign:'%s' assignsplit:'%s' next:'%s' prev:'%s' dest:'%s' way:'%s' wayold:'%s'"
-					, __FILE__, __LINE__, loco->name, loco->auto_onroute, loco->blockassign, loco->blockassignsplit
-					, loco->blocknext, loco->blockprev, loco->blockdest, loco->auto_way, loco->auto_wayold);
+//			debug (0, "* Locomotives::Loop (%s:%d) Loco:%s auto_onroute:%d assign:'%s' next:'%s' prev:'%s' dest:'%s' way:'%s' wayold:'%s'"
+//					, __FILE__, __LINE__, loco->name, loco->auto_onroute, loco->blockassign
+//					, loco->blocknext, loco->blockprev, loco->blockdest, loco->auto_way, loco->auto_wayold);
 
 			if (loco->blockassign[0] == 0) {
 				debug (0, "%s:%d Locomotive [%s] not assigned to any block. Set Mode to Man", __FILE__, __LINE__, loco->name);
