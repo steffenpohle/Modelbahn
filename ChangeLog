@@ -1,3 +1,7 @@
+2023-12-27:
+- split blocks do work.
+- fixed issues with the way finding routine
+
 2023-05-01:
 - another work on the split blocks. long trains wont go into split blocks. Some final 
   checks are still needed to implement.

@@ -711,7 +711,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 					}
 				}
 
-				if (found == 0 || !_NextPosIsValid(lockedfor, locoflags, &fd_pos)) {
+				if (conector_found == 0 || !_NextPosIsValid(lockedfor, locoflags, &fd_pos)) {
 					fd_pos.enterfrom = -1;
 					fd_pos.x = -1;
 					fd_pos.y = -1;

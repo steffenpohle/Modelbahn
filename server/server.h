@@ -168,6 +168,7 @@ public:
 	int LocomotiveSetAuto(string name) { return locomotives.SetModeAuto(name); };
 	int LocomotiveSetAutoMan(string name) { return locomotives.SetModeAutoMan(name); };
 	int LocomotiveSetAutoRand(string name) { return locomotives.SetModeAutoRand(name); };
+	int LocomotiveSetAutoShed(string name) { return locomotives.SetModeAutoShed(name); };
 	int LocomotiveTest(string name) { return locomotives.Test(name); };
 
 	/////////////////////////////////////////

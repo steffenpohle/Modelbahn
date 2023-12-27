@@ -10,8 +10,9 @@
 #define LOCO_F_CANREVERSE	0x0020
 #define LOCO_F_SHORTTRAIN	0x0040
 #define LOCO_F_AUTO			0x0100
-#define LOCO_F_RANDOM		0x0200
-#define LOCO_F_AUTOSTOP		0x0400
+#define LOCO_F_AUTOSHED		0x0200
+#define LOCO_F_AUTORANDOM	0x0400
+#define LOCO_F_AUTOSTOP		0x0800
 
 #define LOCO_TO_TURNOUT		(50+TURNOUT_DEFAULT_ACTIVETIMEOUT)
 #define LOCO_TO_TRYAGAIN    (1000)
@@ -106,6 +107,7 @@ class Locomotives {
 		int SetModeAutoMan(string name);
 		int SetModeAuto(string name);
 		int SetModeAutoRand(string name);
+		int SetModeAutoShed(string name);
 		int SetSpeedFromBus (string ifname, int addr, int speed);
 		int SetFunctionFromBus (string ifname, int addr, int func);
 		int SetDestination (string name, string block, int direction);

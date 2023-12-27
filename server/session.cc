@@ -148,6 +148,9 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		else if (command.compare("locomotivesetautorand") == 0) {
 			SetJSONLocoAutoRand(jin);
 		}
+		else if (command.compare("locomotivesetautoshed") == 0) {
+			SetJSONLocoAutoShed(jin);
+		}
 		else if (command.compare("locomotivereset") == 0) {
 			SetJSONLocoReset(jin);
 		}
@@ -609,6 +612,21 @@ void Session::SetJSONLocoAutoRand(JSONParse *jp) {
 
 	server->LockThread();
 	server->LocomotiveSetAutoRand(loco);
+	jout.Clear();
+	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
+	if (network) network->ChangeListPushToAll(jout.ToString());
+	server->UnLockThread();
+};
+
+
+void Session::SetJSONLocoAutoShed(JSONParse *jp) {
+	string loco;
+	JSONParse jout;
+
+	jp->GetValue("locomotive", &loco);
+
+	server->LockThread();
+	server->LocomotiveSetAutoShed(loco);
 	jout.Clear();
 	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
 	if (network) network->ChangeListPushToAll(jout.ToString());
