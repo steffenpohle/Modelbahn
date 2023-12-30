@@ -772,12 +772,18 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 	if (found == 0) *next = "";
 	else {
 		//
+		// do final checks:
+		//
+
+		//
 		// check if way found a block.
 		size_t npos;
 		if ((npos = next->rfind(",b:")) != string::npos)
 			*next = next->substr(0, next->find(",", npos+1));
 		else 	// nothing found?
 			*next = "";
+
+		if (!FindWayCheckIfNoDoubleTurnouts (next)) *next = "";
 	}
 	UnLock();
 
@@ -787,6 +793,23 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 
 	return found;
 };
+
+
+int Railways::FindWayCheckIfNoDoubleTurnouts (string *way) {
+	size_t pos1, pos2;			// block positions
+	size_t tp1, tp2;			// turnouts
+
+	for (pos1 = 0, pos2 = way->find(",b:"); pos2 != string::npos; pos1 = pos2, pos2 = way->find(",b:", pos1+1)) {
+		tp1 = pos1;
+		for (tp1 = way->find(",t:", tp1+1); tp1 != string::npos; tp1 = way->find(",t:", tp1+1)) {
+			tp2 = way->find (way->substr(tp1, way->find(":", tp1+4)-tp1), tp1+1);
+			if (tp2 == string::npos) continue;	// not found
+			if (tp2 < pos2) return 0;			// found ... return 0
+		}
+	}
+
+	return 1;
+}
 
 
 /*

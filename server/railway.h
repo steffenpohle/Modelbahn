@@ -129,6 +129,7 @@ class Railways {
 
 		int FindReference(int *x, int *y, string name);
 		int FindWay(string blockstart, string blockend, string lockedfor, string *next);
+		int FindWayCheckIfNoDoubleTurnouts (string *next);
 		int FindRandomWay(string blockstart, string lockedfor, string *next);
 		int LockWay (string way, string lockedby, int lockonoff);
 		int LockWay (string way, string lockedby) { return LockWay(way, lockedby, 1); };
