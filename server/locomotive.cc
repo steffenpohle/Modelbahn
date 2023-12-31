@@ -362,7 +362,8 @@ int Locomotives::SetAssign (string name, string block, int direction) {
 	UnLock();
 
 	if (i < max && i >=0) {
-		while (server->railways.FindReference(&x, &y, block)) {
+		int cnt = 0;
+		while (server->railways.FindReference(&x, &y, block, (cnt++))) {
 			string bl = server->blocks.GetLockedby(block);
 			if(bl.length() == 0 || bl.compare(name) == 0) {
 				server->blocks.SetLockedby(block, name, 1);
@@ -700,20 +701,25 @@ int Locomotives::SchedulerNextStep(Locomotive *loc) {
 
 //
 // with each call only check one single step of the way, if we have to
-// turn a turnout try to do it and return 0
-// if everything is set up till the destination block return 1
+// turn a turnout try to do it and return 0.
+// if everything is set up till the destination (next) block return 1
+// to speed things up: we only prepare ways wich we have locked already
 //
 int Locomotives::AutoCheckWaySingleStep(string way, string locname, int *data) {
 	int res = 0;
 	size_t pos1;
 	size_t curpos;
 	size_t blockpos;
+	int cnt;
 	int state;
 	int newdata = 0;
+	string turnout;
+	int x, y;
+	Railway r;
 
 	if (*data < 0) *data = 0;
 
-	debug (0, "Locomotives::AutoCheckWaySingleStep Way:%s", way.c_str());
+	debug (0, "Locomotives::AutoCheckWaySingleStep Prepare for Loco: %s Way:%s", locname.c_str(), way.c_str());
 
 	curpos = 0;
 	do {
@@ -723,28 +729,45 @@ int Locomotives::AutoCheckWaySingleStep(string way, string locname, int *data) {
 			pos1 = way.find(":", curpos+3);
 			if (pos1 == string::npos) {
 				debug (0, "%s:%d turnout without value?  '%s'", __FILE__, __LINE__, way.c_str());
+				server->PowerOnOff(0);
+				server->SetModeManual();
 				return 0;
 			}
+			turnout = way.substr(curpos+3, pos1-curpos-3);
 
-			state = server->turnouts.Get(way.substr(curpos+3, pos1-curpos-3));
+			state = server->turnouts.Get(turnout);
 			if (state == -1) {
-				debug (0, "%s:%d turnout not found '%s'", __FILE__, __LINE__, way.substr(curpos+3, pos1-curpos-3).c_str());
+				debug (0, "%s:%d turnout not found '%s'", __FILE__, __LINE__, turnout.c_str());
+				server->PowerOnOff(0);
+				server->SetModeManual();
 				return 0;
 			}
 
-			if (way[pos1+1] == '0' && state != 0) {
-				server->turnouts.Set(way.substr(curpos+3, pos1-curpos-3), 0);
-				break;
+			cnt = 0;
+			while (server->railways.FindReference(&x, &y, turnout, cnt++)) {
+				cnt++;
+				r = server->railways.RailwayGet(x, y);
+				debug (0, "Locomotives::AutoCheckWaySingleStep Loco:%s Turnout: %s LockedBy:%s", locname.c_str(), turnout.c_str(), r.lockedby);
+
+				if (locname.compare(r.lockedby) == 0) {
+					if (way[pos1+1] == '0' && state != 0) {
+						server->turnouts.Set(way.substr(curpos+3, pos1-curpos-3), 0);
+						break;
+					}
+					else if (way[pos1+1] == '1' && state != 1) {
+						server->turnouts.Set(way.substr(curpos+3, pos1-curpos-3), 1);
+						break;
+					}
+					else if (newdata > *data) {
+						if (way[pos1+1] == '0') server->turnouts.Set(way.substr(curpos+3, pos1-curpos-3), 0);
+						if (way[pos1+1] == '1') server->turnouts.Set(way.substr(curpos+3, pos1-curpos-3), 1);
+						(*data) = newdata;
+						break;
+					}
+				}
 			}
-			else if (way[pos1+1] == '1' && state != 1) {
-				server->turnouts.Set(way.substr(curpos+3, pos1-curpos-3), 1);
-				break;
-			}
-			else if (newdata > *data) {
-				if (way[pos1+1] == '0') server->turnouts.Set(way.substr(curpos+3, pos1-curpos-3), 0);
-				if (way[pos1+1] == '1') server->turnouts.Set(way.substr(curpos+3, pos1-curpos-3), 1);
-				(*data) = newdata;
-				break;
+			if (cnt == 0) {
+				debug (0, "Locomotives::AutoCheckWaySingleStep Loco:%s Turnout:%s Reference not found", locname.c_str(), turnout.c_str());
 			}
 		}
 	} while (curpos != string::npos);
@@ -932,7 +955,8 @@ int Locomotives::Loco_OnRoute(Locomotive *loco) {
 		if (Loco_SearchAndLock(loco) == 1) {
 			loco->auto_onroute = LOCO_OR_ENTERBLOCKNEXT;
 			debug (0, "Locomotives::Loco_OnRoute Found Way Prepare '%s'\n", loco->name);
-			SetSpeed(loco->name, loco->flags & LOCO_F_REVERSE ? -loco->vmin : loco->vmid);
+			SetSpeed(loco->name, loco->flags & LOCO_F_REVERSE ? -loco->vslow : loco->vslow);
+			timer_start(&loco->auto_timenext);
 		}
 		else {
 			loco->auto_onroute = LOCO_OR_ENTERBLOCKSTOP;
@@ -1012,13 +1036,18 @@ int Locomotives::Loco_BlockEnterNext(Locomotive *loco) {
 	s_enter = server->blocks.GetSensorEnter(dir_reverse, block, loco->flags);
 
 	if (server->sensors.GetActive(s_stop) == 1) {
-
-		if (loco->auto_timenext.tv_sec > 0) {
+		if (!AutoCheckWaySingleStep(loco->auto_way, loco->name, &loco->auto_data)) {
 			//
 			// end of block and not finished preparing the way.
 			// stop everything
-			debug (0, "Locomotives::Loco_BlockEnterNext ********** Loco:%s could not prepare way in time. STOP", loco->name);
-			server->PowerOnOff(0);
+			debug (0, "Locomotives::Loco_BlockEnterNext could not prepare way in time '%s'\n", loco->name);
+			SetSpeed(loco->name, 0);
+			loco->auto_onroute = LOCO_OR_STOPWAIT;
+			server->railways.UnLockWay(loco->auto_wayold, loco->name);
+			server->blocks.SetLockedby(loco->blockprev+2, loco->name, 0);
+			loco->auto_wayold[0] = 0;
+			timer_start(&loco->auto_timenext);
+
 			return 0;
 		}
 		else {
@@ -1035,14 +1064,14 @@ int Locomotives::Loco_BlockEnterNext(Locomotive *loco) {
 	}
 
 	if (loco->auto_timenext.tv_sec > 0 && timer_get(&loco->auto_timenext) > LOCO_TO_TURNOUT) {
-		debug (0, "* Locomotives::Loco_BlockEnterNext prepare way for loco: %s", loco->name);
-		if (AutoCheckWaySingleStep(loco->auto_way, loco->name, &loco->auto_data) == 1)	{
-			//
-			// finished preparing new way, need to stay in ENTERBLOCKNEXT to unlock old way
-			debug (0, "* Locomotives::Loco_BlockEnterNext finished preparing way for loco: %s", loco->name);
-			loco->auto_timenext.tv_sec = 0;
-		}
-		else timer_start(&loco->auto_timenext);
+			debug (0, "* Locomotives::Loco_BlockEnterNext prepare way for loco: %s", loco->name);
+			if (AutoCheckWaySingleStep(loco->auto_way, loco->name, &loco->auto_data) == 1)	{
+				//
+				// finished preparing new way, need to stay in ENTERBLOCKNEXT to unlock old way
+				debug (0, "* Locomotives::Loco_BlockEnterNext finished preparing way for loco: %s", loco->name);
+				loco->auto_timenext.tv_sec = 0;
+			}
+			else timer_start(&loco->auto_timenext);
 	}
 
 	return 0;

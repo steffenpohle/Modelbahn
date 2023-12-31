@@ -251,7 +251,7 @@ int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
 	Block *bl = NULL;
 	JSONParse jp;
 	int res = -1;
-	int x, y;
+	int x, y, cnt;
 
 	debug (0, "Blocks::SetLockedby block:'%s' locked for '%s'  locked:%d", blname.c_str(), lockedby.c_str(), lock_onoff);
 
@@ -264,7 +264,8 @@ int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
 			if(network) network->ChangeListPushToAll(jp.ToString());
 
 			x = -1; y = -1;
-			while (server->railways.FindReference(&x,  &y, blname)) {
+			cnt = 0;
+			while (server->railways.FindReference(&x,  &y, blname, (cnt++))) {
 				server->railways.SetLockedby(x,  y, lockedby, lock_onoff);
 			}
 

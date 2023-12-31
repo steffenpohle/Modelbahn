@@ -62,12 +62,13 @@ Server::~Server() {
 int Server::TurnoutSet(string name, int active) {
 	int x, y, locked = 0;
 	string lockedby;
+	int cnt = 0;
 	Railway r;
 	//
 	// check if locked
-	while (server->railways.FindReference(&x, &y, name)) {
+	while (server->railways.FindReference(&x, &y, name, (cnt++))) {
 		r = server->railways.Get(x, y);
-		// printf ("%s:%d Reference %d,%d   Name:%s  Lockedby:%s\n", __FILE__, __LINE__, x, y, r.name, r.lockedby);
+		debug (0, "%s:%d Reference %d,%d   Name:%s  Lockedby:%s", __FILE__, __LINE__, x, y, r.name, r.lockedby);
 		if (r.lockedby[0] != 0) {
 			locked = 1;
 			lockedby = r.lockedby;

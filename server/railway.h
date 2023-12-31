@@ -74,6 +74,7 @@ struct s_findway_data {
 	int oldx;
 	int oldy;
 	int oldenterfrom;
+	int dist;
 	string way;
 };
 
@@ -98,7 +99,7 @@ class Railways {
 		JSONParse _GetJSONRailway(int x, int y);
 		void _New (int w, int h);
 		void DebugPrintFindWay(struct s_findway_map *fw);
-		int _FindReference(int *x, int *y, string name);
+		int _FindReference(int *x, int *y, string name, int cnt);
 		int _SplitBlockIsFreeAndAllowed(string loconame, int locoflags, string block);
 		int _NextPosIsValid(string loconame, int locoflags, struct s_findway_data *fwd);
 		string GetDestBlock(int locoflags, string blockend);
@@ -127,7 +128,7 @@ class Railways {
 		void GetJSONAll(JSONParse *json);
 		Railway GetRailwayFromJSON(JSONParse *j);
 
-		int FindReference(int *x, int *y, string name);
+		int FindReference(int *x, int *y, string name, int cnt);
 		int FindWay(string blockstart, string blockend, string lockedfor, string *next);
 		int FindWayCheckIfNoDoubleTurnouts (string *next);
 		int FindRandomWay(string blockstart, string lockedfor, string *next);
