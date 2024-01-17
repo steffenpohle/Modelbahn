@@ -7,7 +7,9 @@
 Sensors::Sensors () {
 	changed = 0;
 	sensors = (Sensor*) malloc(sizeof(Sensor)*SENSORS_MAX);
+	memset (sensors, 0x0, sizeof(Sensor)*SENSORS_MAX);
 	max = SENSORS_MAX;
+	pthread_mutex_init(&mtx, NULL);
 };
 
 

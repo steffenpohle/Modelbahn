@@ -8,8 +8,7 @@ Railways::Railways() {
 	height = 0;
 	width = 0;
 	railways = NULL;
-	mtx = { 0 };
-	mtx = PTHREAD_MUTEX_INITIALIZER;
+	pthread_mutex_init(&mtx, NULL);
 	changed = 0;
 
 	//

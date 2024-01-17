@@ -23,6 +23,8 @@ int simulation = 0;
 int main (int argc, char **argv) {
 	int i;
 
+	tzset();		// needed for localtime to work
+
 	//
 	// setup signals
 	//

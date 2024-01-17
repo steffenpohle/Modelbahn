@@ -40,7 +40,9 @@ int main (int argc, char **argv) {
 		ptr = buffer+inlen;
 	}
 	if (inlen >= BUFFERSIZE-1) fprintf (logf, "read input puffer full.\n");
-	fprintf (logf, "read from stdin %lud bytes\n", strlen(buffer));
+	fprintf (logf, "read from stdin %lu bytes\n", strlen(buffer));
+	// fprintf (logf, "%s\n", buffer);
+	fprintf (logf, "*************************************\n");
 
 	//
 	// send data to server
@@ -54,7 +56,7 @@ int main (int argc, char **argv) {
 		i = u.ReadTimeout(buffer, BUFFERSIZE-1, 1000);
 		buffer[i] = 0;
 		fprintf (logf, "read from server %d bytes\n", i);
-//		fprintf (logf, "%s\n", buffer);
+		fprintf (logf, "%s\n", buffer);
 		printf ("%s", buffer);
 	} while (i == BUFFERSIZE-1);
 	u.Close();

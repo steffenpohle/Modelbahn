@@ -10,8 +10,10 @@
 using namespace std;
 
 Blocks::Blocks () {
+	pthread_mutex_init(&mtx, NULL);
 	changed = 0;
 	blocks = (Block*) malloc(sizeof(Block)*SENSORS_MAX);
+	memset (blocks, 0x0, sizeof(Block)*SENSORS_MAX);
 	max = BLOCKS_MAX;
 	last_blockidx = -1;
 };

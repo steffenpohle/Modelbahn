@@ -1,3 +1,6 @@
+2024-01-16:
+- fixed: not all pthread_mutexes has been initialization.
+
 2023-12-30:
 - fixed: FindWay will check for loops between two blocks
 

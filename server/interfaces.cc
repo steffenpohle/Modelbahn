@@ -15,6 +15,8 @@
 
 Interfaces::Interfaces () {
 	max = INTERFACES_MAX;
+	pthread_mutex_init(&mtx, NULL);
+
 	for (int i = 0; i < max; i++) interfaces[i] = NULL;
 	changed = 0;
 };

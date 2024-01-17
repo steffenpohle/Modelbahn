@@ -5,7 +5,9 @@
 Turnouts::Turnouts() {
 	changed = 0;
 	turnouts = (Turnout*) malloc(sizeof(Turnout)*TURNOUTS_MAX);
+	memset (turnouts, 0x0, sizeof(Turnout)*TURNOUTS_MAX);
 	max = TURNOUTS_MAX;
+	pthread_mutex_init(&mtx, NULL);
 };
 
 Turnouts::~Turnouts() {

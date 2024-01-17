@@ -29,11 +29,8 @@ Network::Network() {
 	thread = 0;
 	sessions.clear();
 	thread_running = 0;
-	mtx = { 0 };
-	mtx = PTHREAD_MUTEX_INITIALIZER;
-
-	mtxsessions = { 0 };
-	mtxsessions = PTHREAD_MUTEX_INITIALIZER;
+	pthread_mutex_init(&mtx, NULL);
+	pthread_mutex_init(&mtxsessions, NULL);
 }
 
 Network::~Network() {
@@ -197,6 +194,7 @@ int Network::ClientLoop(UNIX *client) {
 		JSONParse json;
 		JSONParse jsonout;
 		JSONParse jelement;
+		long int l;
 
 		bufferin[len] = 0;	// prevent reading behind the data
 
@@ -274,8 +272,9 @@ int Network::ClientLoop(UNIX *client) {
 				jsonout.AddObject(je);
 			}
 			s = jsonout.ToString();
-			// debug (0, "%s:%d ---> send:\n\n\n%s\n\n\n", __FILE__, __LINE__, s.c_str());
-			client->Write((char*)s.c_str(), strlen(s.c_str()));
+//			printf ("***************************** %s:%d ---> send:\n\n\n%s\n\n\n", __FILE__, __LINE__, s.c_str());
+			l = client->Write((char*)s.c_str(), strlen(s.c_str()));
+//			printf ("\n\n Network::ClientLoop %s:%d strlen:%ld result:%ld \n\n\n", __FILE__, __LINE__, strlen(s.c_str()), l);
 			result = 1;
 		}
 		else {

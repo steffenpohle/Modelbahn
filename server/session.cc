@@ -190,8 +190,10 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 
 			// debuggin maybe we need to fix this somehow
 			elements = json.GetElements();
-			for (iter = elements.begin(); iter != elements.end(); iter++)
+			for (iter = elements.begin(); iter != elements.end(); iter++) {
+//				printf ("*********************** Session::ProcessData %s:%d\n\n***\n%s\n***\n", __FILE__, __LINE__, (*iter).GetString().c_str());
 				ChangeListPush("{"+(*iter).GetString()+"}");
+			}
 		}
 		else {
 			debug (DEBUG_ERROR | DEBUG_SESSION, "%s:%d Unknown command: '%s' JSON:%s",

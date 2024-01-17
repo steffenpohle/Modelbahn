@@ -24,10 +24,9 @@
 
 int Server::Start() {
 	int err;
-	pthread_attr_t attr;
-	mtx = { 0 };
-	mtx = PTHREAD_MUTEX_INITIALIZER;
 	thread_running = 1;
+	pthread_attr_t attr;
+
 	pthread_attr_init (&attr);
 	pthread_attr_setdetachstate (&attr, PTHREAD_CREATE_JOINABLE);
 	err = pthread_create (&thread, &attr, ThreadEntry, this);
@@ -41,6 +40,9 @@ int Server::Start() {
 
 
 Server::Server() {
+	mtx = { 0 };
+	mtx = PTHREAD_MUTEX_INITIALIZER;
+
 	thread = 0;
 	thread_running = 0;
 	railways.SetSize(64, 32);
