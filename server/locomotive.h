@@ -84,6 +84,7 @@ class Locomotives {
 		JSONParse _GetJSON(int idx);
 		int SchedulerNextStep(Locomotive *loc);			// automode, calculate next step
 		void SendUpdate(Locomotive *loc);
+
 		int Loco_SearchAndLock(Locomotive *loco);
 		int Loco_PrepareWay(Locomotive *loco);
 		int Loco_OnRoute(Locomotive *loco);
@@ -114,7 +115,7 @@ class Locomotives {
 		int SetAssign (string name, string block, int direction);
 		int GetFlags(string name);
 
-		int AutoCheckWaySingleStep(string way, string locname, int *data);
+		int AutoCheckWaySingleStep(string way, Locomotive *loc, int *data);
 		int Loop();
 
 		string GetName(int idx);
@@ -122,7 +123,6 @@ class Locomotives {
 		JSONParse GetJSON(string name);
 		void GetJSONAll(JSONParse *json);
 		Locomotive GetLocomotiveFromJSON(JSONParse *j);
-		int Test(string loco);
 };
 
 

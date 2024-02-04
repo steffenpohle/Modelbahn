@@ -1,3 +1,6 @@
+2024-01-04:
+- fixed: AutoCheckWaySingleStep: stops preparing way at next block
+
 2024-01-16:
 - fixed: not all pthread_mutexes has been initialization.
 

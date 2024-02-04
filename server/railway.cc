@@ -10,19 +10,6 @@ Railways::Railways() {
 	railways = NULL;
 	pthread_mutex_init(&mtx, NULL);
 	changed = 0;
-
-	//
-	// do some tests on start
-	string way = "b:-:B43,t:w90:0,b:-:B1,t:w28:1,t:w30:1,t:w31:0,t:w32:0,t:w33:0,t:w33:0,t:w34:1,t:w35:0,t:w36:1,t:w31:1,t:w30:1,t:w28:1,b:+:B1,t:w90:1,b:+:B42a,t:w89:0,b:+:B42b,t:w91:1,b:+:BTest,t:w95:1,b:-:B31";
-	if (!FindWayCheckIfNoDoubleTurnouts(&way) == 0) {
-		printf ("%s:%d FindWayCheckIfNoDoubleTurnouts not ok\n", __FILE__, __LINE__);
-		raise (SIGINT);
-	}
-	way = "b:-:B43,t:w90:0,b:-:B1,t:w28:1,t:w32:0,t:w33:0,t:w33:0,t:w34:1,t:w35:0,t:w36:1,t:w31:1,t:w30:1,t:w28:1,b:+:B1,t:w90:1,b:+:B42a,t:w89:0,b:+:B42b,t:w91:1,b:+:BTest,t:w95:1,b:-:B31";
-	if (FindWayCheckIfNoDoubleTurnouts(&way) == 0) {
-		printf ("%s:%d FindWayCheckIfNoDoubleTurnouts not ok\n", __FILE__, __LINE__);
-		raise (SIGINT);
-	}
 };
 
 

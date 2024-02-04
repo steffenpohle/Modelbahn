@@ -66,7 +66,6 @@ private:
 	void SetJSONLocoDest(JSONParse *jp);
 	void SetJSONLocoAssign(JSONParse *jp);
 	void SetJSONLocoReset(JSONParse *jp);
-	void SetJSONLocoTest(JSONParse *jp);
 	void SetJSONLocoMan(JSONParse *jp);
 	void SetJSONLocoAutoMan(JSONParse *jp);
 	void SetJSONLocoAuto(JSONParse *jp);

@@ -154,9 +154,6 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		else if (command.compare("locomotivereset") == 0) {
 			SetJSONLocoReset(jin);
 		}
-		else if (command.compare("locomotivetest") == 0) {
-			SetJSONLocoTest(jin);
-		}
 		//
 		// poweron / poweroff / save and resetdata
 		//
@@ -528,21 +525,6 @@ void Session::SetJSONLocoAssign(JSONParse *jp) {
 
 	server->LockThread();
 	server->LocomotiveSetAssign(loco, block, reverse);
-	jout.Clear();
-	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
-	if (network) network->ChangeListPushToAll(jout.ToString());
-	server->UnLockThread();
-};
-
-
-void Session::SetJSONLocoTest(JSONParse *jp) {
-	string loco;
-	JSONParse jout;
-
-	jp->GetValue("locomotive", &loco);
-
-	server->LockThread();
-	server->LocomotiveTest(loco);
 	jout.Clear();
 	jout.AddObject("locomotive", server->LocomotiveGetJSON(loco));
 	if (network) network->ChangeListPushToAll(jout.ToString());
