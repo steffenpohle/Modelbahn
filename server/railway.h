@@ -25,6 +25,7 @@ enum {
 #define RAILWAYS_MAX_WIDTH 500
 #define RAILWAYS_MAX_HEIGHT 500
 
+#define RAILWAYS_LOCKF_KEEPSTART 0x0001		// keep start
 
 // direktion
 //
@@ -132,9 +133,7 @@ class Railways {
 		int FindWay(string blockstart, string blockend, string lockedfor, string *next);
 		int FindWayCheckIfNoDoubleTurnouts (string *next);
 		int FindRandomWay(string blockstart, string lockedfor, string *next);
-		int LockWay (string way, string lockedby, int lockonoff);
-		int LockWay (string way, string lockedby) { return LockWay(way, lockedby, 1); };
-		int UnLockWay (string way, string lockedby) { return LockWay(way, lockedby, 0); };
+		int LockWay (string way, string lockedby, int lockonoff, int flags);
 		int SetLockedby (int x, int y, string name, int locked);
 
 		struct s_findway_data NextPos(struct s_findway_data pos, int dirtype);

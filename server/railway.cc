@@ -965,8 +965,10 @@ int Railways::FindRandomWay(string blockstart, string lockedfor, string *next) {
  * try to lock or unlock the way for the loco(lockedby)
  * this lock will only go from one to the next block.
  * Will also do the check for long trains and split blocks.
+ *
+ * flags: RAILWAYS_LOCKF_*    see definition
  */
-int Railways::LockWay (string way, string lockedby, int lockonoff) {
+int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 	int res = 0;
 	size_t pos1, pos2;
 	size_t curwaypos;
@@ -1115,8 +1117,10 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 			return 0;
 		}
 
+		//
 		// lock start and endpoint... unlock only start
 		if (r->type == RAILWAY_BLOCK) {
+			// endblock
 			if ((strcmp(endblock.c_str()+2,r->name) == 0) || (endblock2.length() > 0 && (endblock2.compare(r->name) == 0))) {
 				UnLock();
 				if (lockonoff) {
@@ -1125,11 +1129,12 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 				}
 				Lock();
 			}
+			// startblock
 			else if ((strcmp(startblock.c_str()+2, r->name) == 0) || (startblock2.length() > 0 && (startblock2.compare(r->name) == 0))) {
 				UnLock();
-				server->blocks.SetLockedby(r->name, lockedby, lockonoff);
+				if ((!flags & RAILWAYS_LOCKF_KEEPSTART) || lockonoff) server->blocks.SetLockedby(r->name, lockedby, lockonoff);
 				if (lockonoff) 	strncpy (r->lockedby, lockedby.c_str(), REFERENCENAME_LEN);
-				else 			r->lockedby[0] = 0;
+				else if (!flags & RAILWAYS_LOCKF_KEEPSTART)	r->lockedby[0] = 0;
 				Lock();
 			}
 			else {
@@ -1210,13 +1215,12 @@ int Railways::LockWay (string way, string lockedby, int lockonoff) {
 
 		else if (r->type == RAILWAY_CONNECTOR) {
 			int found = 0;
-			int x, y, cnt;
-			printf ("%s:%d    connector found   Reference:'%s'\n", __FILE__, __LINE__, r->name);
-			x = -1;
-			y = -1;
+			int x = -1, y = -1, cnt = 0;
+
+			debug (0, "LockWay connector found   Reference:'%s'", r->name);
 			while (found == 0 && _FindReference(&x, &y, r->name, (cnt++)) == 1) {
 				if (pos.x != x || pos.y != y) {
-					printf ("%s:%d      found %d,%d\n", __FILE__, __LINE__, x, y);
+					debug (0, "%s:%d      found %d,%d", __FILE__, __LINE__, x, y);
 					pos.oldx = pos.x;
 					pos.oldy = pos.y;
 					pos.oldenterfrom = pos.enterfrom;
