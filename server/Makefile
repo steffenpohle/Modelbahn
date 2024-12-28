@@ -11,7 +11,7 @@ DISTNAME=modelbahn
 CXX=g++
 CXXFLAGS= -Wall -ggdb -fPIC -Wno-write-strings -g -ggdb -std=c++11 -pg
 LDFLAGS= -lm -lc -lpthread -L/usr/local/lib -g -ggdb -pg
-LDFLAGS_CGI= -lm -lc -lpthread -L/usr/local/lib -g -ggdb -pg
+LDFLAGS_CGI= -lm -lc -lpthread -L/usr/local/lib -g -ggdb
 
 DEPENDFILE=.depend
 TARGET=modelbahn-server
