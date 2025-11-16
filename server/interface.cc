@@ -10,8 +10,6 @@
 // **************************************************************************
 
 Interface::Interface() {
-	debug (DEBUG_INFO | DEBUG_IFACE, "Interface:%s", __FUNCTION__);
-
 	name[0] = 0;
 	host[0] = 0;
 	flags = 0;
@@ -24,17 +22,17 @@ Interface::~Interface() {
 
 
 void Interface::Connect () {
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) Connect to %s", name, host);
+	debug ("Interface (%s) Connect to %s **** VIRTUAL NOT IMPLEMENTED ****", name, host);
 };
 
 
 void Interface::Disconnect() {
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) Disconnect", name);
+	debug ("Interface (%s) Disconnect **** VIRTUAL NOT IMPLEMENTED ****", name);
 };
 
 
 void Interface::PowerOnOff(int onoff) {
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) PowerOnOff %d", name, onoff);
+	debug ("Interface (%s) PowerOnOff %d **** VIRTUAL NOT IMPLEMENTED ****", name, onoff);
 };
 
 /*
@@ -43,22 +41,19 @@ void Interface::PowerOnOff(int onoff) {
  * will save the current time in the value turnouttime.
  */
 void Interface::SetTurnout(Turnout *t, int active, int outputactive) {
-	JSONParse jp;
-
-	debug (DEBUG_INFO | DEBUG_IFACE, "%s:%d Interface (%s) SetTurnout Addr:%d Acitve:%d Output:%d", __FILE__, __LINE__, name,
-			t->addr, active, outputactive);
+	debug ("Interface (%s) SetTurnout Addr:%d Acitve:%d Output:%d **** VIRTUAL NOT IMPLEMENTED ****", name, t->addr, active, outputactive);
 };
 
 //
 // Locomotive
 //
 void Interface::SetLocoSpeed(Locomotive *l, int step) {
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) SetLocoSpeed Addr:%d Speed:%d ", name, l->addr, step);
+	debug ("Interface (%s) SetLocoSpeed Addr:%d Speed:%d **** VIRTUAL NOT IMPLEMENTED ****", name, l->addr, step);
 };
 
 
 void Interface::SetLocoFunction(Locomotive *l, int func, int value) {
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) SetLocoFunction Addr:%d Func:%d:%d", name, l->addr, func, value);
+	debug ("Interface (%s) SetLocoFunction Addr:%d Func:%d:%d **** VIRTUAL NOT IMPLEMENTED ****", name, l->addr, func, value);
 };
 
 
@@ -67,8 +62,6 @@ void Interface::SetLocoFunction(Locomotive *l, int func, int value) {
 //
 int Interface::Loop() {
 	int ret = 0;
-
-//	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) Loop", name);
 
 	flags &= ~(INTF_F_CONNECTED | INTF_F_POWER | INTF_F_STOP | INTF_F_SHORT_CIRCUIT | INTF_F_PROGRAMMING);
 	if (needs_update) {
@@ -81,35 +74,30 @@ int Interface::Loop() {
 
 
 bool Interface::IsConnected() {
-	bool ret = false;
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) IsConnected", name);
-	return ret;
+	debug ("Interface (%s) IsConnected **** VIRTUAL NOT IMPLEMENTED ****", name);
+	return false;
 }
 
 
 bool Interface::IsPoweron() {
-	bool ret = false;
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) IsPoweron", name);
-	return ret;
+	debug ("Interface (%s) IsPoweron **** VIRTUAL NOT IMPLEMENTED ****", name);
+	return false;
 }
 
 
 bool Interface::IsSortCircuit() {
-	bool ret = false;
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) IsSortCircuit", name);
-	return ret;
+	debug ("Interface (%s) IsSortCircuit **** VIRTUAL NOT IMPLEMENTED ****", name);
+	return false;
 }
 
 bool Interface::IsProgramminnMode() {
-	bool ret = false;
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) IsProgramminnMode", name);
-	return ret;
+	debug ("Interface (%s) IsProgramminnMode **** VIRTUAL NOT IMPLEMENTED ****", name);
+	return false;
 }
 
 bool Interface::IsEmergencyStop() {
-	bool ret = false;
-	debug (DEBUG_INFO | DEBUG_IFACE, "* Interface (%s) IsEmergencyStop", name);
-	return ret;
+	debug ("Interface (%s) IsEmergencyStop **** VIRTUAL NOT IMPLEMENTED ****", name);
+	return false;
 }
 
 

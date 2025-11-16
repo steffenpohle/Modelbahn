@@ -115,7 +115,7 @@ class Locomotives {
 		int SetAssign (string name, string block, int direction);
 		int GetFlags(string name);
 
-		int AutoCheckWaySingleStep(string way, Locomotive *loc, int *data);
+		int AutoCheckWaySingleStep(string way, Locomotive *loc, int *data, int mark_error);
 		int Loop();
 
 		string GetName(int idx);

@@ -16,22 +16,19 @@ LDFLAGS_CGI= -lm -lc -lpthread -L/usr/local/lib -g -ggdb
 DEPENDFILE=.depend
 TARGET=modelbahn-server
 
-SERVEROBJ=server.o network.o session.o server-loadsave.o debug.o \
- json.o main.o sensor.o turnout.o railway.o interfaces.o locomotive.o \
+SERVEROBJ=server.o network.o session.o server-loadsave.o \
+ main.o sensor.o turnout.o railway.o interfaces.o locomotive.o \
  block.o interface.o interface-z21.o
  
 CURDIR=`pwd`
 
-all: dep $(TARGET) test-json modelbahn-cgi
+all: dep $(TARGET) modelbahn-cgi
 
 modelbahn-server: $(SERVEROBJ)
 	$(CXX) -o $@ $^ $(LDFLAGS) -lUDPTCPNetwork -L./ -I./ -lpthread
 
-modelbahn-cgi: modelbahn-cgi.o debug.o
+modelbahn-cgi: modelbahn-cgi.o
 	$(CXX) -o $@ $^ $(LDFLAGS_CGI) -lUDPTCPNetwork -L./ -I./ -lpthread
-
-test-json: json.o test-json.o debug.o
-	$(CXX) -o $@ $^ $(LDFLAGS) -L./ -I./ -lpthread
 
 install: $(TARGET)
 	cp -f $(TARGET) $(PREFIX)/lib/

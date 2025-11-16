@@ -18,12 +18,14 @@ Turnouts::~Turnouts() {
 
 
 int Turnouts::Lock() {
+	// debug ("");
 	if (pthread_mutex_lock(&mtx) == 0) return 1;
 	else return 0;
 }
 
 
 int Turnouts::UnLock() {
+	// debug ("");
 	if (pthread_mutex_unlock(&mtx) == 0) return 1;
 	else return 0;
 }
@@ -168,18 +170,19 @@ int Turnouts::Set(string name, int value) {
 	int i;
 	JSONParse jp;
 
+	debug ("Enter Turnout:%s Value:%d", name.c_str(), value);
 	//
 	Lock();
 	for (i = 0; i < max; i++) if (turnouts[i].name[0] != 0) {
 		if (name.compare(turnouts[i].name) == 0) {
-			debug (0, "%s:%d Turnout::Set: Name:%s Flags:%d[%c%c%c%c] Value:%d", __FILE__, __LINE__, name.c_str(), turnouts[i].flags,
+			debug ("Name:%s Flags:%d[%c%c%c%c] Value:%d", name.c_str(), turnouts[i].flags,
 					(turnouts[i].flags & TURNOUT_F_ISRELAIS) ? 'R' : '-',
 					(turnouts[i].flags & TURNOUT_F_TURNOUT) ? 'T' : '-',
 					(turnouts[i].flags & TURNOUT_F_ACTIVE) ? 'A' : '-',
 					(turnouts[i].flags & TURNOUT_F_INVERSE) ? 'I' : '-',
 					value);
 			if (turnouts[i].flags & TURNOUT_F_ISRELAIS) {
-				printf ("%s:%d is relais.... %d\n", __FILE__, __LINE__, value);
+				debug ("is relais.... %d", value);
 				server->interfaces.SetTurnout(&turnouts[i], value, value);
 			}
 			else {
@@ -200,6 +203,7 @@ int Turnouts::Set(string name, int value) {
 		}
 	}
 	UnLock();
+	debug ("Exit Turnout:%s Value:%d", name.c_str(), value);
 
 	return 1;
 };
@@ -230,11 +234,11 @@ void Turnouts::SetFromBus(string ifname, int addr, int value) {
 	int i;
 	JSONParse jp;
 
-	debug (0, "%s:%d Turnouts::SetFromBus Interface:%s, addr: %d, value:%d", __FILE__, __LINE__, ifname.c_str(), addr, value);
+	debug ("Interface:%s, addr: %d, value:%d", ifname.c_str(), addr, value);
 
 	for (i = 0; i < max; i++) if (turnouts[i].name[0] != 0) {
 		if (ifname.compare(turnouts[i].ifname) == 0 && turnouts[i].addr == addr) {
-			debug (0, "%s:%d Turnout::SetFromBus Name:%s Flags:%d[%c%c%c%c]", __FILE__, __LINE__, turnouts[i].name, turnouts[i].flags,
+			debug ("Name:%s Flags:%d[%c%c%c%c]", turnouts[i].name, turnouts[i].flags,
 					(turnouts[i].flags & TURNOUT_F_ISRELAIS) ? 'R' : '-',
 					(turnouts[i].flags & TURNOUT_F_TURNOUT) ? 'T' : '-',
 					(turnouts[i].flags & TURNOUT_F_ACTIVE) ? 'A' : '-',
@@ -251,7 +255,7 @@ void Turnouts::SetFromBus(string ifname, int addr, int value) {
 				if (value)	turnouts[i].flags |= TURNOUT_F_TURNOUT;
 				else 		turnouts[i].flags &= ~TURNOUT_F_TURNOUT;
 			}
-			debug (0, "%s:%d Turnout::SetFromBus Name:%s Flags:%d[%c%c%c%c]", __FILE__, __LINE__, turnouts[i].name, turnouts[i].flags,
+			debug ("Name:%s Flags:%d[%c%c%c%c]", turnouts[i].name, turnouts[i].flags,
 					(turnouts[i].flags & TURNOUT_F_ISRELAIS) ? 'R' : '-',
 					(turnouts[i].flags & TURNOUT_F_TURNOUT) ? 'T' : '-',
 					(turnouts[i].flags & TURNOUT_F_ACTIVE) ? 'A' : '-',
@@ -286,12 +290,10 @@ void Turnouts::Loop() {
 					((curtime.tv_usec - turnouts[i].activatetime.tv_usec) / 1000);
 			if (timediff < 0) gettimeofday (&turnouts[i].activatetime, NULL);
 
-//			debug (0, "%s:%d timediff: %d", __FILE__, __LINE__, timediff);
-
 			if (timediff > turnouts[i].activetimeout) {
 				int turnout = (turnouts[i].flags & TURNOUT_F_TURNOUT) != 0 ? 1 : 0;
 
-				debug (0, "%s:%d Turnout::Loop Name:%s Flags:%d[%c%c%c%c]  Turnout:%d", __FILE__, __LINE__, turnouts[i].name, turnouts[i].flags,
+				debug ("Name:%s Flags:%d[%c%c%c%c]  Turnout:%d", turnouts[i].name, turnouts[i].flags,
 						(turnouts[i].flags & TURNOUT_F_ISRELAIS) ? 'R' : '-',
 						(turnouts[i].flags & TURNOUT_F_TURNOUT) ? 'T' : '-',
 						(turnouts[i].flags & TURNOUT_F_ACTIVE) ? 'A' : '-',
@@ -336,6 +338,39 @@ int Turnouts::GetFlags(int idx) {
 	UnLock();
 
 	return result;
+};
+
+
+
+int Turnouts::GetFlags(string name) {
+	int i, res = -1;
+
+	//
+	Lock();
+	for (i = 0; i < max; i++) if (turnouts[i].name[0] != 0) {
+		if (name.compare(turnouts[i].name) == 0) {
+			res = turnouts[i].flags;
+			break;
+		}
+	}
+	UnLock();
+
+	return res;
+};
+
+
+void Turnouts::SetFlags(string name, int flags) {
+	int i;
+
+	//
+	Lock();
+	for (i = 0; i < max; i++) if (turnouts[i].name[0] != 0) {
+		if (name.compare(turnouts[i].name) == 0) {
+			turnouts[i].flags = flags;
+			break;
+		}
+	}
+	UnLock();
 };
 
 

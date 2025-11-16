@@ -21,7 +21,6 @@
 #include <pthread.h>
 #include <sys/syscall.h>
 
-#include "json.h"
 #include "modelbahn.h"
 #include "turnout.h"
 #include "railway.h"
@@ -57,6 +56,9 @@ struct s_ModeResetData{
 	string mr_lastelm;				// last element
 } typedef ModeResetData;
 
+
+#define ERROR_SET_1      1
+#define ERROR_SET_NONE   0
 
 
 class Server {

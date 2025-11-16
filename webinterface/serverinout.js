@@ -8,6 +8,7 @@
 var sessionID = "";
 var randomID = "";
 var request_running = 0;
+var simulation = 0;
 
 function serverinout_getRand(min, max) {
 	return Math.floor(Math.random() * (max - min) + min);
@@ -42,12 +43,12 @@ function serverinout(request, callback) {
 		        else
 		        {
 		            var clientstatus = document.getElementById("infoclient");
-		            clientstatus.innerHTML = "-trying-";
+		            clientstatus.innerHTML = "connecting";
 		        }
        },
        error: function(error) {
            var status = document.getElementById("infoclient");
-           status.innerHTML = "ajax error";
+           status.innerHTML = "error";
        }
    });
 };
@@ -85,19 +86,26 @@ function serverinout_Save(data) {
 
 function serverinout_defaultCallback(data) {
 	if (data.sid && data.rid) {
+		var text = document.getElementById("infoserver");
+		
 		//
 		// valid data from server
 		if (data.rid == randomID && data.sid == sessionID) {
 			//
 			// infoline
 			if (data.serverstatus) {
-				var text = document.getElementById("infoserver");
-
-				text.innerHTML = data.serverstatus;
 				if (data.serverstatus == "Mode Reset") sideBtnModeClick("sidebtn-reset");
 				if (data.serverstatus == "Mode Manual") sideBtnModeClick("sidebtn-manual");
 				if (data.serverstatus == "Mode Auto") sideBtnModeClick("sidebtn-auto");
 			}
+			
+			//
+			// simulation?
+			if (data.simulation) {
+				if (data.simulation == 1) text.innerHTML = "<b>SIMULATION</b> | ";
+				simulation = data.simulation;
+			}	else text.innerHTML = " | ";
+			
 			//
 			// loop through all the changes
 			if (data.changes) {

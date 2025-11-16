@@ -23,7 +23,6 @@
 
 #include "modelbahn.h"
 #include "network.h"
-#include "json.h"
 
 Network::Network() {
 	thread = 0;
@@ -92,7 +91,7 @@ void Network::ThreadProcess() {
 
 		if (tv_loop.tv_sec > timeout10s) {
 			timeout10s = tv.tv_sec + 10;
-			debug (DEBUG_INFO, "Network::ThreadProcess max Cycletime: %dms   Cyclelooptime:%dms", cycletime_max, cyclelooptime_max);
+			debug ("max Cycletime: %dms   Cyclelooptime:%dms", cycletime_max, cyclelooptime_max);
 			cycletime_max = 0;
 			cyclelooptime_max = 0;
 		}
@@ -121,7 +120,7 @@ int Network::Start() {
 	pthread_attr_setdetachstate (&attr, PTHREAD_CREATE_JOINABLE);
 	err = pthread_create (&thread, &attr, ThreadEntry, this);
 	if (err != 0) {
-		debug (DEBUG_ERROR, (char*)"%s(%s:%d) pthread_create errror: %s", __FUNCTION__, __FILE__, __LINE__, strerror (errno));
+		debug ("pthread_create errror: %s", strerror (errno));
 		running = 0;
 		return 0;
 	}
@@ -194,18 +193,17 @@ int Network::ClientLoop(UNIX *client) {
 		JSONParse json;
 		JSONParse jsonout;
 		JSONParse jelement;
-		long int l;
 
 		bufferin[len] = 0;	// prevent reading behind the data
 
 		json.Set(bufferin);
 		if (!json.GetValue("sid", &ssid)) {
-			debug (0, "json.GetValue error --> sid");
+			debug ("json.GetValue error --> sid");
 			return 0;
 		}
 
 		if (!json.GetValue("rid", &srid)) {
-			debug (0, "json.GetValue error --> rid");
+			debug ("json.GetValue error --> rid");
 			return 0;
 		}
 
@@ -215,7 +213,7 @@ int Network::ClientLoop(UNIX *client) {
 		}
 		catch (...) {
 			rid = 0;
-			debug (0, "* rid error");
+			debug ("rid error");
 		}
 
 		try {
@@ -223,11 +221,11 @@ int Network::ClientLoop(UNIX *client) {
 		}
 		catch (...) {
 			sid = 0;
-			debug (0, "* sid error");
+			debug ("sid error");
 		}
 
 		if (sid <= 0) {
-			debug (0, "* sid not set, gettin new SID");
+			debug ("sid not set, gettin new SID");
 			session = new Session(rid);
 			sid = session->GetSessionID();
 			LockSessions();
@@ -262,6 +260,9 @@ int Network::ClientLoop(UNIX *client) {
 				je.Clear();
 				je.Set("serverstatus", server->GetStatus());
 				jsonout.AddObject(je);
+				je.Clear();
+				je.Set("simulation", simulation);
+				jsonout.AddObject(je);
 			}
 			else {
 				je.Clear();
@@ -272,9 +273,7 @@ int Network::ClientLoop(UNIX *client) {
 				jsonout.AddObject(je);
 			}
 			s = jsonout.ToString();
-//			printf ("***************************** %s:%d ---> send:\n\n\n%s\n\n\n", __FILE__, __LINE__, s.c_str());
-			l = client->Write((char*)s.c_str(), strlen(s.c_str()));
-//			printf ("\n\n Network::ClientLoop %s:%d strlen:%ld result:%ld \n\n\n", __FILE__, __LINE__, strlen(s.c_str()), l);
+			client->Write((char*)s.c_str(), strlen(s.c_str()));
 			result = 1;
 		}
 		else {

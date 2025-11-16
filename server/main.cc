@@ -8,8 +8,6 @@
 #include <stdarg.h>
 #include <signal.h>
 
-#include <UDPTCPNetwork.h>
-
 #include "modelbahn.h"
 
 void uprintf (UNIX *u, char *fmt,...);
@@ -45,18 +43,23 @@ int main (int argc, char **argv) {
 		return 0;
 	}
 
-
-	debug (0, "***************************************************");
-	debug (0, "*                                                 *");
-	debug (0, "*               Modelbahn Server                  *");
-	debug (0, "*                                                 *");
-	debug (0, "***************************************************");
-	debug (0, "");
+	debug ("***************************************************");
+	debug ("*                                                 *");
+	debug ("*               Modelbahn Server                  *");
+	debug ("*                                                 *");
+	debug ("***************************************************");
+	debug ("");
 	for (i = 1; i < argc; i++) {
+		if (strcmp (argv[i], "-help") == 0) {
+			debug ("possible parameters:");
+			debug ("   -simulation    simulate all IO commands");
+			exit (1);
+		}
+
 		if (strcmp (argv[i], "-simulation") == 0) {
 			simulation = 1;
-			debug (0, "WARINING SIMULATION MODE ACTIVE. ALL COMMANDS WILL BE SEND");
-			debug (0, "TO THE INTERFACES. TURNOUT AND SENSORDATA WILL BE FORCED.");
+			debug ("WARINING SIMULATION MODE ACTIVE. ALL COMMANDS WILL BE SEND");
+			debug ("TO THE INTERFACES. TURNOUT AND SENSORDATA WILL BE FORCED.");
 			sleep (5);
 		}
 	}
@@ -65,7 +68,7 @@ int main (int argc, char **argv) {
 	//
 	// application startup
 	//
-	debug (0, "* application startup");
+	debug ("application startup");
 	server = new Server();
 	network = new Network();
 
@@ -74,11 +77,11 @@ int main (int argc, char **argv) {
 	//
 	// application loop
 	//
-	debug (0, "* application loop");
+	debug ("application loop");
 	server->Start();
-	debug (0, "* server thread started");
+	debug ("server thread started");
 	network->Start();
-	debug (0, "* network thread started");
+	debug ("network thread started");
 	while (running) {
 		usleep (1000000);
 	}
@@ -88,12 +91,12 @@ int main (int argc, char **argv) {
 	// application shutdown
 	//
 	while (server->isRunning() || network->isRunning());
-	debug (0, "* application shutdown");
+	debug ("application shutdown");
 	delete network;
-	debug (0, "* deleted network");
+	debug ("deleted network");
 	delete server;
-	debug (0, "* deleted server");
-	debug (0, "* application exited");
+	debug ("deleted server");
+	debug ("application exited");
 	return 0;
 };
 
@@ -110,7 +113,7 @@ void uprintf (UNIX *u, char *fmt,...) {
 };
 
 static void sig_int(int sig) {
-	debug (0, "* signal:%d received", sig);
+	debug ("signal:%d received", sig);
 
 	if (signal (SIGINT, sig_int) == SIG_ERR) {
 		fprintf (stderr, "%s:%d could not set up signal SIGINT\n", __FILE__, __LINE__);

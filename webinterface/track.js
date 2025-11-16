@@ -134,7 +134,9 @@ function trackDrawElement(ctx, element, mode) {
                     ctx.strokeStyle = cssVar('--track-color-locked');
 				else                         
 				    ctx.strokeStyle = ctx.strokeStyle = cssVar('--turnout-this');
+				if (turnout_IsErrorFlag(element.name)) ctx.strokeStyle = cssVar('--track-color-error');
 				trackDrawTrack (ctx, {x: element.x, y: element.y}, dir);
+
 				ctx.setLineDash([0,0]);
 				if (element.name == "") ctx.strokeStyle = cssVar('--track-color-error');
 				else 					ctx.strokeStyle = cssVar('--turnout-other');
@@ -693,7 +695,8 @@ function trackMouseup(event) {
 	}
 
 	else {
-		console.log ("rw_Click was das?");
+		//
+		// no edit mode was active, forward click to element.
 		rw_Click(trackMouse.pos.x, trackMouse.pos.y);
     	trackMouse.down.x = -1;
     	trackMouse.down.y = -1;

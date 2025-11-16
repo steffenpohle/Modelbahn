@@ -28,8 +28,6 @@
 using namespace std;
 
 #include "modelbahn.h"
-#include "json.h"
-#include "debug.h"
 
 extern int next_sessionID;
 

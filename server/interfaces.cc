@@ -201,7 +201,7 @@ void Interfaces::SetTurnout(Turnout *t, int active, int motoractive) {
 	if (t == NULL) return;
 
 	LockThread();
-	debug (0, "%s:%d Interfaces::SetTurnout Name:%s active:%d Output%d", __FILE__, __LINE__, t->name, active, motoractive);
+	debug ("Name:%s active:%d Output%d", t->name, active, motoractive);
 
 	//
 	// if the interfacename is debug ... simulate a change in the turnout
@@ -231,7 +231,7 @@ void Interfaces::SetLocoSpeed(Locomotive *l, int speed) {
 	int i;
 	int step = 0, maxstep = 0;
 
-	debug (0, "Interfaces::SetLocoSpeed Loco:'%s' Speed:%d", l->name, speed);
+	debug ("Loco:'%s' Speed:%d", l->name, speed);
 
 	switch(l->stepcode) {
 		case LOCO_INT_DCC14: maxstep = 14; break;
@@ -261,7 +261,7 @@ void Interfaces::SetLocoSpeed(Locomotive *l, int speed) {
 void Interfaces::SetLocoFunction(Locomotive *l, int func, int value) {
 	int i;
 
-	debug (0, "Interfaces::SetLocoFunction Loco:'%s' Function:%d Value:%d", l->name, func, value);
+	debug ("Loco:'%s' Function:%d Value:%d", l->name, func, value);
 
 	LockThread();
 

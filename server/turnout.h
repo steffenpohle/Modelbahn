@@ -2,6 +2,8 @@
 #ifndef _TURNOUT_H_
 #define _TURNOUT_H_
 
+#include <string>
+
 #include "modelbahn.h"
 #include "server.h"
 //
@@ -9,6 +11,7 @@
 #define TURNOUT_F_ACTIVE 	0x0002	// motor/output active
 #define TURNOUT_F_TURNOUT 	0x0004	// turnout active
 #define TURNOUT_F_ISRELAIS 	0x0008	// output is relais no auto off
+#define TURNOUT_F_ERROR		0x8000  // an error occured
 
 #define TURNOUT_DEFAULT_ACTIVETIMEOUT 250		// active timeout default value
 
@@ -58,6 +61,8 @@ class Turnouts {
 		int GetIdx(string name);
 		int GetFlags(int idx);
 		void SetFlags(int idx, int flags);
+		int GetFlags(string name);
+		void SetFlags(string name, int flags);
 
 		void SetFromBus(string name, int addr, int active);
 };

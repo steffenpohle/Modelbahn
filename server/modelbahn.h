@@ -16,12 +16,17 @@
 #define SENSORS_MAX 255
 #define BLOCKS_MAX 128
 
+#include <string>
+using namespace std;
+
+#define DEBUG_FILE "/tmp/modelbahn-server.log"
+#include "UDPTCPNetwork.h"
+
 #include "server.h"
 #include "turnout.h"
 #include "sensor.h"
 #include "network.h"
 #include "block.h"
-#include "debug.h"
 
 extern int running;
 

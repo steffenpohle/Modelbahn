@@ -245,10 +245,10 @@ void Sensors::SetFromBus(string name, int addr, int active) {
 	int i;
 	JSONParse jp;
 		
-	debug (0, "* Sensor Interface:%s Addr:%d changed:%d", name.c_str(), addr, active);
+	debug ("Interface:%s Addr:%d changed:%d", name.c_str(), addr, active);
 	for (i = 0; i < max; i++) if (sensors[i].name[0] != 0) {
 		if (strncmp (sensors[i].ifname, name.c_str(), REFERENCENAME_LEN) == 0 && sensors[i].addr == addr) {
-			debug (0, "* Sensor %s changed:%d", sensors[i].name, active);
+			debug ("Sensor %s changed:%d", sensors[i].name, active);
 			if (sensors[i].flags & SENSOR_F_INVERSE) {
 				if (active)	sensors[i].flags &= ~SENSOR_F_ACTIVE;
 				else 		sensors[i].flags |= SENSOR_F_ACTIVE;

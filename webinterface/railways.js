@@ -17,6 +17,7 @@ const TURNOUT_F_INVERSE = 1;
 const TURNOUT_F_OUTPUTACTIVE = 2;
 const TURNOUT_F_TURNOUT = 4;
 const TURNOUT_F_ISRELAIS = 8;
+const TURNOUT_F_ERROR = 0x8000;
 
 
 function rwdetail_requestcallback(response) {
@@ -231,6 +232,10 @@ function rwdetail_setData(rw) {
 };
 
 
+//
+// with no edit mode activated, every click will end up here.
+// on a block the contect menu should be opened.
+// on a sensor and if the simulation is acitve the sensor is activated
 function rw_Click(x,y) {
 	var idx = x + y * track.size.x;
 	if (track.elements[idx]) {
@@ -360,6 +365,20 @@ function turnout_IsOutputActive(name) {
 
 
 //
+// return if the turnout is active or not
+//
+function turnout_IsErrorFlag(name) {
+	for (var i = 0; i < turnouts.length; i++) {
+		if (name == turnouts[i].name) {
+			if (turnouts[i].flags & TURNOUT_F_ERROR) return 1
+			else return 0;
+		}
+	}
+	return 0;
+};
+
+
+//
 // delete element from the list
 // in arrays we can not delete just an element, so we create a new one 
 // and replace this one.
@@ -428,7 +447,8 @@ function turndetail_show(turnname, create) {
 		<label><input id=\"turndet_inverse\" type=\"checkbox\" value=\"\"> Inverse</label><br>\
 		<label><input id=\"turndet_output\" type=\"checkbox\" value=\"\"> Output Active</label><br>\
 		<label><input id=\"turndet_relais\" type=\"checkbox\" value=\"\"> Is Relais</label><br>\
-		<label><input id=\"turndet_active\" type=\"checkbox\" value=\"\"><dfn title=\"save first\"> Active</dfn></label>\
+		<label><input id=\"turndet_active\" type=\"checkbox\" value=\"\"><dfn title=\"save first\"> Active</dfn></label><br>\
+		<label><input id=\"turndet_error\" type=\"checkbox\" value=\"\"> Error</label>\
 		\
 		</td></tr></table></div> <hr>\
 		<div align=right> \
@@ -443,6 +463,7 @@ function turndetail_show(turnname, create) {
 		gAddEventListener("turndet_active", 'click', turndetail_cb_active);
 		gAddEventListener("turndet_output", 'click', turndetail_cb_output);
 		gAddEventListener("turndet_relais", 'click', turndetail_cb_relais);
+		gAddEventListener("turndet_error", 'click', turndetail_cb_error);
 		
 		gAddEventListener("turndet_CLOSE", 'click', turndetail_cb_close);
 		gAddEventListener("turndet_DELETE", 'click', turndetail_cb_delete);
@@ -527,6 +548,19 @@ function turndetail_cb_relais () {
 		flags.value = Number(flags.value) | TURNOUT_F_ISRELAIS;
 	else
 		flags.value = Number(flags.value) & (0xFFFF-TURNOUT_F_ISRELAIS);
+};
+
+//
+// errorflag
+function turndetail_cb_error () {
+	var cb = document.getElementById("turndet_error");
+	var flags = document.getElementById("turndet_flags");
+	var name = document.getElementById("turndet_name");
+
+	if (cb.checked)
+		flags.value = Number(flags.value) | TURNOUT_F_ERROR;
+	else
+		flags.value = Number(flags.value) & (0xFFFF-TURNOUT_F_ERROR);
 };
 
 
@@ -619,6 +653,7 @@ function turndetail_setData(elm) {
 	var cbactive   = document.getElementById("turndet_active");
 	var cbrelais  = document.getElementById("turndet_relais");
 	var cboutput   = document.getElementById("turndet_output");
+	var cberror   = document.getElementById("turndet_error");
 
 	if (elm) {
 		if (turnname)   turnname.value = elm.name;
@@ -640,6 +675,10 @@ function turndetail_setData(elm) {
 		if (cbrelais) {
 			if (Number(elm.flags) & TURNOUT_F_ISRELAIS) cbrelais.checked = true;
 			else cbrelais.checked = false;
+		}
+		if (cberror) {
+			if (Number(elm.flags) & TURNOUT_F_ERROR) cberror.checked = true;
+			else cberror.checked = false;
 		}
 	}
 };

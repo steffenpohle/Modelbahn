@@ -94,7 +94,10 @@ input {
   border: 1px solid var(--input-fg-color);
   background-color: var(--input-bg-color);
   color: var(--input-fg-color);
-  font-family: "Lucida Console", Courier, monospace;
+  font-family: courier new, moonspace;
+}
+
+textarea {
 }
 
 td {

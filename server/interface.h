@@ -4,8 +4,6 @@
 
 #include "modelbahn.h"
 #include "server.h"
-#include "UDPTCPNetwork.h"
-#include "json.h"
 
 #define INTF_F_CONNECTED		0x0001
 #define INTF_F_POWER 			0x0002

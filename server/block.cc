@@ -218,7 +218,7 @@ int Blocks::SetOff(string blname) {
 	if ((bl = FindBlock(blname)) != NULL) {
 		changed = 1;
 		bl->flags |= BLOCK_F_OFF;
-		debug (0, "Blocks::SetOff block %s", bl->name);
+		debug ("block %s", bl->name);
 
 		jp.AddObject("block",_GetJSON(bl));
 		if(network) network->ChangeListPushToAll(jp.ToString());
@@ -255,7 +255,7 @@ int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
 	int res = -1;
 	int x, y, cnt;
 
-	debug (0, "Blocks::SetLockedby block:'%s' locked for '%s'  locked:%d", blname.c_str(), lockedby.c_str(), lock_onoff);
+	debug ("block:'%s' locked for '%s'  locked:%d", blname.c_str(), lockedby.c_str(), lock_onoff);
 
 	Lock();
 	if ((bl = FindBlock(blname)) != NULL) {
@@ -274,12 +274,12 @@ int Blocks::SetLockedby (string blname, string lockedby, int lock_onoff) {
 			res = 1;
 		}
 		else {
-			debug (0, "Blocks::SetLockedby could not set block '%s' for '%s'. Is used by '%s'.", blname.c_str(),lockedby.c_str(), bl->lockedby);
+			debug ("could not set block '%s' for '%s'. Is used by '%s'.", blname.c_str(),lockedby.c_str(), bl->lockedby);
 			res = 0;
 		}
 	}
 	else {
-		debug (0, "Blocks::SetLockedby could not find block '%s'.", blname.c_str());
+		debug ("could not find block '%s'.", blname.c_str());
 	}
 	UnLock();
 
@@ -342,7 +342,7 @@ int Blocks::Clear(string name) {
 	if ((bl = FindBlock(name)) != NULL) {
 		changed = 1;
 		bl->flags  &= ~BLOCK_F_OFF;
-		printf ("%s:%d clear block %s off", __FILE__, __LINE__, bl->name);
+		debug ("clear block %s off", bl->name);
 		UnLock();
 		return 1;
 	}
@@ -398,7 +398,7 @@ int Blocks::GetBlocksPtr (string blname, Block **b1, Block **b2) {
 	}
 
 	if ((*b1) == NULL) {
-		debug (0, "Blocks::%s Could not find block: %s", __FUNCTION__, blname.c_str());
+		debug ("Could not find block: %s", blname.c_str());
 		return 0;
 	}
 	
@@ -407,7 +407,7 @@ int Blocks::GetBlocksPtr (string blname, Block **b1, Block **b2) {
 			(*b2) = &blocks[i];
 		}
 		if ((*b2) == NULL) {
-			debug (0, "Blocks::%s Could not find second block: %s", __FUNCTION__, (*b1)->secondblock);
+			debug ("Could not find second block: %s", (*b1)->secondblock);
 			return 0;
 		}
 	}

@@ -33,8 +33,6 @@ static unsigned char RX_RMBUS_DATACHANGED[] { 0x0F, 0x00, 0x80, 0x00 };
 #define Z21_IDX_SETTURNOUT_CHK    8
 
 InterfaceZ21::InterfaceZ21 () {
-	debug (DEBUG_INFO | DEBUG_IFACE, "InterfaceZ21:%s", __FUNCTION__);
-
 	status_connected = false;
 	status_poweron = false;
 	status_programmingmode = false;
@@ -59,13 +57,12 @@ InterfaceZ21::~InterfaceZ21() {
 
 
 void InterfaceZ21::Connect () {
-	debug (DEBUG_INFO | DEBUG_IFACE, "InterfaceZ21: Connect %s to: %s", name, host);
+	debug ("Connect %s to: %s", name, host);
 
 	if (status_connected) Disconnect();
 
 	if (udp.Listen(0) == 0) {
-		debug (DEBUG_ERROR | DEBUG_IFACE, "%s:%d Error could not bind UDP socket (%s)",
-				__FILE__, __LINE__, strerror(errno));
+		debug ("Error could not bind UDP socket (%s)", strerror(errno));
 		return;
 	}
 	udp.SetBlocked(1);
@@ -116,7 +113,7 @@ int InterfaceZ21::Loop() {
 		//
 		// Z21 timed out? close all connection
 		if ((timeout + 2 * INTF_Z21_TIMEOUT) < curtime) {
-			debug (DEBUG_ERROR | DEBUG_IFACE, "%s:%d connection timed out (%d)", __FILE__, __LINE__, curtime-(timeout + 2 * INTF_Z21_TIMEOUT));
+			debug ("connection timed out (%d)", curtime-(timeout + 2 * INTF_Z21_TIMEOUT));
 			Disconnect();
 			needs_update = true;
 		}
@@ -144,7 +141,7 @@ int InterfaceZ21::Loop() {
 		if ((inlen = udp.ReadTimeout(&source, inbuffer, INTF_Z21_INBUFFER, 10)) > 0) {
 			//
 			// got some data
-			debug (DEBUG_INFO | DEBUG_IFACE, "%s:%d [%s] got some data.", __FILE__, __LINE__, name);
+			debug ("Name:%s got some data.", name);
 			//
 			// check for LAN_SYSTEMSTATE_DATACHANGED
 			if (memcmp (inbuffer, RX_GET_SERIAL_NUMBER, sizeof(RX_GET_SERIAL_NUMBER)) == 0) {
@@ -158,7 +155,7 @@ int InterfaceZ21::Loop() {
 				// got turnout information
 				int addr = 0;
 				addr = ((unsigned char)inbuffer[Z21_IDX_SETTURNOUT_ADRH] << 8) + (unsigned char)inbuffer[Z21_IDX_SETTURNOUT_ADRL];
-				debug (0, "%s:%d Interface-Z21: TurnoutInformation Addr:%d", __FILE__, __LINE__, addr);
+				debug ("TurnoutInformation Addr:%d", addr);
 
 				if (inbuffer[Z21_IDX_SETTURNOUT_MODE] == 2)
 					server->TurnoutAddrMode(name, addr, 1);
@@ -179,7 +176,7 @@ int InterfaceZ21::Loop() {
 				status_shortcircuit = (cs & INTF_Z21_CS_ShortCircuit);
 				status_programmingmode = (cs & INTF_Z21_CS_ProgModeActive);
 
-				debug (0, "%s:%d Name:%s cs:%d csex:%d", __FILE__, __LINE__, name, cs, csex);
+				debug ("Name:%s cs:%d csex:%d", name, cs, csex);
 
 				needs_update = true;
 				//if (	old_poweron != status_poweron ||
@@ -194,12 +191,7 @@ int InterfaceZ21::Loop() {
 			//Got some Data:08:00:a1:00:a0:02:55:08:
 			else if (memcmp (inbuffer+1, RX_LOCONET_Z21_TX, sizeof (RX_LOCONET_Z21_TX)) == 0) {
 				int loconetopc = (unsigned char)inbuffer[4];
-				printf ("%s:%d Got some LOCONET (%x) Data:", __FILE__, __LINE__, loconetopc);
-				for (i = 0; i < inlen; i++) {
-					int z = (unsigned char) inbuffer[i];
-					printf ("i:%d %02x:", i, z);
-				}
-				printf ("\n");
+				debug ("Got some LOCONET (%d) data", loconetopc);
 
 				//
 				//
@@ -211,11 +203,11 @@ int InterfaceZ21::Loop() {
 
 					if (inloc >= 0 && inloc <= INTF_Z21_LOCONET_MAXADDR) {
 						if (loconet_last.addr) {
-							debug (0, "%s:%d loconet_lastaddr:%d", __FILE__, __LINE__, loconet_last.addr);
+							debug ("loconet_lastaddr:%d", loconet_last.addr);
 							loconet_map[inloc].addr = loconet_last.addr;
 						}
 
-						debug (0, "%s:%d Loc:%d  Speed:%d", __FILE__, __LINE__, loconet_map[inloc].addr, inspeed);
+						debug ("Loc:%d  Speed:%d", loconet_map[inloc].addr, inspeed);
 						if (loconet_map[inloc].addr > 0) {
 							int speed = inspeed;
 							server->LocomotiveAddrSpeed(name, loconet_map[inloc].addr, speed);
@@ -232,10 +224,10 @@ int InterfaceZ21::Loop() {
 
 					if (inloc >= 0 && inloc <= INTF_Z21_LOCONET_MAXADDR) {
 						if (loconet_last.addr) loconet_map[inloc] = loconet_last;
-						debug (0, "%s:%d Loc:%d  Function:%d", __FILE__, __LINE__, loconet_map[inloc].addr, infunc);
+						debug ("Loc:%d  Function:%d", loconet_map[inloc].addr, infunc);
 					}
 
-					debug (0, "%s:%d Loc:%d  Function:%d", __FILE__, __LINE__, loconet_map[inloc].addr, infunc);
+					debug ("Loc:%d  Function:%d", loconet_map[inloc].addr, infunc);
 					if (loconet_map[inloc].addr > 0) {
 						server->LocomotiveAddrFunction(name, loconet_map[inloc].addr, infunc);
 					}
@@ -250,11 +242,7 @@ int InterfaceZ21::Loop() {
 				int group = (unsigned char)inbuffer[4];
 				int idx;
 
-				printf ("LAN_RMBUS_DATA_CHANGE[%s] ", name);
-				for (idx = 0; idx < INTF_Z21_RMSENSOR_BYTES * INTF_Z21_RMSENSOR_GROUPS; idx++) {
-					printf ("%x ", (unsigned char) inbuffer[4+idx]);
-				}
-				printf ("\n");
+				debug ("LAN_RMBUS_DATA_CHANGE[%s] ", name);
 
 				// groupindex (first or last 10 bytes)
 				unsigned char rmsold[INTF_Z21_RMSENSOR_BYTES * INTF_Z21_RMSENSOR_GROUPS];
@@ -267,7 +255,7 @@ int InterfaceZ21::Loop() {
 					for (idx = 0; idx < INTF_Z21_RMSENSOR_GROUPS*INTF_Z21_RMSENSOR_BYTES; idx++) {
 						if (rmsold[idx]^rmsensors[idx]) {
 							for (i = 0; i < 8; i++)	if (rmsensorinit || (rmsold[idx] & 1 << i) != (rmsensors[idx] & 1 << i)) {
-									debug (0, "Sendor Data Changed: %s[%d]", name, idx*8+i);
+									debug ("Sendor Data Changed: %s[%d]", name, idx*8+i);
 									if (rmsensors[idx] & 1 << i)	server->SensorAddrChange(name, idx*8+i, 1);
 									else 							server->SensorAddrChange(name, idx*8+i, 0);
 								}
@@ -278,18 +266,12 @@ int InterfaceZ21::Loop() {
 			}
 
 			else {
-				printf ("InterfaceZ21(%s) Got some Data:", name);
-				for (i = 0; i < inlen; i++) {
-					int z = (unsigned char) inbuffer[i];
-					printf ("%02x:", z);
-				}
-				printf ("\n");
+				debug ("InterfaceZ21(%s) Got some Data", name);
 			}
 		}
 		else if (inlen < 0) {
 			if (errno != EAGAIN && errno != EWOULDBLOCK) {
-				debug (DEBUG_ERROR | DEBUG_IFACE, "%s:%d error on reading (%s)",
-						__FILE__, __LINE__, strerror(errno));
+				debug ("error on reading (%s)", strerror(errno));
 			}
 		}
 	}
@@ -344,7 +326,7 @@ void InterfaceZ21::send_LOGOFF() {
 void InterfaceZ21::SetLocoSpeed(Locomotive *l, int step) {
 	unsigned char buffer[] = { 0x0A, 0x00, 0x40, 0x00, 0xE4, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-	debug (0, "%s:%d InterfaceZ21::SetLocoSpeed step:%d", __FILE__, __LINE__, step);
+	debug ("loco_addr:%d step:%d", l->addr, step);
 
 	//
 	// reverse?
@@ -390,12 +372,6 @@ void InterfaceZ21::SetLocoSpeed(Locomotive *l, int step) {
 	for (int i = 4; i < (int) sizeof (buffer)-1; i++)
 		buffer[Z21_IDX_SETLOCO_DRIVE_CHK] = (unsigned char)buffer[Z21_IDX_SETLOCO_DRIVE_CHK] xor (unsigned char)buffer[i];
 
-	printf ("Send Data:");
-	for (int i = 0; i < (int)sizeof (buffer); i++) {
-		int z = (unsigned char) buffer[i];
-		printf ("%02x:", z);
-	}
-	printf ("\n");
 	udp.Write(host, (char*)buffer, sizeof (buffer));
 	loconet_last.addr = l->addr;
 	loconet_last.dir = l->flags & LOCO_F_REVERSE;
@@ -408,7 +384,7 @@ void InterfaceZ21::SetLocoSpeed(Locomotive *l, int step) {
 //
 // Set Locomotive Function
 void InterfaceZ21::SetLocoFunction(Locomotive *l, int func, int value) {
-	debug (0, "%s:%d InterfaceZ21::SetLocoFunction", __FILE__, __LINE__);
+	debug ("InterfaceZ21::SetLocoFunction **** NOT IMPLEMENTED YET ****");
 };
 
 
@@ -417,12 +393,11 @@ void InterfaceZ21::SetLocoFunction(Locomotive *l, int func, int value) {
 void InterfaceZ21::SetTurnout(Turnout *t, int activate, int outputactive) {
 	unsigned char buffer[] = { 0x09, 0x00, 0x40, 0x00, 0x53, 0x00, 0x00, 0x00, 0x00 };
 
-	debug (DEBUG_INFO | DEBUG_IFACE, "InterfaceZ21 (%s) SetTurnout Addr:%d Acitve:%d Output:%d", name,
-			t->addr, activate, outputactive);
+	debug ("InterfaceZ21 (%s) SetTurnout Addr:%d Acitve:%d Output:%d", name, t->addr, activate, outputactive);
 	//
 	//
 	if (outputactive == 1 && timer_get(&turnouttimeout) < 100) {
-		debug (0, "%s:%d Interface need to wait between two turnout commands", __FILE__, __LINE__);
+		debug ("Interface need to wait between two turnout commands");
 		return;
 	}
 	timer_start(&turnouttimeout);
@@ -459,7 +434,7 @@ void InterfaceZ21::SetTurnout(Turnout *t, int activate, int outputactive) {
 // send_X_SET_TRACK_POWER_ON();   send_X_SET_TRACK_POWER_ON();
 void InterfaceZ21::PowerOnOff(int onoff) {
 	if (status_connected == false) return;
-	debug (DEBUG_INFO | DEBUG_IFACE, "InterfaceZ21::PowerOnOff onoff:%d", onoff);
+	debug ("onoff:%d", onoff);
 	if (onoff) {
 		udp.Write(host, (char*)TX_X_SET_TRACK_POWER_ON, sizeof (TX_X_SET_TRACK_POWER_ON));
 	}

@@ -22,14 +22,14 @@ int Server::Save() {
 	//
 	// check if the folder does exists.
 	if (stat (f.c_str(), &sbuf) != 0) {
-		debug (DEBUG_ERROR, "* Track::Save could not find directory '%s'. Creating it.", f.c_str());
+		debug ("could not find directory '%s'. Creating it.", f.c_str());
 		if (mkdir (f.c_str(), 0755) != 0) {
-			debug (DEBUG_ERROR, "* Track::Save could not create directory '%s'. (%s)", f.c_str(), strerror(errno));
+			debug ("could not create directory '%s'. (%s)", f.c_str(), strerror(errno));
 			return 0;
 		}
 	}
 	if ((sbuf.st_mode & S_IFMT) != S_IFDIR) {
-		debug (DEBUG_ERROR, "* Track::Save could not stat directory: '%s'. (%s)", f.c_str(), strerror(errno));
+		debug ("could not stat directory: '%s'. (%s)", f.c_str(), strerror(errno));
 		if (errno != EINTR) return 0;
 	}
 
@@ -38,9 +38,9 @@ int Server::Save() {
 	f = DEFAULT_DATADIR; f = f + "/track.json";
 	nf = DEFAULT_DATADIR; nf = nf + "/track.json.backup." + to_string(time(NULL));
 	if (stat (f.c_str(), &sbuf) == 0) {
-		debug (DEBUG_INFO, "* Track::Save rename backup file to: %s", nf.c_str());
+		debug ("rename backup file to: %s", nf.c_str());
 		if (rename (f.c_str(), nf.c_str())) {
-			debug (DEBUG_ERROR, "* Track::Save could not rename file '%s' to '%s'. Error:(%s)",
+			debug ("could not rename file '%s' to '%s'. Error:(%s)",
 					f.c_str(), nf.c_str(), strerror(errno));
 		}
 	}
@@ -64,7 +64,7 @@ int Server::Load(string fn) {
 	string s;
 	int x, y, i;
 
-	debug (DEBUG_INFO, "* Load File:%s", fn.c_str());
+	debug ("File:%s", fn.c_str());
 	if (stat (fn.c_str(), &sbuf) == 0) {
 		buf = (char *) malloc(sbuf.st_size+1);
 		memset (buf, 0x0, sbuf.st_size+1);
@@ -75,7 +75,7 @@ int Server::Load(string fn) {
 		// everything read?
 		if (len < (size_t) sbuf.st_size) {
 			free (buf);
-			debug (DEBUG_ERROR, "* Reading Track File Failed. (len < filesize)");
+			debug ("Reading Track File Failed. (len < filesize)");
 			return 0;
 		}
 
@@ -83,7 +83,7 @@ int Server::Load(string fn) {
 		json.Set(s);
 	}
 	else {
-		debug (DEBUG_ERROR, "* cloud not stat file (%s)", strerror(errno));
+		debug ("cloud not stat file (%s)", strerror(errno));
 		return 0;
 	}
 
@@ -157,7 +157,7 @@ int Server::Save(string fn) {
 	JSONElement je;
 	int x, y, cnt;
 
-	debug (DEBUG_INFO, "* Save File:%s", fn.c_str());
+	debug ("File:%s", fn.c_str());
 	json.Clear();
 	json.AddObject("track", railways.GetJSONTrack());
 

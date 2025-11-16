@@ -31,7 +31,7 @@ int Server::Start() {
 	pthread_attr_setdetachstate (&attr, PTHREAD_CREATE_JOINABLE);
 	err = pthread_create (&thread, &attr, ThreadEntry, this);
 	if (err != 0) {
-		debug (DEBUG_ERROR, (char*)"%s(%s:%d) pthread_create errror: %s", __FUNCTION__, __FILE__, __LINE__, strerror (errno));
+		debug ("pthread_create errror: %s", strerror (errno));
 		running = 0;
 		return 0;
 	}
@@ -70,7 +70,7 @@ int Server::TurnoutSet(string name, int active) {
 	// check if locked
 	while (server->railways.FindReference(&x, &y, name, (cnt++))) {
 		r = server->railways.Get(x, y);
-		debug (0, "%s:%d Reference %d,%d   Name:%s  Lockedby:%s", __FILE__, __LINE__, x, y, r.name, r.lockedby);
+		debug ("Reference %d,%d   Name:%s  Lockedby:%s", x, y, r.name, r.lockedby);
 		if (r.lockedby[0] != 0) {
 			locked = 1;
 			lockedby = r.lockedby;
@@ -80,7 +80,7 @@ int Server::TurnoutSet(string name, int active) {
 	if (simulation) {
 		int flags;
 
-		debug (0, "%s:%d WARNING SIMULATION MODE", __FILE__, __LINE__);
+		debug ("WARNING SIMULATION MODE");
 		flags = turnouts.GetFlags(turnouts.GetIdx(name));
 		if (flags & TURNOUT_F_TURNOUT) flags &= ~TURNOUT_F_TURNOUT;
 		else flags |= TURNOUT_F_TURNOUT;
@@ -90,7 +90,7 @@ int Server::TurnoutSet(string name, int active) {
 
 	if (locked == 0) return turnouts.Set(name, active);
 	else {
-		debug (0, "%s:%d SetJSONTurnout Element %s is locked by %s", __FILE__, __LINE__, name.c_str(), lockedby.c_str());
+		debug ("SetJSONTurnout Element %s is locked by %s", name.c_str(), lockedby.c_str());
 	}
 
 	return 0;
@@ -107,6 +107,7 @@ void Server::ThreadProcess() {
 	int cycletime_max = 0;
 	struct timeval tv_loop, tv;
 
+	debug ("Started");
 	gettimeofday (&tv, NULL);
 	gettimeofday (&tv_loop, NULL);
 	timeout10s = tv.tv_sec + 10;
@@ -119,7 +120,7 @@ void Server::ThreadProcess() {
 		// startup process
 		if (mode == SMODE_STARTUP) {
 			mode = SMODE_MANUAL;
-			printf ("%s:%d ************************************************************ fix me\n", __FILE__, __LINE__);
+			debug ("************************************************************ fix me\n");
 			SetModeReset();		// currently there is not much to do.
 		}
 
@@ -149,13 +150,13 @@ void Server::ThreadProcess() {
 
 		if (tv_loop.tv_sec > timeout10s) {
 			timeout10s = tv.tv_sec + 10;
-			debug (DEBUG_INFO, "Server::ThreadProcess max Cycletime: %dms   Cyclelooptime:%dms", cycletime_max, cyclelooptime_max);
+			debug ("max Cycletime: %dms   Cyclelooptime:%dms", cycletime_max, cyclelooptime_max);
 			cycletime_max = 0;
 			cyclelooptime_max = 0;
 		}
 		tv_loop = tv;
 	}
-	debug (0, "Server::ThreadProcess Finished");
+	debug ("Finished");
 	thread_running = 0;
 };
 
@@ -173,7 +174,7 @@ void Server::UnLockThread() {
 //
 // return JSONObject with all data
 void Server::GetJSONAll(JSONParse *json) {
-	debug (DEBUG_INFO, "* Track::GetJSONAll data");
+	debug ("Track::GetJSONAll data");
 	if (json == NULL) return;
 
 	railways.GetJSONAll(json);
@@ -198,7 +199,7 @@ bool Server::IsChanged() {
 //
 // Set Mode Auto
 void Server::SetModeAuto() {
-	debug (0, "%s:%d * Set Mode Auto", __FILE__, __LINE__);
+	debug ("Set Mode Auto");
 	if (mode == SMODE_MANUAL) {
 		mode = SMODE_AUTO;
 		status_text = "Mode Auto";
@@ -208,7 +209,7 @@ void Server::SetModeAuto() {
 //
 // Set Mode Manual
 void Server::SetModeManual() {
-	debug (0, "%s:%d * Set Mode Manual", __FILE__, __LINE__);
+	debug ("Set Mode Manual");
 	mode = SMODE_MANUAL;
 	status_text = "Mode Manual";
 }
@@ -225,18 +226,17 @@ void Server::CycleModeReset() {
 	list<JSONElement>::iterator iter;
 	json.Clear();
 
-//	debug (0, "* CycleModeReset Step:%d", data_reset.mr_step);
-
 	if (data_reset.mr_step == SMRESET_STEP_INIT) {
 		//
 		// init reset
+		debug ("Init Reset");
 		data_reset.mr_idx = -1;
 		data_reset.mr_step++;
 	}
 	else if (data_reset.mr_step == SMRESET_STEP_LOCKS) {
 		//
 		// clear all locks
-		debug (0, "* Clear all Locks", data_reset.mr_lastelm.c_str());
+		debug ("Clear all Locks");
 
 		data_reset.mr_idx = -1;
 		data_reset.mr_step++;
@@ -258,7 +258,7 @@ void Server::CycleModeReset() {
 			timer_start (&data_reset.mr_timestamp);
 
 			if (data_reset.mr_lastelm.length() > 0) {
-				debug (0, "* Reset Locomotive %s", data_reset.mr_lastelm.c_str());
+				debug ("Reset Locomotive %s", data_reset.mr_lastelm.c_str());
 				LocomotiveSetReverse(data_reset.mr_lastelm, 0);
 				LocomotiveSetSpeed(data_reset.mr_lastelm, 0);
 			}
@@ -287,7 +287,7 @@ void Server::CycleModeReset() {
 					else active = 0;
 					timer_start (&data_reset.mr_timestamp);
 
-					debug (0, "* Reset Turnout %s", data_reset.mr_lastelm.c_str());
+					debug ("Reset Turnout %s", data_reset.mr_lastelm.c_str());
 					TurnoutSet(data_reset.mr_lastelm, active);
 				}
 			}
@@ -310,7 +310,7 @@ void Server::CycleModeReset() {
 		for (i = 0; sensors.Get(i, &sensor) == 1; i++) {
 			oldflags = sensor.flags;
 			sensor.flags &= ~(SENSOR_F_ACTIVE);
-			debug (0, "* Reset Sensor: '%s' (%d -> %d)", sensor.name, oldflags, sensor.flags);
+			debug ("Reset Sensor: '%s' (%d -> %d)", sensor.name, oldflags, sensor.flags);
 			if (oldflags != sensor.flags) // only update if needed
 				sensors.Change(&sensor);
 		}
@@ -335,14 +335,14 @@ void Server::CycleModeReset() {
 //
 // Set Mode Error
 void Server::SetModeError(string text) {
-	debug (0, "%s:%d * Set Mode Error :'%s'", __FILE__, __LINE__, text.c_str());
+	debug ("Set Mode Error :'%s'", text.c_str());
 	status_text = "Error:'" + text + "'";
 }
 
 //
 // Set Mode Reset
 void Server::SetModeReset() {
-	debug (0, "%s:%d * Set Reset Data", __FILE__, __LINE__);
+	debug ("Set Reset Data");
 	status_text = "Mode Reset";
 
 	mode = SMODE_RESET;

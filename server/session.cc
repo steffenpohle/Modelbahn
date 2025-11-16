@@ -38,30 +38,24 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 	list<JSONElement>::iterator iter;
 	jout->Clear();
 
-//	debug (0, "* Session sid:%d rid:%d", sessionID, randomID);
-
 	//
 	// found command
 	if (jin->GetValue("command", &command) == 1) {
 		//
 		// editing elements
 		//
-		debug (0, "%s:%d JIN:%s", __FILE__, __LINE__, jin->ToString().c_str());
+		debug ("JIN:%s", jin->ToString().c_str());
 
 		if (command.compare("addrailway") == 0) {
-			debug (0, "* Session Add Railways");
 			AddJSONRailway(jin);
 		}
 		else if (command.compare("delrailway") == 0) {
-			debug (0, "* Session Del Railways");
 			DelJSONRailway(jin);
 		}
 		else if (command.compare("addinterface") == 0) {
-			debug (0, "* Session Add Interface");
 			AddJSONInterface(jin);
 		}
 		else if (command.compare("delinterface") == 0) {
-			debug (0, "* Session Del Interface");
 			DelJSONInterface(jin);
 		}
 
@@ -69,16 +63,12 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		// turnouts
 		//
 		else if (command.compare("addsensor") == 0) {
-			debug (0, "* Session Add Sensor");
 			AddJSONSensor(jin);
 		}
 		else if (command.compare("delsensor") == 0) {
-			debug (0, "* Session del Sensor");
 			DelJSONSensor(jin);
 		}
 		else if (command.compare("sensorSetActive") == 0) {
-			debug (0, "* Session Sensor Set Active");
-			printf ("%s:%d jin:%s", __FILE__, __LINE__, jin->ToString().c_str());
 			SetJSONSensorActive(jin);
 		}
 
@@ -86,11 +76,9 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		// turnouts
 		//
 		else if (command.compare("addturnout") == 0) {
-			debug (0, "* Session Add Turnout");
 			AddJSONTurnout(jin);
 		}
 		else if (command.compare("delturnout") == 0) {
-			debug (0, "* Session Del Turnout");
 			DelJSONTurnout(jin);
 		}
 		else if (command.compare("setturnout") == 0) {
@@ -101,11 +89,9 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		// Blocks
 		//
 		else if (command.compare("addblock") == 0) {
-			debug (0, "* Session Add Block");
 			AddJSONBlock(jin);
 		}
 		else if (command.compare("delblock") == 0) {
-			debug (0, "* Session Del Block");
 			DelJSONBlock(jin);
 		}
 		else if (command.compare("blockoff") == 0) {
@@ -120,11 +106,9 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		//   Locomotive
 		//
 		else if (command.compare("addlocomotive") == 0) {
-			debug (0, "* Session Add Locomotive");
 			AddJSONLocomotive(jin);
 		}
 		else if (command.compare("dellocomotive") == 0) {
-			debug (0, "* Session Del Locomotive");
 			DelJSONLocomotive(jin);
 		}
 		else if (command.compare("setlocomotive") == 0) {
@@ -158,27 +142,21 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 		// poweron / poweroff / save and resetdata
 		//
 		else if (command.compare("poweron") == 0) {
-			debug (0, "* Session Poweron");
 			server->PowerOnOff(1);
 		}
 		else if (command.compare("poweroff") == 0) {
-			debug (0, "* Session Poweroff");
 			server->PowerOnOff(0);
 		}
 		else if (command.compare("save") == 0) {
-			debug (0, "* Save All");
 			server->Save();
 		}
 		else if (command.compare("serverreset") == 0) {
-			debug (0, "* Server Set to Reset");
 			server->SetModeReset();
 		}
 		else if (command.compare("servermanual") == 0) {
-			debug (0, "* Server Set to Manual");
 			server->SetModeManual();
 		}
 		else if (command.compare("serverauto") == 0) {
-			debug (0, "* Server Set to Auto");
 			server->SetModeAuto();
 		}
 		else if (command.compare("getall") == 0) {
@@ -188,13 +166,11 @@ int Session::ProcessData(JSONParse *jin, JSONParse *jout) {
 			// debuggin maybe we need to fix this somehow
 			elements = json.GetElements();
 			for (iter = elements.begin(); iter != elements.end(); iter++) {
-//				printf ("*********************** Session::ProcessData %s:%d\n\n***\n%s\n***\n", __FILE__, __LINE__, (*iter).GetString().c_str());
 				ChangeListPush("{"+(*iter).GetString()+"}");
 			}
 		}
 		else {
-			debug (DEBUG_ERROR | DEBUG_SESSION, "%s:%d Unknown command: '%s' JSON:%s",
-					__FILE__, __LINE__, command.c_str(), jin->ToString().c_str());
+			debug ("Unknown command: '%s' JSON:%s", command.c_str(), jin->ToString().c_str());
 		}
 	}
 
@@ -224,8 +200,6 @@ void Session::ChangeListPush(string chng) {
 JSONElement Session::ChangeListGet() {
 	JSONElement je;
 	list<string>::iterator iter;
-
-//	debug (0, "* Session::ChangeListGet cnt:%d", changes.size());
 
 	je.type = JSON_T_ARRAY;
 	je.name = "changes";
@@ -265,7 +239,7 @@ void Session::AddJSONRailway(JSONParse *jp) {
 
 	server->LockThread();
 	for (i = 0; jp->GetObjectIdx("rail", i, &element); i++) {
-		debug (0, "%s:%d AddJSONRailway Element '%s'", __FILE__, __LINE__, element.ToString().c_str());
+		debug ("Element '%s'", element.ToString().c_str());
  		r = server->GetRailwayFromJSON(&element);
  		server->RailwayChange(&r);
 		jout.Clear();
@@ -291,7 +265,7 @@ void Session::DelJSONRailway(JSONParse *jp) {
 
 	server->LockThread();
 	for (i = 0; jp->GetObjectIdx("rail", i, &element); i++) {
-		debug (0, "%s:%d DelJSONRailway Element %s", __FILE__, __LINE__, element.ToString().c_str());
+		debug ("Element %s", element.ToString().c_str());
  		r = server->GetRailwayFromJSON(&element);
  		r.type = RAILWAY_NOTHING;
  		server->RailwayChange(&r);
@@ -316,7 +290,7 @@ void Session::AddJSONInterface(JSONParse *jp) {
 	jp->GetObject("interface", &jiface);
 	iface = server->InterfaceFromJSON(&jiface);
 	if (iface.name[0] != 0) {
-		debug (0, "%s:%d AddJSONInterface Element %s", __FILE__, __LINE__, iface.name);
+		debug ("Element %s", iface.name);
 		// add element
 		server->InterfaceChange(&iface);
 		jout.Clear();
@@ -341,7 +315,7 @@ void Session::DelJSONInterface(JSONParse *jp) {
 	jp->GetObject("interface", &jiface);
 	iface = server->InterfaceFromJSON(&jiface);
 	if (iface.name[0] != 0) {
-		debug (0, "%s:%d DelJSONInterface Element %s", __FILE__, __LINE__, iface.name);
+		debug ("Element %s", iface.name);
 		// add element
 		server->InterfaceDelete(iface.name);
 		jout.Clear();
@@ -366,7 +340,7 @@ void Session::AddJSONSensor(JSONParse *jp) {
 	jp->GetObject("sensor", &jtmp);
 	se = server->SensorFromJSON(&jtmp);
 	if (se.name[0] != 0) {
-		debug (0, "%s:%d AddJSONSensor Element %s", __FILE__, __LINE__, se.name);
+		debug ("Element %s", se.name);
 		// add element
 		server->SensorChange(&se);
 		jout.Clear();
@@ -391,7 +365,7 @@ void Session::DelJSONSensor(JSONParse *jp) {
 	jp->GetObject("sensor", &jtmp);
 	se = server->SensorFromJSON(&jtmp);
 	if (se.name[0] != 0) {
-		debug (0, "%s:%d DelJSONSensor Element %s", __FILE__, __LINE__, se.name);
+		debug ("Element %s", se.name);
 		// add element
 		server->SensorDelete(se.name);
 		jout.Clear();
@@ -416,7 +390,7 @@ void Session::AddJSONLocomotive(JSONParse *jp) {
 	jp->GetObject("locomotive", &jloco);
 	loco = server->LocomotiveFromJSON(&jloco);
 	if (loco.name[0] != 0) {
-		debug (0, "%s:%d AddJSONLocomotive Element %s", __FILE__, __LINE__, loco.name);
+		debug ("Element %s", loco.name);
 		// add element
 		server->LocomotiveChange(&loco);
 		jout.Clear();
@@ -446,19 +420,19 @@ void Session::SetJSONLocomotive(JSONParse *jp) {
 		if (jloco.GetValueInt("speed", &speed) == 1) {
 			//
 			// set speed
-			debug (0, "%s:%d SetJSONLocomotive Element %s Speed:%d", __FILE__, __LINE__, loconame.c_str(), speed);
+			debug ("Element %s Speed:%d", loconame.c_str(), speed);
 			server->LocomotiveSetSpeed(loconame, speed);
 		}
 		if (jloco.GetValueInt("reverse", &value) == 1) {
 			//
 			// reverse
-			debug (0, "%s:%d SetJSONLocomotive Element %s Reverse:%d", __FILE__, __LINE__, loconame.c_str(), value);
+			debug ("Element %s Reverse:%d", loconame.c_str(), value);
 			server->LocomotiveSetReverse(loconame, value);
 		}
 		if (jloco.GetValueInt("function", &func) == 1 && jloco.GetValueInt("value", &value) == 1) {
 			//
 			// set function
-			debug (0, "%s:%d SetJSONLocomotive Element %s Function:%d Value:%d", __FILE__, __LINE__, loconame.c_str(), func, value);
+			debug ("Element %s Function:%d Value:%d", loconame.c_str(), func, value);
 			server->LocomotiveSetFunction(loconame, func, speed);
 		}
 		jout.Clear();
@@ -482,7 +456,7 @@ void Session::DelJSONLocomotive(JSONParse *jp) {
 	loco = server->LocomotiveFromJSON(&jloco);
 	server->LockThread();
 	if (loco.name[0] != 0) {
-		debug (0, "%s:%d DelJSONLocomotive Element %s", __FILE__, __LINE__, loco.name);
+		debug ("Element %s", loco.name);
 		// add element
 		server->LocomotiveDelete(loco.name);
 		jout.Clear();
@@ -632,7 +606,7 @@ void Session::AddJSONTurnout(JSONParse *jp) {
 	jp->GetObject("turnout", &jtmp);
 	to = server->TurnoutFromJSON(&jtmp);
 	if (to.name[0] != 0) {
-		debug (0, "%s:%d AddJSONTurnout Element %s", __FILE__, __LINE__, to.name);
+		debug ("Element %s", to.name);
 		// add element
 		server->TurnoutChange(&to);
 		jout.Clear();
@@ -657,7 +631,7 @@ void Session::DelJSONTurnout(JSONParse *jp) {
 	jp->GetObject("turnout", &jtmp);
 	to = server->TurnoutFromJSON(&jtmp);
 	if (to.name[0] != 0) {
-		debug (0, "%s:%d DelJSONTurnout Element %s", __FILE__, __LINE__, to.name);
+		debug ("Element %s", to.name);
 		// add element
 		server->TurnoutDelete(to.name);
 		jout.Clear();
@@ -686,7 +660,7 @@ void Session::SetJSONTurnout(JSONParse *jp) {
 	if (name.length() > 0) {
 		//
 		// activate
-		debug (0, "%s:%d SetJSONTurnout Element %s active:%d", __FILE__, __LINE__, name.c_str(), active);
+		debug ("Element %s active:%d", name.c_str(), active);
 		server->TurnoutSet(name, active);
 	}
 	server->UnLockThread();
@@ -705,7 +679,7 @@ void Session::AddJSONBlock(JSONParse *jp) {
 	jp->GetObject("block", &jtmp);
 	bl = server->BlockFromJSON(&jtmp);
 	if (bl.name[0] != 0) {
-		debug (0, "%s:%d AddJSONBlock Element %s", __FILE__, __LINE__, bl.name);
+		debug ("Element %s", bl.name);
 		// add element
 		server->BlockChange(&bl);
 		jout.Clear();
@@ -730,7 +704,7 @@ void Session::DelJSONBlock(JSONParse *jp) {
 	jp->GetObject("block", &jtmp);
 	bl = server->BlockFromJSON(&jtmp);
 	if (bl.name[0] != 0) {
-		debug (0, "%s:%d DelJSONBlock Element %s", __FILE__, __LINE__, bl.name);
+		debug ("Element %s", bl.name);
 		// add element
 		server->BlockDelete(bl.name);
 		jout.Clear();
@@ -786,27 +760,6 @@ void Session::SetJSONSensorActive(JSONParse *jp) {
 	jp->GetValue("sensor", &name);
 	jp->GetValueInt("enabled", &enabled);
 	server->SensorSetActive(name, enabled);
-//	jout.Clear();
-//	jout.AddObject("block", server->BlockGetJSON(bl.name));
-//	if (network) network->ChangeListPushToAll(jout.ToString());
 	server->UnLockThread();
 };
 
-
-
-
-/*
-	res = json.GetValue("command", &value);
-	if (res && value.compare("addelemens") == 0) {
-		for (i = 0; json.GetObjectIdx("elements", i, &jelement) != 0; i++) {
-			s = "";
-			jelement.GetValue("type", &s);
-	//				printf ("i:%d t:'%s'\n", i, s.c_str());
-		}
-	}
-	snprintf (bufferout, BUFFERSIZE, "{\"success\":1,\"sid\":123}");
-	client->Write(bufferout, strlen(bufferout));
-	debug (0, "* write:\n%s\n* %d bytes", bufferout, strlen(bufferout));
-	result = 1;
-
-*/

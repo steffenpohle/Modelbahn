@@ -322,15 +322,15 @@ function sensorlist_cb_close () {
 // ***********************************************************************************************
 // ***********************************************************************************************
 // sensor contextmenu: show a context menu for the sensor
-// this is only if the INTERFACE name is set tu DEBUG
+// this function should only called if the simulation mode is on
 // ***********************************************************************************************
 // ***********************************************************************************************
 function sensor_contextmenu(name) {
     let innerhtml = "";
-
+	console.log ("sensor_contextmenu: " + name);
 	for (var i = 0; i < sensors.length; i++) {
 		if (name == sensors[i].name) {
-			if (sensors[i].ifname == "DEBUG") {
+			if (simulation == 1) {
 			    innerhtml = "<center>";
 			    innerhtml += "<button id=\"contextbox_On\" type=\"button\">Set On</button><br>";
 			    innerhtml += "<button id=\"contextbox_Off\" type=\"button\">Set Off</button><br>";

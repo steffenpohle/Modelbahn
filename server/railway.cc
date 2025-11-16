@@ -1,10 +1,8 @@
 
 #include "modelbahn.h"
 #include "server.h"
-#include "debug.h"
 
-Railways::Railways() {
-	debug (0, "* Railways Constructor");
+Railways::Railways() {	
 	height = 0;
 	width = 0;
 	railways = NULL;
@@ -123,7 +121,7 @@ struct s_findway_data Railways::NextPos(struct s_findway_data pos, int dirtype) 
 		}
 	}
 	else {
-		debug (0, "Railways::NextPos dirtype unknown:%d", dirtype);
+		debug ("dirtype unknown:%d", dirtype);
 		return np;
 	}
 
@@ -280,7 +278,7 @@ int Railways::Change(Railway *rw) {
 		}
 
 		else {
-			debug (DEBUG_INFO, "%s:%d add unknown %d,%d dir(%d) type:%d", __FILE__, __LINE__, rw->x, rw->y, rw->dir, rw->type);
+			debug ("add unknown %d,%d dir(%d) type:%d", rw->x, rw->y, rw->dir, rw->type);
 		}
 	}
 
@@ -296,7 +294,7 @@ void Railways::SetSize (int neww, int newh) {
 	int oh = height;
 	int x, y;
 
-	debug (0, "* Railways::SetSize (%d, %d)", neww, newh);
+	debug ("new dimensions: %dx%d", neww, newh);
 
 	Lock();
 
@@ -318,7 +316,7 @@ void Railways::SetSize (int neww, int newh) {
 void Railways::_New (int neww, int newh) {
 	int x, y;
 
-	debug (0, "* Railways New");
+	debug ("");
 
 	//
 	// clip to minimum and maximum sizes
@@ -521,11 +519,11 @@ string Railways::GetDestBlock(int locoflags, string blockend) {
 		block = blockend;
 	}
 
-	debug (0, "Railway::GetDestBlock Final split:%d loco short:%d blockend:%s -> block:%s"
-						, (block_f & BLOCK_F_SPLIT) ? 1 : 0
-						, (locoflags & LOCO_F_SHORTTRAIN) ? 1: 0
-						, blockend.c_str()
-						, block.c_str());
+	debug ("Final split:%d loco short:%d blockend:%s -> block:%s"
+			, (block_f & BLOCK_F_SPLIT) ? 1 : 0
+			, (locoflags & LOCO_F_SHORTTRAIN) ? 1: 0
+			, blockend.c_str()
+			, block.c_str());
 
 	return block;
 }
@@ -571,7 +569,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 	int found = 0;
 	int locoflags = server->locomotives.GetFlags(lockedfor);
 
-	debug (0, "Railway::FindWay blockstart:%s blockend:%s lockedfor:%s", org_blockstart.c_str(), org_blockend.c_str(), lockedfor.c_str());
+	debug ("blockstart:%s blockend:%s lockedfor:%s", org_blockstart.c_str(), org_blockend.c_str(), lockedfor.c_str());
 
 	//
 	// check blocklen
@@ -589,7 +587,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 	// allocate and clear memory for checked data
 	fd_data = (struct s_findway_map *) malloc (sizeof(struct s_findway_map) * width * height);
 	if (fd_data == NULL) {
-		printf ("%s:%d (%s) FATAL ERROR: could not allocate enough memory\n", __FILE__, __LINE__, __FUNCTION__);
+		debug ("*** FATAL ERROR *** could not allocate enough memory");
 		exit (1);
 	}
 	memset (fd_data, 0x0, sizeof(struct s_findway_map) * width*height);
@@ -603,7 +601,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 	fd_end.dist = fd_start.dist = 0;
 
 	if (FindReference(&fd_start.x, &fd_start.y, blockstart.substr(2, string::npos),0)) {
-		debug (0, "Railway::FindWay found startblock (%s).", blockstart.c_str());
+		debug ("found startblock (%s).", blockstart.c_str());
 		if (Get(fd_start.x, fd_start.y).dir == 1) {
 			if (blockstart[0] == '+') fd_start.enterfrom = 0;
 			else 					  fd_start.enterfrom = 2;
@@ -617,13 +615,13 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 		fd_data[GetRIdx(fd_start.x, fd_start.y)].score = 1;
 	}
 	else {
-		debug (0, "Railway::FindWay could not find startblock (%s).", blockstart.c_str());
+		debug ("could not find startblock (%s).", blockstart.c_str());
 		free (fd_data);
 		return 0;
 	}
 
 	if (FindReference(&fd_end.x, &fd_end.y, blockend.substr(2, string::npos), 0)) {
-		debug (0, "Railway::FindWay found endblock (%s).", blockend.c_str());
+		debug ("found endblock (%s).", blockend.c_str());
 		if (Get(fd_end.x, fd_end.y).dir == 1) {
 			if (blockend[0] == '+') fd_end.enterfrom = 0;
 			else 					fd_end.enterfrom = 2;
@@ -636,7 +634,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 		fd_data[GetRIdx(fd_end.x, fd_end.y)].e = (1 << fd_end.enterfrom);
 	}
 	else {
-		debug (0, "Railway::FindWay could not find endblock (%s).", blockend.c_str());
+		debug ("could not find endblock (%s).", blockend.c_str());
 		free (fd_data);
 		return 0;
 	}
@@ -681,7 +679,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 			fd_pos.x = -1;
 			fd_pos.y = -1;
 			fd_pos.way = "";
-			debug (0, "Railway::FindWay %s:%d found way. [%s]", __FILE__, __LINE__, next->c_str());
+			debug ("found way. [%s]", next->c_str());
 		}
 		else if (fd_pos.enterfrom >= 0 && fd_start.x == fd_pos.x && fd_start.y == fd_pos.y && fd_start.enterfrom == fd_pos.enterfrom) {
 			// start found
@@ -756,7 +754,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 			}
 			else if (rpos->type == RAILWAY_BLOCK) {
 				int blflags = server->blocks.GetFlags(rpos->name);
-				debug (0, "Railways::FindWay %s:%d found block: %s", __FILE__, __LINE__, rpos->name);
+				debug ("found block: %s", rpos->name);
 
 				//
 				// check if block is available for entering
@@ -823,7 +821,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 		// check that a way is not set twice
 		//
 		if (!FindWayCheckIfNoDoubleTurnouts (next)) {
-			debug (0, "FindWayCheckIfNoDoubleTurnouts way [%s] is not valid.", next->c_str());
+			debug ("way [%s] is not valid.", next->c_str());
 			*next = "";
 		}
 	}
@@ -831,7 +829,7 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 
 	free (fd_data);
 
-	debug (0, "Railway::FindWay Result (%s) -> (%s) Found:%d Next:%s", blockstart.c_str(), blockend.c_str(), found, next->c_str());
+	debug ("Result (%s) -> (%s) Found:%d Next:%s", blockstart.c_str(), blockend.c_str(), found, next->c_str());
 
 	return found;
 };
@@ -840,7 +838,6 @@ int Railways::FindWay(string org_blockstart, string org_blockend, string lockedf
 int Railways::FindWayCheckIfNoDoubleTurnouts (string *way) {
 	size_t pos1, pos2;			// block positions
 	size_t tp1, tp2;			// turnouts
-	int wayset;
 	string s;					// search string (should not been found)
 
 	for (pos1 = 0, pos2 = way->find(",b:"); pos2 != string::npos; pos1 = pos2, pos2 = way->find(",b:", pos1+1)) {
@@ -891,13 +888,12 @@ int Railways::_NextPosIsValid(string loconame, int locoflags, struct s_findway_d
 int Railways::_SplitBlockIsFreeAndAllowed(string loconame, int locoflags, string block) {
 	string pblock;
 	string nblock;
-	Railway *rpos = NULL;
 	int bflags = server->blocks.GetFlags(block);
 	int nblockflags = 0;
 	int pblockflags = 0;
 	int x1, y1, x2, y2, x = 0, y = 0;
 
-	debug (0, "Railway::_SplitBlockIsFreeAndAllowed loconame:%s flags:%d block:%s", loconame.c_str(), locoflags, block.c_str());
+	debug ("loconame:%s flags:%d block:%s", loconame.c_str(), locoflags, block.c_str());
 
 	if (locoflags & LOCO_F_SHORTTRAIN) return 0;
 	if ((locoflags & !LOCO_F_SHORTTRAIN) && (bflags & !BLOCK_F_SPLIT)) return 0;
@@ -929,7 +925,7 @@ int Railways::_SplitBlockIsFreeAndAllowed(string loconame, int locoflags, string
 	// check the way between the blocks
 	if (_FindReference(&x1, &y1, pblock, 0) == 0) return 0;
 	if (_FindReference(&x2, &y2, nblock, 0) == 0) return 0;
-	debug (0, "Railway::_SplitBlockIsFreeAndAllowed p pos(%d,%d) n pos(%d,%d)", x1, y1, x2, y2);
+	debug ("p pos(%d,%d) n pos(%d,%d)", x1, y1, x2, y2);
 
 	x = x1; y = y1;
 	do {
@@ -948,15 +944,15 @@ int Railways::FindRandomWay(string blockstart, string lockedfor, string *next) {
 	struct s_findway_data fd_tmp;
 	struct s_findway_data fd_start;
 	struct s_findway_data fd_end;
-	Railway *rpos, *rnext;
+//	Railway *rpos, *rnext;
 	std::list<struct s_findway_data> fd_list;
-	struct s_findway_map *fd_data = NULL;
+//	struct s_findway_map *fd_data = NULL;
 	string lockedby;
-	int x ,y;
-	int found = 0;
-	int locoflags = server->locomotives.GetFlags(lockedfor);
+//	int x ,y;
+//	int found = 0;
+//	int locoflags = server->locomotives.GetFlags(lockedfor);
 
-	debug (0, "Railway::FindRandomWay - disabled for now - needs to be rewritten");
+	debug (" - disabled for now - needs to be rewritten");
 	return 0;
 }
 
@@ -983,7 +979,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 	int blockendflags = 0;
 	int blockstartflags = 0;
 
-	debug (0, "* LockWay Way:'%s'  for '%s'    lockonoff:%d", way.c_str(), lockedby.c_str(), lockonoff);
+	debug ("Way:'%s'  for '%s'    lockonoff:%d", way.c_str(), lockedby.c_str(), lockonoff);
 
 	end.x = start.x = -1;
 	end.y = start.y = -1;
@@ -1008,7 +1004,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 	if (!(locoflags & LOCO_F_SHORTTRAIN) && (blockstartflags & BLOCK_F_SPLIT))
 		startblock2 = server->blocks.GetSecondBlock(startblock.substr(2, string::npos));
 	else startblock2 = "";
-	debug (0, "%s:%d LockWay Way: '%s' Startblock: '%s' Startblock2: '%s' Endblock: '%s' Endblock2: '%s'", __FILE__, __LINE__, way.c_str(),
+	debug ("Way: '%s' Startblock: '%s' Startblock2: '%s' Endblock: '%s' Endblock2: '%s'", way.c_str(),
 			startblock.c_str(), startblock2.c_str(), endblock.c_str(), endblock2.c_str());
 
 	//
@@ -1041,7 +1037,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 		}
 	}
 	else {
-		debug (0, "Railway::LockWay could not find start (%s).", startblock.c_str());
+		debug ("could not find start (%s).", startblock.c_str());
 		return 0;
 	}
 
@@ -1077,7 +1073,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 
 	// get the final end position
 	if (!FindReference(&end.x, &end.y, endblockfinal, 0)) {
-		debug (0, "Railway::FindWay could not find endblock (%s).", endblockfinal.c_str());
+		debug ("could not find endblock (%s).", endblockfinal.c_str());
 		return 0;
 	}
 
@@ -1091,7 +1087,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 		else 			   		end.enterfrom = 1;
 	}
 
-	printf ("%s:%d  LockWay Way:'%s'  start [%d,%d -> %d]   to [%d,%d -> %d]  LockOnOff:%d\n", __FILE__, __LINE__, way.c_str(),
+	printf ("Way:'%s'  start [%d,%d -> %d]   to [%d,%d -> %d]  LockOnOff:%d\n", way.c_str(),
 				start.x, start.y, start.enterfrom, end.x, end.y, end.enterfrom, lockonoff);
 
 	//
@@ -1108,11 +1104,11 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 	finished = 0;
 	do {
 		r = &railways[GetRIdx(pos.x, pos.y)];
-		debug (0, "LockWay Position [%d,%d] Name:%s   LockedBy:'%s'", pos.x, pos.y, r->name, r->lockedby);
+		debug ("Position [%d,%d] Name:%s   LockedBy:'%s'", pos.x, pos.y, r->name, r->lockedby);
 
 		// check if railway is free or locked by me
 		if (r->lockedby[0] != 0 && lockedby.compare(r->lockedby) != 0 && !(lockonoff == 0 && pos.x == start.x && pos.y == start.y && r->type == RAILWAY_BLOCK)) {
-			debug (0, "LockWay: Railway currently locked by '%s'.", r->lockedby);
+			debug ("Railway currently locked by '%s'.", r->lockedby);
 			UnLock();
 			return 0;
 		}
@@ -1138,8 +1134,8 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 				Lock();
 			}
 			else {
-				debug (0, "*** ERROR *** RailWay BLOCK not start and end (r->name:%s) startblock:%s [%s] endblock:%s [%s]"
-					, r->name, startblock.c_str(), startblock2.c_str(), endblock.c_str(), endblock2.c_str());
+				debug ("*** ERROR *** RailWay BLOCK not start and end (r->name:%s) startblock:%s [%s] endblock:%s [%s]",
+					r->name, startblock.c_str(), startblock2.c_str(), endblock.c_str(), endblock2.c_str());
 				server->PowerOnOff(0);
 			}
 			jp.Clear();
@@ -1156,7 +1152,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 
 		if (pos.x < 0 || pos.y < 0 || pos.x >= width || pos.y >= height) {
 			server->interfaces.PowerOnOff(false);
-			debug (0, "Railway::LockWay %s:%d Error: routing out of surface [%d,%d]", __FILE__, __LINE__, pos.x, pos.y);
+			debug ("Error: routing out of surface [%d,%d]", pos.x, pos.y);
 			finished = 1;
 			break;
 		}
@@ -1184,14 +1180,14 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 		// go to next position
 		if (r->type == RAILWAY_TURNOUT) {
 			if (curwaypos == string::npos) { // we should have a turnout
-				debug (0, "LockWay turnout '%s' not on Way '%s'", r->name, way.c_str());
+				debug ("turnout '%s' not on Way '%s'", r->name, way.c_str());
 				UnLock();
 				return 0;
 			}
 
 			pos1 = way.find(":", curwaypos+2);
 			if (pos1 == string::npos) {
-				debug (0, "LockWay turnout could not find parameter 'active'" );
+				debug ("turnout could not find parameter 'active'" );
 				UnLock();
 				return 0;
 			}
@@ -1200,7 +1196,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 			// in case this turnout is not in the way list. It is might in between the splitblocks
 			if (way.substr(curwaypos+2, pos1-curwaypos-2).compare(r->name) != 0) {
 				int d = server->turnouts.Get(r->name);
-				debug (0, "LockWay tournout %s in between start or endblock? Active: %d", r->name, d);
+				debug ("tournout %s in between start or endblock? Active: %d", r->name, d);
 				pos = NextPos(pos, d ? r->altdir : r->dir);
 			}
 			else {
@@ -1217,10 +1213,9 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 			int found = 0;
 			int x = -1, y = -1, cnt = 0;
 
-			debug (0, "LockWay connector found   Reference:'%s'", r->name);
+			debug ("connector found   Reference:'%s'", r->name);
 			while (found == 0 && _FindReference(&x, &y, r->name, (cnt++)) == 1) {
 				if (pos.x != x || pos.y != y) {
-					debug (0, "%s:%d      found %d,%d", __FILE__, __LINE__, x, y);
 					pos.oldx = pos.x;
 					pos.oldy = pos.y;
 					pos.oldenterfrom = pos.enterfrom;
@@ -1234,7 +1229,7 @@ int Railways::LockWay (string way, string lockedby, int lockonoff, int flags) {
 			}
 
 			if (found == 0) {
-				debug (0, "LockWay connector '%s' did not find second end.", r->name );
+				debug ("connector '%s' did not find second end.", r->name );
 				UnLock();
 				return 0;
 			}
