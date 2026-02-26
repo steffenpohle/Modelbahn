@@ -27,6 +27,7 @@
 
 using namespace std;
 
+#include "webserver.h"
 #include "modelbahn.h"
 
 extern int next_sessionID;
@@ -99,17 +100,13 @@ private:
 	void ThreadProcess();
 	pthread_mutex_t mtx;
 	pthread_mutex_t mtxsessions;
+	SimpleWebServer webserver;
 
 	pthread_t thread;
 	int thread_running;
 
 	list<Session*> sessions;
-	list<UNIX*> clients;
-
 	Session *GetSession(int Sid);
-	int ServerLoop(); 					// loop for network connection and call clientloop if needed
-	int ClientLoop(UNIX *u);
-	UNIX sockserver;
 
 	friend class Session;
 public:
@@ -126,6 +123,7 @@ public:
 	void ChangeListPushToAll (string changes); 		// adds JSON compat. change string too all clients
 
 	int isRunning() { return thread_running; }
+	int ClientLoop(JSONParse *jpin, JSONParse *jpout);
 protected:
 	static void *ThreadEntry (void *This) { ((Network*)This)->ThreadProcess(); return NULL;};
 };

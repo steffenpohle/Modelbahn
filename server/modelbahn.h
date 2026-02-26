@@ -20,8 +20,9 @@
 using namespace std;
 
 #define DEBUG_FILE "/tmp/modelbahn-server.log"
-#include "UDPTCPNetwork.h"
+#include <UDPTCPNetwork.h>
 
+#include "webserver.h"
 #include "server.h"
 #include "turnout.h"
 #include "sensor.h"

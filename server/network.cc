@@ -49,8 +49,6 @@ Network::~Network() {
 
 
 void Network::ThreadProcess() {
-	list<UNIX*>::iterator iteru;
-	UNIX *u;
 	int i = 0;
 
 	int timeout10s;
@@ -65,21 +63,7 @@ void Network::ThreadProcess() {
 	while (running) {
 		//
 		// check network
-
-		//
-		// server socket
-		ServerLoop();
-
-		//
-		// client socket
-		for (iteru = clients.begin(); iteru != clients.end(); iteru++) {
-			if (ClientLoop((UNIX*) *iteru) < 0) {
-				u = *iteru;
-				clients.remove(u);
-				delete u;
-				iteru = clients.begin();
-			}
-		}
+		webserver.Loop();
 
 		gettimeofday (&tv, NULL);
 		i = (tv.tv_sec-tv_loop.tv_sec) * 1000 + (tv.tv_usec - tv_loop.tv_usec) / 1000;
@@ -108,12 +92,11 @@ int Network::Start() {
 	mtx = PTHREAD_MUTEX_INITIALIZER;
 
 	//
-	// start socket server
+	// start the webserver
 	//
-	if (sockserver.Listen(UNIX_SOCKET_FILE) != 1) {
-		return 0;
-	}
-	chmod(UNIX_SOCKET_FILE, 00666);
+	webserver.SetupDocumentRoot("webinterface");
+	webserver.SetupPorts(1080, 1081);
+	webserver.Start();
 
 	thread_running = 1;
 	pthread_attr_init (&attr);
@@ -129,8 +112,7 @@ int Network::Start() {
 
 
 void Network::Stop() {
-	sockserver.Close();
-	unlink(UNIX_SOCKET_FILE);
+	webserver.Stop();
 }
 
 
@@ -144,17 +126,6 @@ void Network::ChangeListPushToAll(string changes) {
 	UnLockSessions();
 };
 
-
-
-int Network::ServerLoop() {
-	UNIX *u = NULL;
-	if (sockserver.IsData(10)) {
-		u = sockserver.Accept();
-		clients.push_back(u);
-	}
-
-	return 1;
-};
 
 
 Session *Network::GetSession(int sid) {
@@ -174,9 +145,8 @@ Session *Network::GetSession(int sid) {
 };
 
 
-int Network::ClientLoop(UNIX *client) {
-	char bufferin[BUFFERSIZE];
-	int len, rid, sid;
+int Network::ClientLoop(JSONParse *jpin, JSONParse *jpout) {
+	int rid, sid;
 	list<Session*>::iterator siter;
 	Session *session = NULL;
 	string value;
@@ -187,101 +157,89 @@ int Network::ClientLoop(UNIX *client) {
 	struct timeval timer;
 
 	timer_start(&timer);
+	JSONParse jelement;
 
-	len = client->ReadTimeout(bufferin, BUFFERSIZE, 20);
-	if (len > 0 && len < BUFFERSIZE) {
-		JSONParse json;
-		JSONParse jsonout;
-		JSONParse jelement;
+	if (jpin == NULL || jpout == NULL) return 0;
+	jpout->Clear();
 
-		bufferin[len] = 0;	// prevent reading behind the data
-
-		json.Set(bufferin);
-		if (!json.GetValue("sid", &ssid)) {
-			debug ("json.GetValue error --> sid");
-			return 0;
-		}
-
-		if (!json.GetValue("rid", &srid)) {
-			debug ("json.GetValue error --> rid");
-			return 0;
-		}
-
-		//
-		try {
-			rid = stoi (srid);
-		}
-		catch (...) {
-			rid = 0;
-			debug ("rid error");
-		}
-
-		try {
-			sid = stoi (ssid);
-		}
-		catch (...) {
-			sid = 0;
-			debug ("sid error");
-		}
-
-		if (sid <= 0) {
-			debug ("sid not set, gettin new SID");
-			session = new Session(rid);
-			sid = session->GetSessionID();
-			LockSessions();
-			sessions.push_back(session);
-			UnLockSessions();
-		}
-		else {
-			LockSessions();
-			//
-			// search for session
-			session = NULL;
-			for (siter = sessions.begin(); siter != sessions.end(); siter++) {
-				if ((*siter)->GetRandomID() == rid && ((Session*)(*siter))->GetSessionID() == sid) {
-					session = (*siter);
-					break;
-				}
-			}
-			UnLockSessions();
-		}
-
-		if (session) {
-			JSONElement je;
-			int retval;
-
-			retval = session->ProcessData(&json, &jsonout);
-
-			len = BUFFERSIZE;
-			if (retval) {
-				je.Clear();
-				je.Set("success", 1);
-				jsonout.AddObject(je);
-				je.Clear();
-				je.Set("serverstatus", server->GetStatus());
-				jsonout.AddObject(je);
-				je.Clear();
-				je.Set("simulation", simulation);
-				jsonout.AddObject(je);
-			}
-			else {
-				je.Clear();
-				je.Set("success", 0);
-				jsonout.AddObject(je);
-				je.Clear();
-				je.Set("serverstatus", "ERROR");
-				jsonout.AddObject(je);
-			}
-			s = jsonout.ToString();
-			client->Write((char*)s.c_str(), strlen(s.c_str()));
-			result = 1;
-		}
-		else {
-			// no session found
-			result = 0;
-		}
+	if (!jpin->GetValue("sid", &ssid)) {
+		debug ("jpin->GetValue error --> sid");
+		return 0;
 	}
-	else if (len == 0) {
+
+	if (!jpin->GetValue("rid", &srid)) {
+		debug ("jpin->GetValue error --> rid");
+		return 0;
+	}
+
+	//
+	try {
+		rid = stoi (srid);
+	}
+	catch (...) {
+		rid = 0;
+		debug ("rid error");
+	}
+
+	try {
+		sid = stoi (ssid);
+	}
+	catch (...) {
+		sid = 0;
+		debug ("sid error");
+	}
+
+	if (sid <= 0) {
+		debug ("sid not set, gettin new SID");
+		session = new Session(rid);
+		sid = session->GetSessionID();
+		LockSessions();
+		sessions.push_back(session);
+		UnLockSessions();
+	}
+	else {
+		LockSessions();
+		//
+		// search for session
+		session = NULL;
+		for (siter = sessions.begin(); siter != sessions.end(); siter++) {
+			if ((*siter)->GetRandomID() == rid && ((Session*)(*siter))->GetSessionID() == sid) {
+				session = (*siter);
+				break;
+			}
+		}
+		UnLockSessions();
+	}
+
+	if (session) {
+		JSONElement je;
+		int retval;
+
+		retval = session->ProcessData(jpin, jpout);
+
+		if (retval) {
+			je.Clear();
+			je.Set("success", 1);
+			jpout->AddObject(je);
+			je.Clear();
+			je.Set("serverstatus", server->GetStatus());
+			jpout->AddObject(je);
+			je.Clear();
+			je.Set("simulation", simulation);
+			jpout->AddObject(je);
+		}
+		else {
+			je.Clear();
+			je.Set("success", 0);
+			jpout->AddObject(je);
+			je.Clear();
+			je.Set("serverstatus", "ERROR");
+			jpout->AddObject(je);
+		}
+		result = 1;
+	}
+	else {
+		// no session found
 		result = 0;
 	}
 

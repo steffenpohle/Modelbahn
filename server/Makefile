@@ -16,7 +16,7 @@ LDFLAGS_CGI= -lm -lc -lpthread -L/usr/local/lib -g -ggdb
 DEPENDFILE=.depend
 TARGET=modelbahn-server
 
-SERVEROBJ=server.o network.o session.o server-loadsave.o \
+SERVEROBJ=server.o network.o webserver.o session.o server-loadsave.o \
  main.o sensor.o turnout.o railway.o interfaces.o locomotive.o \
  block.o interface.o interface-z21.o
  

@@ -9,6 +9,7 @@
 #include <signal.h>
 
 #include "modelbahn.h"
+#include "webserver.h"
 
 void uprintf (UNIX *u, char *fmt,...);
 static void sig_int(int);			// signal handler
@@ -16,6 +17,7 @@ int running = 1;
 
 Server *server = NULL;
 Network *network = NULL;
+
 int simulation = 0;
 
 int main (int argc, char **argv) {
