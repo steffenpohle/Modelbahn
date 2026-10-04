@@ -97,7 +97,11 @@ int Network::Start() {
 	webserver.SetupDocumentRoot("webinterface");
 	webserver.SetupPorts(1080, 1081);
 	webserver.Start();
-
+	printf ("*************************************\n");
+	printf ("*  Modelbahn Webserver started      *\n");
+	printf ("*  Port: 1080 (HTTP)                *\n");
+	printf ("*  Port: 1081 (HTTPS)               *\n");
+	printf ("*************************************\n");
 	thread_running = 1;
 	pthread_attr_init (&attr);
 	pthread_attr_setdetachstate (&attr, PTHREAD_CREATE_JOINABLE);
