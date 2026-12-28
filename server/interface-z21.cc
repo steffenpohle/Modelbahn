@@ -109,7 +109,7 @@ int InterfaceZ21::Loop() {
 		needs_update = 0;
 	}
 
-	if (status_connected) {
+	if (status_connected && !simulation) {
 		//
 		// Z21 timed out? close all connection
 		if ((timeout + 2 * INTF_Z21_TIMEOUT) < curtime) {
@@ -137,7 +137,7 @@ int InterfaceZ21::Loop() {
 
 	//
 	// check for incoming data
-	if (status_connected) {
+	if (status_connected && !simulation) {
 		if ((inlen = udp.ReadTimeout(&source, inbuffer, INTF_Z21_INBUFFER, 10)) > 0) {
 			//
 			// got some data
@@ -276,8 +276,8 @@ int InterfaceZ21::Loop() {
 		}
 	}
 
-	if (IsConnected()) flags |= INTF_F_CONNECTED;
-	if (IsPoweron()) flags |= INTF_F_POWER;
+	if (IsConnected() || simulation) flags |= INTF_F_CONNECTED;
+	if (IsPoweron() || simulation) flags |= INTF_F_POWER;
 	if (IsEmergencyStop()) flags |= INTF_F_STOP;
 	if (IsSortCircuit()) flags |= INTF_F_SHORT_CIRCUIT;
 

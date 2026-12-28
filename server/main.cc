@@ -23,6 +23,7 @@ int simulation = 0;
 int main (int argc, char **argv) {
 	int i;
 
+	debug_enable(true);
 	tzset();		// needed for localtime to work
 
 	//
